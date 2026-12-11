@@ -139,6 +139,58 @@ for(const [name,group] of Object.entries(grade7.required))
  assert.equal(rows7.get(name)?.group,group,'Supplied grade 7 feature missing or misgrouped: '+name);
 const scope7=new Set([...grade7.legacy.map(row=>row.split('|')[0]),...Object.keys(grade7.required)]);
 assert.equal(rows7.size,scope7.size,'Grade 7 must not introduce placeholder or unnamed features');
+const tectCtx=vm.createContext({window:{}});
+for(const f of ['vendor/globe-geodesy.js','tectonic-layer.js'])
+ vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),tectCtx,{filename:f});
+const tect=tectCtx.window.GLOBE_TECTONIC,geo=tectCtx.GlobeGeodesy;
+const tectRaw=JSON.parse(fs.readFileSync(path.join(root,'tectonic-geometry.json'),'utf8'));
+const tectData=tect.decode(tectRaw),[low,mid,high]=tectData.levels;
+assert.equal(tectData.source.datasetDoi,'10.5281/zenodo.6586972');
+assert.equal(tectData.source.license,'CC BY 4.0');
+assert.equal(tectData.source.doi,'10.1016/j.earscirev.2022.104069');
+assert(tect.available(7,catalog));
+assert(!tect.available(7,{7:[['No structures','Other|0|0|Other']]}));
+for(const grade of [6,8,9,10,11])assert(!tect.available(grade,catalog),'Tectonic layer leaked to grade '+grade);
+assert(rows7.has('Евразийская литосферная плита')&&rows7.has('Тихоокеанская литосферная плита'));
+assert.equal([...rows7.values()].filter(o=>o.row.split('|')[3]==='Платформа').length,8);
+const volcano6='Тихоокеанское вулканическое (огненное) кольцо';
+assert(gradeSixNames.has(volcano6)&&!tect.has(volcano6),'Grade 6 ring must remain its own object');
+for(const [ix,level] of tectData.levels.entries()){
+ assert.equal(Object.keys(level.objects).length,5);
+ assert.equal(level.boundaries.coordinates.length,575);
+ for(const [name,shape] of Object.entries(level.objects)){
+  assert(rows7.has(name)&&tect.has(name)&&tect.focus(name),'Tectonic shape has no Grade 7 object: '+name);
+  assert(geo.geoArea(shape)>0&&geo.geoArea(shape)<2*Math.PI,'Wrong spherical winding: '+name);
+  const piece=level.objects[name].coordinates;
+  for(const polygon of piece)for(const ring of polygon){
+   assert(ring.length>=4&&ring[0][0]===ring.at(-1)[0]&&ring[0][1]===ring.at(-1)[1]);
+   for(let j=1;j<ring.length;j++){
+    const [lon,lat]=ring[j];assert(Number.isFinite(lon)&&Number.isFinite(lat)&&Math.abs(lon)<=180&&Math.abs(lat)<=90);
+    assert(Math.abs(lon-ring[j-1][0])<=180,'Spurious jump across the dateline');
+   }
+  }
+  assert.equal(piece.length,low.objects[name].coordinates.length,'LOD must not discard source components');
+  assert(translations.name(name,'be')!==translations.name(name,'en'));
+ }
+ const pa=level.objects['Тихоокеанская литосферная плита'],eu=level.objects['Евразийская литосферная плита'];
+ assert(geo.geoContains(pa,[179.8,0])&&geo.geoContains(pa,[-179.8,0]),'Pacific seam missing');
+ assert(geo.geoContains(eu,[75,80]),'Arctic piece lost');
+ const d=Math.PI/180;
+ const near=tect.projection(420,420,1,-180*d,0),far=tect.projection(420,420,1,0,0);
+ assert(geo.geoPath(near)(pa)?.length>100&&!geo.geoPath(near)(pa).includes('NaN'));
+ assert.equal(geo.geoPath(far)(pa),null,'Hidden hemisphere must be clipped');
+ assert.equal(tect.atPoint(0,0,420,420,1,near),null);
+ assert(Math.abs(tect.atPoint(210,210,420,420,1,near)[0])>179);
+}
+const beltParts=Object.values(tectData.selection.belts).map(b=>b.components.length);
+assert.deepEqual(beltParts.sort((a,b)=>a-b),[8,10,10]);
+assert(Object.values(tectData.selection.belts).every(b=>b.components.every(x=>x.sourceType==='orogenic belt')));
+assert.deepEqual([1,3,7].map(tect.indexFor),[0,1,2]);
+const hole={type:'MultiPolygon',coordinates:[[[-20,-20],[20,-20],[20,20],[-20,20],[-20,-20]].map(q=>q)]};
+hole.coordinates=[[hole.coordinates[0],[[-4,-4],[-4,4],[4,4],[4,-4],[-4,-4]]]];
+const keptHole=tect.decode({levels:tectRaw.levels.map(l=>({...l,objects:{...l.objects,'Евразийская литосферная плита':hole}}))}).levels[0].objects['Евразийская литосферная плита'];
+assert(!geo.geoContains(keptHole,[0,0])&&geo.geoContains(keptHole,[10,0]),'Interior ring hole must be kept');
+
 const climate=window.GLOBE_CLIMATE_BELTS;
 const climateGrid=climate.decode(JSON.parse(fs.readFileSync(path.join(root,'climate-belts.json'),'utf8')));
 assert.equal(climateGrid.grid.length,64800,'Climate grid should cover both hemispheres');

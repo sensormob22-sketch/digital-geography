@@ -11,6 +11,11 @@ async function event(name,extra={}){let job=Promise.resolve();let result;listene
 async function message(type){let reply;await event('message',{data:{type},ports:[{postMessage(x){reply=x}}]});return reply}
 (async()=>{await event('install');await event('activate');console.log('core cache', [...stores.keys()]);console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
 const globeHtml=await globe.text();if(!globeHtml.includes('Учебный глобус'))throw Error('Offline globe was not served from PWA cache');
+const offlineTectonic=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-geometry.json',mode:'cors'}});
+const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'globus/vendor/globe-geodesy.js',mode:'cors'}});
+if(!offlineTectonic?.ok||JSON.parse(await offlineTectonic.text()).levels.length!==3||!offlineProjection?.ok)
+ throw Error('Tectonic data or projection missing from offline cache');
+
 for(const asset of ['globus/grade8-data.js','globus/grade8-map.js','globus/transsib-route.json','assets/flags/ar.svg','assets/flags/az.svg','assets/flags/dz.svg']){
  const cached=await event('fetch',{request:{method:'GET',url:base+asset,mode:'cors'}});
  if(!cached?.ok||!(await cached.text()).length)throw Error('Grade 8 offline asset missing: '+asset);

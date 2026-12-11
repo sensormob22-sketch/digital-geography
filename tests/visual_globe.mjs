@@ -90,6 +90,13 @@ try{
  await open('/globus/index.html?grade=7&lang=ru');
  assert.equal(await page.locator('#groups details').count(),8);
  assert.equal(await page.locator('#groups button.place').count(),168);
+ await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
+ await page.locator('#stage[data-tectonic-features="5"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#tectonicControls input').count(),3);
+ await choose('Тихоокеанская литосферная плита');
+ await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
+ assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);
+
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  const climateToggle=page.locator('#climateBeltsToggle');
  assert(!await climateToggle.isChecked(),'Climate belts should start off');
