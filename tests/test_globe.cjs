@@ -89,7 +89,7 @@ assert(!html.includes('Границы на глобусе'),'Obsolete contour la
 const gradeNineCities=new Set();
 for(const [label,rows] of catalog[9])if(/города|центры/.test(label.toLowerCase()))
  for(const item of rows.split(';'))gradeNineCities.add(item.split('|')[0]);
-assert.equal(gradeNineCities.size,14,'Expected fourteen Belarus city entries');
+assert.equal(gradeNineCities.size,18,'Keep fourteen existing city entries and add four');
 assert.deepEqual(Array.from(cities.names()).sort(),Array.from(gradeNineCities).sort(),'Every grade 9 city must have a city reference');
 for(const name of cities.names())for(const lang of ['ru','be','en']){
  const info=cities.get(name,lang);
@@ -105,7 +105,7 @@ assert.equal(Number(cities.get('Гомель','ru').population.replace(/\D/g,'')
 const mapFn=html.match(/function mapFor\(o\)\{[\s\S]*?\n\}/);
 assert(mapFn,'Physical/political classifier not found');
 const mapFor=vm.runInNewContext('('+mapFn[0]+')');
-const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Месторождение нефти|Месторождение калийных солей|Месторождение каменной соли|Месторождение доломитов|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
+const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Заказник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Месторождение нефти|Месторождение калийных солей|Месторождение каменной соли|Месторождение доломитов|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
 let physicalCount=0,politicalCount=0;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
  for(const row of rows.split(';')){
@@ -230,8 +230,8 @@ const localFile='belarus-tectonics.js';
 vm.runInContext(fs.readFileSync(path.join(root,localFile),'utf8'),tectCtx,{filename:localFile});
 const local=tectCtx.window.GLOBE_BELARUS_TECTONICS;
 const rows9=catalog[9].flatMap(([,rows])=>rows.split(';'));
-assert.equal(rows9.length,53);
-assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,53,'No grade 9 duplicates');
+assert.equal(rows9.length,71);
+assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,71,'No grade 9 duplicates');
 for(const row of require('./fixtures/grade9-base.json').legacy)assert(rows9.includes(row),'Legacy grade 9 row changed: '+row);
 const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
 assert.equal(local.entries.length,8);
@@ -314,6 +314,23 @@ assert.equal(rech.trial.date,'1965-05-01');
 assert.equal(rech.industrial.date,'1967');
 assert.equal(petr.trial.date,'2019-11');
 assert.equal(petr.industrial.date,'2021-08-27');
+for(const file of ['belarus-grade9-names.js','belarus-layers.js','belarus-grade9-areas.js'])
+ vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),tectCtx,{filename:file});
+const byNames=tectCtx.window.GLOBE_GRADE9_NAMES,byAreas=tectCtx.window.GLOBE_GRADE9_AREAS,byLayers=tectCtx.window.GLOBE_BELARUS_LAYERS;
+assert.equal(byNames.catalogue.length,18);
+for(const [name,lat,lon,t,,url] of byNames.catalogue){
+ const row=rows9.find(r=>r.startsWith(name+'|'))?.split('|');
+ assert(row&&+row[1]===lat&&+row[2]===lon&&row[3]===t&&url.startsWith('https://'),name+' must have a sourced location');
+ assert(byLayers.group({rawType:t}),'Missing layer for '+name);
+}
+assert.equal(Object.keys(byAreas).length,4);
+for(const [name,data] of Object.entries(byAreas)){
+ const p=byNames.get(name);
+ assert(p&&data.license==='ODbL 1.0'&&data.sourceVersion&&data.source.includes('/relation/'));
+ assert(data.rings.every(r=>r.length>=3&&r.every(([y,x])=>y>51&&y<57&&x>23&&x<33)));
+}
+for(const [city,n] of Object.entries({'Новополоцк':94666,'Лида':102603,'Молодечно':87339,'Жодино':62983}))
+ assert.equal(Number(cities.get(city,'ru').population.replace(/\D/g,'')),n);
 const beltParts=Object.values(tectData.selection.belts).map(b=>b.components.length);
 assert.deepEqual(beltParts.sort((a,b)=>a-b),[8,10,10]);
 assert(Object.values(tectData.selection.belts).every(b=>b.components.every(x=>x.sourceType==='orogenic belt')));

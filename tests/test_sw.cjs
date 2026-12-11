@@ -11,7 +11,7 @@ async function event(name,extra={}){let job=Promise.resolve();let result;listene
 async function message(type){let reply;await event('message',{data:{type},ports:[{postMessage(x){reply=x}}]});return reply}
 (async()=>{await event('install');await event('activate');console.log('core cache', [...stores.keys()]);console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
 const globeHtml=await globe.text();if(!globeHtml.includes('Учебный глобус'))throw Error('Offline globe was not served from PWA cache');
-for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json']){
+for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json','belarus-layers.js','belarus-grade9-names.js','belarus-grade9-areas.js']){
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
  if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 9 tectonics missing offline: '+file);
 }

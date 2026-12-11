@@ -28,7 +28,11 @@ const cities=[
  ['Орша','vitebsk',100422,'Coat of Arms of Vorsza, Belarus.svg'],
  ['Пинск','brest',123283,'Coat of Arms of Pinsk, Belarus.svg'],
  ['Полоцк','vitebsk',79105,'Coat of Arms of Połack, Belarus.svg'],
- ['Солигорск','minsk',96418,'Coat of Arms of Salihorsk, Belarus.svg']
+ ['Солигорск','minsk',96418,'Coat of Arms of Salihorsk, Belarus.svg'],
+ ['Новополоцк','vitebsk',94666,'Coat of Arms of Navapołack, Belarus.png'],
+ ['Лида','grodno',102603,'Coat of Arms of Lidy, Belarus.svg'],
+ ['Молодечно','minsk',87339,'Coat of Arms of Maładečna, Belarus.svg'],
+ ['Жодино','minsk',62983,'Coat of Arms of Žodzina, Belarus.svg']
 ];
 const map=Object.create(null);
 for(const row of cities)map[row[0]]=row;

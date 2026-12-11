@@ -3,6 +3,24 @@
 (function(){
 'use strict';
 const source=`
+Браславские гряды|Браслаўскія грады|Braslaw Ridges
+Витебская возвышенность|Віцебскае ўзвышша|Vitebsk Upland
+Мозырская гряда|Мазырская града|Mazyr Ridge
+Нарочано-Вилейская равнина|Нарачана-Вілейская раўніна|Narach–Vileyka Plain
+Лидская равнина|Лідская раўніна|Lida Plain
+Полоцкая низменность|Полацкая нізіна|Polatsk Lowland
+Дривяты|Дрывяты|Dryviaty
+Долгое|Доўгае|Douhaje
+Заславское водохранилище|Заслаўскае вадасховішча|Zaslawye Reservoir
+Днепровско-Бугский канал|Дняпроўска-Бугскі канал|Dnieper–Bug Canal
+Августовский канал|Аўгустоўскі канал|Augustów Canal
+Налибокский|Налібоцкі|Naliboki Reserve
+Ельня|Ельня|Yelnya Reserve
+Новополоцк|Наваполацк|Navapolatsk
+Лида|Ліда|Lida
+Молодечно|Маладзечна|Maladzechna
+Жодино|Жодзіна|Zhodzina
+Минская агломерация|Мінская агламерацыя|Minsk Agglomeration
 Речицкое|Рэчыцкае|Rechytsa
 Осташковичское|Асташкавіцкае|Astashkavichy
 Старобинское|Старобінскае|Starobin
@@ -453,6 +471,8 @@ const source=`
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
 const groupEn=`
+Каналы Беларуси|Belarus canals
+Агломерации Беларуси|Belarus agglomerations
 Месторождения полезных ископаемых|Mineral deposits
 Тектоническое строение Беларуси|Tectonic structure of Belarus
 Материки|Continents
@@ -520,6 +540,7 @@ const groupEn=`
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
+Заказник|Заказнік|Nature reserve
 Месторождение нефти|Радовішча нафты|Oil field
 Месторождение калийных солей|Радовішча калійных солей|Potash deposit
 Месторождение каменной соли|Радовішча каменнай солі|Rock salt deposit

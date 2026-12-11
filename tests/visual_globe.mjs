@@ -384,6 +384,13 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
+ assert.equal(await page.locator('#groups button.place').count(),71);
+ if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
+ const waterLayer=page.locator('#byLayer-water');
+ await waterLayer.uncheck();
+ assert(!(await waterLayer.isChecked())&&await page.locator('#byLayer-relief').isChecked());
+ await waterLayer.check();
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  const belarusTectonicToggle=page.locator('#belarusTectonicToggle');
  assert(!await belarusTectonicToggle.isChecked());

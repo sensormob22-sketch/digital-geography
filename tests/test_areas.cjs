@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','grade7-areas.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -45,10 +45,19 @@ for(const [name,shape] of Object.entries(grade7Areas)){
 for(const name of referenceOnly7)assert(Object.hasOwn(grade7.required,name)&&!data.get(name),
  'Grade 7 reference-only feature must be approved and must not hide a real outline: '+name);
 for(const name of orientationOnly)assert(names.has(name)&&!data.get(name),'Invalid orientation-only feature: '+name);
+const grade9Areas=window.GLOBE_GRADE9_AREAS;
+const referenceOnly9=new Set(['Браславские гряды','Витебская возвышенность','Мозырская гряда',
+ 'Нарочано-Вилейская равнина','Лидская равнина','Полоцкая низменность','Ельня','Минская агломерация']);
+for(const name of referenceOnly9)assert(names.has(name)&&!grade9Areas[name]&&!data.get(name),
+ 'Reference point must not invent an outline for '+name);
+for(const [name,shape] of Object.entries(grade9Areas)){
+ assert(names.has(name)&&!data.get(name)&&shape.quality==='osm'&&shape.license==='ODbL 1.0');
+ assert(shape.rings.length&&shape.rings.every(r=>r.length>=3&&r.every(([lat,lon])=>lat>51&&lat<57&&lon>23&&lon<33)));
+}
 const areaType=/Материк|Часть света|Океан|Горы|Горная система|Равнина|Низменность|Плоскогорье|Нагорье|Море|Залив|Озеро|Группа озёр|Пустыня|Впадина|Полуостров|Возвышенность|Гряда|Национальный парк/;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of cat[grade])for(const entry of rows.split(';')){
  const [name,,,type]=entry.split('|');
- if(areaType.test(type)&&!orientationOnly.has(name)&&!(grade===7&&referenceOnly7.has(name)))assert(data.get(name)||(grade===7&&grade7Areas[name]),'Missing areal outline for '+name+' ('+type+')');
+ if(areaType.test(type)&&!orientationOnly.has(name)&&!(grade===7&&referenceOnly7.has(name))&&!(grade===9&&referenceOnly9.has(name)))assert(data.get(name)||(grade===7&&grade7Areas[name])||(grade===9&&grade9Areas[name]),'Missing areal outline for '+name+' ('+type+')');
 }
 assert(data.get('Гималаи').kind==='natural','Himalayas should be natural');
 assert(data.get('Босваш (Приатлантический)').kind==='urban','BosWash should be urban');
