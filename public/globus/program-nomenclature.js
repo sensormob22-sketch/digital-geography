@@ -162,8 +162,8 @@ group('Химическая промышленность — производс�
 country('Китай','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),country('США','SRC:FAO:2024')]),
 group('Химическая промышленность — производство фосфатных удобрений (2024)','Хімічная прамысловасць — вытворчасць фасфатных угнаенняў (2024)','Chemical industry — phosphate fertilizer production (2024)',[
 country('Китай','SRC:TFI:2024'),country('Марокко','SRC:TFI:2024'),country('Россия','SRC:TFI:2024')]),
-group('Химическая промышленность — производство химических волокон (2024)','Хімічная прамысловасць — вытворчасць хімічных валокнаў (2024)','Chemical industry — man-made fibre production (2024)',[
-country('Китай','SRC:CHEMFIBRE:2024'),country('Индия','SRC:CHEMFIBRE:2024'),country('США','SRC:CHEMFIBRE:2024')]),
+group('Химическая промышленность — производство химических волокон (2023)','Хімічная прамысловасць — вытворчасць хімічных валокнаў (2023)','Chemical industry — man-made fibre production (2023)',[
+country('Китай','SRC:UNCTAD:FIBRE'),country('Индия','SRC:UNCTAD:FIBRE'),country('США','SRC:UNCTAD:FIBRE')]),
 group('Лёгкая промышленность — ведущие производители и экспортёры одежды','Лёгкая прамысловасць — вядучыя вытворцы і экспарцёры адзення','Light industry — major clothing producers and exporters',[
 country('Китай','SRC:ILO:2022'),country('Вьетнам','SRC:ILO:2022'),country('Бангладеш','SRC:ILO:2022')]),
 group('Пищевая промышленность — производство мяса (2024)','Харчовая прамысловасць — вытворчасць мяса (2024)','Food industry — meat production (2024)',[
@@ -321,7 +321,8 @@ const detail={
 'SRC:ILZSG:2023':['Крыніца: International Lead and Zinc Study Group, 2023 год — апошні супастаўны зрэз у выкарыстанай табліцы','Source: International Lead and Zinc Study Group, 2023 — latest comparable table used'],
 'SRC:ILZSG:2025':['Крыніца: International Lead and Zinc Study Group, 2025 год','Source: International Lead and Zinc Study Group, 2025'],
 'SRC:UNCTAD:2024':['Крыніца: UNCTAD Review of Maritime Transport 2025, даныя за 2024 год','Source: UNCTAD Review of Maritime Transport 2025, 2024 data'],
-'SRC:CHEMFIBRE:2024':['Крыніца: міжнародная статыстыка вытворчасці хімічных валокнаў, 2024 год; параўноўваецца выпуск сінтэтычных і штучных валокнаў','Source: international man-made fibre production statistics, 2024; synthetic and artificial fibre output'],
+'SRC:UNCTAD:FIBRE':['Крыніца: UNCTAD, Trends in natural and man-made fibres trade, вытворчасць за 2023 год','Source: UNCTAD, Trends in natural and man-made fibres trade, production data for 2023'],
+'SRC:UNCTAD:FIBRE':['Крыніца: міжнародная статыстыка вытворчасці хімічных валокнаў, 2024 год; параўноўваецца выпуск сінтэтычных і штучных валокнаў','Source: international man-made fibre production statistics, 2024; synthetic and artificial fibre output'],
 'SRC:OICA:2024':['Крыніца: OICA, вытворчасць легкавых аўтамабіляў за 2024 год','Source: OICA, passenger car production, 2024'],
 'SRC:VDW:2025':['Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
 'SRC:TFI:2024':['Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
