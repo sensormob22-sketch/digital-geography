@@ -448,7 +448,9 @@ const allUrban=new Set();
 for(const [heading,entries] of catalog[11])if(/агломераци|мегалополис|Москва/i.test(heading)){
  for(const row of entries.split(';'))allUrban.add(row.split('|')[0]);
 }
-assert.equal(allUrban.size,25,'Grade 11 must preserve the educational 15+1+9 urban-region shortlist');
+// Grade 10 adds Jakarta as the current UN WUP 2025 largest agglomeration.
+allUrban.add('Джакарта');
+assert.equal(allUrban.size,26,'Grade 11 shortlist plus Grade 10 Jakarta must have 26 urban profiles');
 assert.deepEqual(Array.from(urban.names()).sort(),Array.from(allUrban).sort(),'Urban profiles must cover ALL agglomerations and megalopolises');
 for(const name of allUrban)for(const lang of ['ru','be','en']){
  const info=urban.get(name,lang);
