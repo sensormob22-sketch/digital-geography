@@ -361,6 +361,10 @@ try{
  await choose('Джакарта');
  assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
  assert.match(await page.locator('#factFootnote').innerText(),/World Urbanization Prospects 2025/);
+ await choose('Токио');
+ assert.match(await page.locator('#factMeta').innerText(),/33[.,]413/);
+ await choose('Дели');
+ assert.match(await page.locator('#factMeta').innerText(),/30[.,]222/);
 
  // ASEAN is a current 11-member grouping, including Timor-Leste.
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
