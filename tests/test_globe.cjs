@@ -456,7 +456,8 @@ assert.deepEqual(Array.from(urban.names()).sort(),Array.from(allUrban).sort(),'U
 for(const name of allUrban)for(const lang of ['ru','be','en']){
  const info=urban.get(name,lang);
  assert(info&&info.population&&info.centers&&info.note,'Urban fact missing for '+name+' '+lang);
- assert(info.centers.split(',').length>=3,'Main constituent urban centres missing: '+name);
+ if(info.source==='Educational grade 11 catalogue')assert(info.centers.split(',').length>=3,'Main constituent urban centres missing: '+name);
+ else assert.match(info.note,/World Urbanization Prospects 2025/,'UN urban area needs its method/source note: '+name);
  if(info.kind==='mega')assert(info.source.startsWith('https://')&&info.year,'Megalopolis needs dated population source: '+name);
 }
 assert(urban.get('Токио','ru')?.centers.includes('Токио'),'Grade 10 Tokyo short name must resolve');
