@@ -73,11 +73,15 @@ function controls(root,state,redraw){
  const status=el('p','map-legend-note');status.setAttribute('role','status');
  const info=el('div');info.id='climateBeltsKey';info.append(key,note,credit);
  box.setAttribute('aria-controls',info.id);
- root.append(label,info,status);
+
  let data=null,pending=false,failed=false,lang='';
  const visible=()=>{const {grade,mode}=state();return grade===7&&mode==='physical';};
  function sync(){
-  root.hidden=!visible();info.hidden=!box.checked;
+  const activeHere=visible();
+  root.hidden=!activeHere;
+  if(activeHere&&!label.isConnected)root.append(label,info,status);
+  else if(!activeHere&&root.childNodes.length)root.replaceChildren();
+  info.hidden=!box.checked;
   root.dataset.active=visible()&&box.checked&&data?'true':'false';
   const next=state().lang||'ru',messages=labels[next]||labels.ru;
   status.textContent=failed?messages[3]:'';

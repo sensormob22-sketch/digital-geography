@@ -98,7 +98,7 @@ try{
  assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
  await climateToggle.uncheck();
  await open('/globus/index.html?grade=8&lang=ru');
- assert(await page.locator('#climateBeltsControls').isHidden(),'Climate control must not appear in grade 8');
+ assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
  // Physical / natural-feature contour at production desktop size.
  await setSiteLanguage('ru');
  const homePicture=path.join(dir,'homepage_welcome_ru.jpg');
