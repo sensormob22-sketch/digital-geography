@@ -30,6 +30,18 @@ usmca:{
  member('124','Канада','Канада','Canada'),member('484','Мексика','Мексіка','Mexico'),
  member('840','США','ЗША','United States')
 ]},
+asean:{
+ key:'asean',color:'#43b0d1',focus:{lon:110,lat:10,zoom:1.55},
+ name:{ru:'Ассоциация государств Юго-Восточной Азии (АСЕАН)',be:'Асацыяцыя дзяржаў Паўднёва-Усходняй Азіі (АСЕАН)',en:'Association of Southeast Asian Nations (ASEAN)'},
+ members:[
+ member('096','Бруней','Бруней','Brunei'),member('116','Камбоджа','Камбоджа','Cambodia'),
+ member('360','Индонезия','Інданезія','Indonesia'),member('418','Лаос','Лаос','Laos'),
+ member('458','Малайзия','Малайзія','Malaysia'),member('104','Мьянма','М’янма','Myanmar'),
+ member('608','Филиппины','Філіпіны','Philippines'),member('702','Сингапур','Сінгапур','Singapore'),
+ member('764','Таиланд','Тайланд','Thailand'),member('626','Тимор-Лешти','Усходні Тымор','Timor-Leste'),
+ member('704','Вьетнам','В’етнам','Vietnam')
+ ]
+},
 mercosur:{
  key:'mercosur',color:'#e17c45',focus:{lon:-58,lat:-25,zoom:1.95},
  name:{ru:'МЕРКОСУР',be:'МЕРКАСУР','en':'MERCOSUR'},
