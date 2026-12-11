@@ -206,6 +206,128 @@ const source=`
 Ледник Федченко|Ледавік Федчанкі|Fedchenko Glacier
 Васюганские болота|Васюганскія балоты|Vasyugan Swamps
 
+Австралийская платформа|Аўстралійская платформа|Australian Platform
+Аденский залив|Адэнскі заліў|Gulf of Aden
+Альпийско-Гималайский складчатый пояс|Альпійска-Гімалайскі складкавы пояс|Alpine–Himalayan Orogenic Belt
+Аляскинское течение|Аляскінскае цячэнне|Alaska Current
+Амур|Амур|Amur River
+Антарктическая платформа|Антарктычная платформа|East Antarctic Platform
+Антарктические Анды|Антарктычныя Анды|Antarctic Andes
+Антарктический полуостров|Антарктычны паўвостраў|Antarctic Peninsula
+Аппалачи|Апалачы|Appalachian Mountains
+Аравийская платформа|Аравійская платформа|Arabian Platform
+Аравийское море|Аравійскае мора|Arabian Sea
+Бенгельское течение|Бенгельскае цячэнне|Benguela Current
+Берингово море|Берынгава мора|Bering Sea
+Бискайский залив|Біскайскі заліў|Bay of Biscay
+Большая пустыня Виктория|Вялікая пустыня Вікторыя|Great Victoria Desert
+Большие Зондские острова|Вялікія Зондскія астравы|Greater Sunda Islands
+Большое Медвежье озеро|Вялікае Мядзведжае возера|Great Bear Lake
+Большое Солёное озеро|Вялікае Салёнае возера|Great Salt Lake
+Большой Австралийский залив|Вялікі Аўстралійскі заліў|Great Australian Bight
+Большой Бассейн|Вялікі Басейн|Great Basin
+Бразильское плоскогорье|Бразільскае пласкагор’е|Brazilian Highlands
+Бразильское течение|Бразільскае цячэнне|Brazil Current
+Великая Китайская равнина|Вялікая Кітайская раўніна|North China Plain
+Великие равнины|Вялікія раўніны|Great Plains
+Водопад Игуасу|Вадаспад Ігуасу|Iguazú Falls
+Восточно-Африканское плоскогорье|Усходне-Афрыканскае пласкагор’е|East African Plateau
+Восточно-Европейская платформа|Усходне-Еўрапейская платформа|East European Platform
+Впадина Бентли|Упадзіна Бентлі|Bentley Subglacial Trench
+Впадина Долина Смерти|Упадзіна Даліна Смерці|Death Valley
+Впадина озера Ассаль|Упадзіна возера Асаль|Lake Assal Depression
+Вулкан Камерун|Вулкан Камерун|Mount Cameroon
+Вулкан Килауэа|Вулкан Кілаўэа|Kīlauea
+Вулкан Котопахи|Вулкан Катапахі|Cotopaxi
+Вулкан Орисаба|Вулкан Арысаба|Pico de Orizaba
+Вулкан Фудзияма|Вулкан Фудзіяма|Mount Fuji
+Гавайские острова|Гавайскія астравы|Hawaiian Islands
+Гвианское плоскогорье|Гвіянскае пласкагор’е|Guiana Highlands
+Гора Косцюшко|Гара Касцюшкі|Mount Kosciuszko
+Гудзонов залив|Гудзонаў заліў|Hudson Bay
+Девисов пролив|Дэвісавы праліў|Davis Strait
+Драконовы горы|Драконавы горы|Drakensberg
+Дунай|Дунай|Danube
+Евразийская литосферная плита|Еўразійская літасферная пліта|Eurasian Plate
+Залив Аляска|Заліў Аляска|Gulf of Alaska
+Залив Карпентария|Заліў Карпентарыя|Gulf of Carpentaria
+Залив Ла-Плата|Заліў Ла-Плата|Río de la Plata
+Западно-Австралийское плоскогорье|Заходне-Аўстралійскае пласкагор’е|Western Plateau
+Западно-Сибирская плита|Заходне-Сібірская пліта|West Siberian Plate (platform)
+Зондский жёлоб|Зондскі жолаб|Sunda Trench
+Индо-Гангская низменность|Інда-Гангская нізіна|Indo-Gangetic Plain
+Индостанская платформа|Індастанская платформа|Indian Platform
+Калифорнийское течение|Каліфарнійскае цячэнне|California Current
+Канадская котловина|Канадская катлавіна|Canada Basin
+Канадский Арктический архипелаг|Канадскі Арктычны архіпелаг|Canadian Arctic Archipelago
+Капские горы|Капскія горы|Cape Fold Mountains
+Карибское море|Карыбскае мора|Caribbean Sea
+Карпаты|Карпаты|Carpathian Mountains
+Лабрадорское течение|Лабрадорскае цячэнне|Labrador Current
+Лаплатская низменность|Лаплацкая нізіна|La Plata Lowlands
+Лена|Лена|Lena River
+Мексиканское нагорье|Мексіканскае нагор’е|Mexican Plateau
+Мозамбикский пролив|Мазамбікскі праліў|Mozambique Channel
+Мозамбикское течение|Мазамбікскае цячэнне|Mozambique Current
+Море Росса|Мора Роса|Ross Sea
+Море Уэдделла|Мора Уэдэла|Weddell Sea
+Ниагарский водопад|Ніягарскі вадаспад|Niagara Falls
+Новая Гвинея|Новая Гвінея|New Guinea
+Новая Зеландия|Новая Зеландыя|New Zealand
+Озеро Восток|Возера Усход|Lake Vostok
+Озеро Танганьика|Возера Танганьіка|Lake Tanganyika
+Остров Великобритания|Востраў Вялікабрытанія|Great Britain
+Остров Гренландия|Востраў Грэнландыя|Greenland
+Остров Исландия|Востраў Ісландыя|Iceland
+Остров Огненная Земля|Востраў Вогненная Зямля|Isla Grande de Tierra del Fuego
+Охотское море|Ахоцкае мора|Sea of Okhotsk
+Памир|Памір|Pamir Mountains
+Персидский залив|Персідскі заліў|Persian Gulf
+Перуанское течение|Перуанскае цячэнне|Humboldt Current
+Пиренеи|Пірэнеі|Pyrenees
+Пиренейский полуостров|Пірэнейскі паўвостраў|Iberian Peninsula
+Плоскогорье Декан|Пласкагор'е Дэкан|Deccan Plateau
+Полуостров Арнем-Ленд|Паўвостраў Арнем-Ленд|Arnhem Land Peninsula
+Полуостров Индокитай|Паўвостраў Індакітай|Indochinese Peninsula
+Полуостров Индостан|Паўвостраў Індастан|Indian Peninsula
+Полуостров Кейп-Йорк|Паўвостраў Кейп-Ёрк|Cape York Peninsula
+Полуостров Лабрадор|Паўвостраў Лабрадор|Labrador Peninsula
+Полуостров Сомали|Паўвостраў Самалі|Somali Peninsula
+Прикаспийская низменность|Прыкаспійская нізіна|Caspian Depression
+Пролив Босфор|Праліў Басфор|Bosporus Strait
+Пролив Дрейка|Праліў Дрэйка|Drake Passage
+Пустыня Атакама|Пустыня Атакама|Atacama Desert
+Пустыня Гоби|Пустыня Гобі|Gobi Desert
+Пустыня Намиб|Пустыня Наміб|Namib Desert
+Пустыня Руб-эль-Хали|Пустыня Руб-эль-Халі|Rub’ al Khali
+Река Дарлинг|Рака Дарлінг|Darling River
+Река Колорадо|Рака Каларада|Colorado River
+Река Купер-Крик|Рака Купер-Крык|Cooper Creek
+Река Нигер|Рака Нігер|Niger River
+Река Ориноко|Рака Арынока|Orinoco River
+Река Святого Лаврентия|Рака Святога Лаўрэнція|St. Lawrence River
+Река Юкон|Рака Юкан|Yukon River
+Северное Пассатное течение|Паўночнае Пасатнае цячэнне|North Equatorial Current
+Северо-Американская платформа|Паўночна-Амерыканская платформа|North American Platform
+Северо-Атлантическое течение|Паўночна-Атлантычнае цячэнне|North Atlantic Current
+Скалистые горы|Скалістыя горы|Rocky Mountains
+Скандинавский полуостров|Скандынаўскі паўвостраў|Scandinavian Peninsula
+Суэцкий канал|Суэцкі канал|Suez Canal
+Тасмания|Тасманія|Tasmania
+Течение Куросио|Цячэнне Курасіа|Kuroshio Current
+Тихоокеанская литосферная плита|Ціхаакіянская літасферная пліта|Pacific Plate
+Тихоокеанский складчатый пояс|Ціхаакіянскі складкавы пояс|Circum-Pacific Orogenic Belt
+Трансантарктические горы|Трансантарктычныя горы|Transantarctic Mountains
+Тянь-Шань|Цянь-Шань|Tian Shan
+Урало-Монгольский складчатый пояс|Урала-Мангольскі складкавы пояс|Ural–Mongol Fold Belt
+Центральные равнины|Цэнтральныя раўніны|Central Lowland
+Чилийский жёлоб|Чылійскі жолаб|Chile Trench
+Шельфовый ледник Росса|Шэльфавы ледавік Роса|Ross Ice Shelf
+Эфиопское нагорье|Эфіопскае нагор’е|Ethiopian Highlands
+Южно-Американская платформа|Паўднёва-Амерыканская платформа|South American Platform
+Южно-Китайское море|Паўднёва-Кітайскае мора|South China Sea
+Южное Пассатное течение|Паўднёвае Пасатнае цячэнне|South Equatorial Current
+Японские острова|Японскія астравы|Japanese Archipelago
 `.trim();
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
@@ -257,6 +379,12 @@ const groupEn=`
 Гидросфера — океанические течения|Hydrosphere — ocean currents
 Гидросфера — подземные воды|Hydrosphere — groundwater
 Гидросфера — водопады, ледники и болота|Hydrosphere — waterfalls, glaciers and wetlands
+Тектоническое строение|Tectonic structure
+Африка|Africa
+Мировой океан|World Ocean
+Австралия и Океания|Australia and Oceania
+Северная Америка|North America
+Евразия|Eurasia
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
@@ -345,6 +473,15 @@ const types=`
 Артезианский бассейн|Артэзіянскі басейн|Artesian basin
 Ледник|Ледавік|Glacier
 Болото|Балота|Swamp
+Архипелаг|Архіпелаг|Archipelago
+Канал|Канал|Canal
+Литосферная плита|Літасферная пліта|Tectonic plate
+Плато|Плато|Plateau
+Платформа|Платформа|Cratonic platform
+Подлёдное озеро|Падлёднае возера|Subglacial lake
+Риф|Рыф|Reef
+Складчатый пояс|Складкавы пояс|Fold belt
+Шельфовый ледник|Шэльфавы ледавік|Ice shelf
 `.trim();
 const typesBe=Object.create(null),typesEn=Object.create(null);
 for(const row of types.split('\n')){const [ru,be,en]=row.split('|');typesBe[ru]=be;typesEn[ru]=en;}

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -31,12 +31,24 @@ for(const [name,shape] of contours){
 assert(natural>=66&&urban>=25,'Unexpected missing contour geometries');
 // New reference points without a verified dedicated outline. Legacy outline
 // requirements stay strict; these rows must not be shown as drawn boundaries.
-const orientationOnly=new Set(['Атлас','Лаврентийская возвышенность','Впадина Гхор','Гвинейский залив']);
+const orientationOnly=new Set(['Лаврентийская возвышенность','Впадина Гхор']);
+const grade7=require('./fixtures/grade7.json');
+const referenceOnly7=new Set(grade7.referenceOnlyForAreaTest);
+const grade7Areas=window.GLOBE_GRADE7_AREAS;
+assert.deepEqual(Object.keys(grade7Areas).sort(),grade7.dedicatedGrade7Outlines,'Grade 7 contour fixture mismatch');
+for(const [name,shape] of Object.entries(grade7Areas)){
+ assert(Object.hasOwn(grade7.required,name)&&!data.get(name),'New outline must supplement, not replace existing contours: '+name);
+ assert.equal(shape.quality,'schematic','Classroom simplifications are not survey boundaries');
+ assert(shape.rings.length&&shape.rings.every(r=>r.length>=3&&r.every(([lat,lon])=>Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)),'Invalid Grade 7 outline: '+name);
+}
+
+for(const name of referenceOnly7)assert(Object.hasOwn(grade7.required,name)&&!data.get(name),
+ 'Grade 7 reference-only feature must be approved and must not hide a real outline: '+name);
 for(const name of orientationOnly)assert(names.has(name)&&!data.get(name),'Invalid orientation-only feature: '+name);
 const areaType=/Материк|Часть света|Океан|Горы|Горная система|Равнина|Низменность|Плоскогорье|Нагорье|Море|Залив|Озеро|Группа озёр|Пустыня|Впадина|Полуостров|Возвышенность|Гряда|Национальный парк/;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of cat[grade])for(const entry of rows.split(';')){
  const [name,,,type]=entry.split('|');
- if(areaType.test(type)&&!orientationOnly.has(name))assert(data.get(name),'Missing areal outline for '+name+' ('+type+')');
+ if(areaType.test(type)&&!orientationOnly.has(name)&&!(grade===7&&referenceOnly7.has(name)))assert(data.get(name)||(grade===7&&grade7Areas[name]),'Missing areal outline for '+name+' ('+type+')');
 }
 assert(data.get('Гималаи').kind==='natural','Himalayas should be natural');
 assert(data.get('Босваш (Приатлантический)').kind==='urban','BosWash should be urban');

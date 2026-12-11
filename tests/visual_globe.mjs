@@ -68,7 +68,10 @@ try{
   if(await group.getAttribute('open')===null)await group.locator('summary').click();
   await button.click();
   await page.waitForFunction(n=>document.getElementById('factName').textContent.trim()===n,s,{timeout:8000});
-  await page.waitForFunction(()=>document.getElementById('stage').dataset.flight==='done',{timeout:15000});
+  await page.waitForFunction(()=>{
+   const {flight,flightZoom,zoom}=document.getElementById('stage').dataset;
+   return flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
+  },null,{timeout:15000});
   await wait(200);
  }
  async function pixelSummary(){

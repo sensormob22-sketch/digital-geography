@@ -105,7 +105,7 @@ assert.equal(Number(cities.get('Гомель','ru').population.replace(/\D/g,'')
 const mapFn=html.match(/function mapFor\(o\)\{[\s\S]*?\n\}/);
 assert(mapFn,'Physical/political classifier not found');
 const mapFor=vm.runInNewContext('('+mapFn[0]+')');
-const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник)/;
+const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия)/;
 let physicalCount=0,politicalCount=0;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
  for(const row of rows.split(';')){
@@ -115,6 +115,31 @@ for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
   assert.equal(actual,expected,'Wrong globe mode for '+name+' ('+type+')');
   if(actual==='physical')physicalCount++;else politicalCount++;
  }
+const grade7=require('./fixtures/grade7.json');
+const rows7=new Map(),groups7=[];
+for(const [label,rows] of catalog[7]){
+ const [ru,be]=label.split('|');groups7.push(ru);
+ assert(ru&&be&&translations.group(ru,be,'en')!==ru,'Grade 7 group lacks RU/BE/EN: '+ru);
+ for(const row of rows.split(';')){
+  const [name,lat,lon,type]=row.split('|');
+  assert(!rows7.has(name),'Duplicate grade 7 feature: '+name);
+  assert(lat?.trim()&&lon?.trim()&&Number.isFinite(+lat)&&Number.isFinite(+lon)&&Math.abs(+lat)<=90&&Math.abs(+lon)<=180,'Invalid coordinate: '+name);
+  assert(type&&translations.type(type,'en')!==type,'Untranslated grade 7 type: '+type);
+  if(Object.hasOwn(grade7.required,name))
+   assert.equal(mapFor({rawName:name,rawType:type}),'physical','Grade 7 physical feature missing from physical globe: '+name);
+  rows7.set(name,{row,group:ru});
+ }
+}
+assert.deepEqual(groups7,grade7.groups,'Grade 7 teaching groups changed unexpectedly');
+for(const row of grade7.legacy){
+ const name=row.split('|')[0];
+ assert.equal(rows7.get(name)?.row,row,'Existing grade 7 row changed or lost: '+name);
+}
+for(const [name,group] of Object.entries(grade7.required))
+ assert.equal(rows7.get(name)?.group,group,'Supplied grade 7 feature missing or misgrouped: '+name);
+const scope7=new Set([...grade7.legacy.map(row=>row.split('|')[0]),...Object.keys(grade7.required)]);
+assert.equal(rows7.size,scope7.size,'Grade 7 must not introduce placeholder or unnamed features');
+assert(rows7.has('Станция «Восток»')&&rows7.has('Озеро Восток'),'Station and subglacial lake are distinct');
 assert.equal(mapFor({rawName:'Гималаи',rawType:'Горная система'}),'physical');
 for(const type of ['Горный массив','Хребет','Желоб','Котловина','Вулканический пояс','Течение','Артезианский бассейн','Ледник','Болото','Вулкан, вершина'])
  assert.equal(mapFor({rawName:'test',rawType:type}),'physical','New grade 6 type must be shown on physical globe: '+type);
