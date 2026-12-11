@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','facts.js','country-facts.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','facts.js','country-facts.js','country-capitals.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const catalog=window.GLOBE_CATALOG,translations=window.GLOBE_TRANSLATIONS,facts=window.GLOBE_FACTS,countries=window.GLOBE_COUNTRIES,cities=window.GLOBE_BELARUS_CITIES,oblasts=window.GLOBE_BELARUS_REGIONS,view=window.GLOBE_BELARUS_VIEW,urban=window.GLOBE_URBAN_FACTS;
 assert(facts&&facts.get,'Object reference descriptions must load');
 assert(facts.get('Гималаи','en').includes('Himalayas'),'English Himalayas reference missing');
@@ -74,6 +74,32 @@ for(const name of countries.names())for(const language of ['ru','be','en']){
   assert(info[field]&&String(info[field]).length>2,'Missing '+language+' '+field+' for '+name);
  assert(info.population.includes('2025'),'Population year must be explicit');
 }
+const capitals=window.GLOBE_CAPITALS;
+assert.deepEqual(Array.from(capitals.names()).sort(),Array.from(countries.names()).sort(),
+ 'All recognized states must have a capital location');
+const rad=Math.PI/180;
+function checkFit(place,goal,w,h){
+ const delta=place.lon*rad-goal.lon,lat=place.lat*rad,r=Math.min(w,h)*.445*goal.zoom;
+ const x=Math.cos(lat)*Math.sin(delta)*r;
+ const y=(Math.cos(goal.lat)*Math.sin(lat)-Math.sin(goal.lat)*Math.cos(lat)*Math.cos(delta))*r;
+ const visible=Math.sin(goal.lat)*Math.sin(lat)+Math.cos(goal.lat)*Math.cos(lat)*Math.cos(delta);
+ assert(visible>0&&Math.abs(x)<=w*.29+.01&&Math.abs(y)<=h*.25+.01,'Country and capital must fit together');
+}
+for(const grade of Object.keys(catalog))for(const [,items] of catalog[grade])for(const entry of items.split(';')){
+ const [name,lat,lon]=entry.split('|'),capital=capitals.get(name);
+ if(!capital)continue;
+ assert(Number.isFinite(capital.lat)&&Math.abs(capital.lat)<=90&&Number.isFinite(capital.lon)&&Math.abs(capital.lon)<=180);
+ const place={lat:+lat,lon:+lon},fallback={lat:+lat*rad,lon:+lon*rad,zoom:12};
+ for(const [w,h] of [[988,800],[350,425]]) {
+  const goal=capitals.camera(place,capital,w,h,12,fallback);
+  assert(goal.zoom>0&&goal.zoom<=12);
+  checkFit(place,goal,w,h);checkFit(capital,goal,w,h);
+ }
+}
+assert.equal(capitals.get('Аконкагуа'),null,'Non-country locations must not show capitals');
+const dateLine=capitals.camera({lat:60,lon:172},{lat:60,lon:-170},350,425,12,{lat:60*rad,lon:172*rad,zoom:12});
+assert(Math.abs(dateLine.lon)>3,'Framing across the antimeridian must use the short arc');
+assert(Math.abs(capitals.get('США').lon+77.01)<.04);
 assert.equal(countries.get('Индия','ru').capital,'Нью-Дели');
 assert.match(countries.get('Нигер','ru').government,/переходное военное/i);
 assert.equal(countries.get('Германия','be').structure,'Федэрацыя');
