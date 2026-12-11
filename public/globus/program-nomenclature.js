@@ -194,7 +194,7 @@ country('Китай','SRC:TFI:2024'),country('Марокко','SRC:TFI:2024'),co
 group('Химическая промышленность — производство химических волокон (2023)','Хімічная прамысловасць — вытворчасць хімічных валокнаў (2023)','Chemical industry — man-made fibre production (2023)',[
 country('Китай','SRC:UNCTAD:FIBRE'),country('Индия','SRC:UNCTAD:FIBRE'),country('США','SRC:UNCTAD:FIBRE')]),
 group('Лёгкая промышленность — ведущие страны по экспорту текстиля и текстильных изделий (2024)','Лёгкая прамысловасць — вядучыя краіны паводле экспарту тэкстылю і тэкстыльных вырабаў (2024)','Light industry — leading textile and textile-article exporters (2024)',[
-country('Китай','SRC:WTO:2024'),country('Бангладеш','SRC:WTO:2024'),country('Вьетнам','SRC:WTO:2024')]),
+country('Китай','SRC:TEXTILE:2024'),country('Бангладеш','SRC:TEXTILE:2024'),country('Вьетнам','SRC:TEXTILE:2024')]),
 group('Пищевая промышленность — производство мяса (2024)','Харчовая прамысловасць — вытворчасць мяса (2024)','Food industry — meat production (2024)',[
 country('Китай','SRC:FAO:2024'),country('США','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024')]),
 group('Пищевая промышленность — производство молока (2024)','Харчовая прамысловасць — вытворчасць малака (2024)','Food industry — milk production (2024)',[
@@ -411,7 +411,8 @@ const detail={
 'SRC:VDW:2025':['Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
 'SRC:TFI:2024':['Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
 'SRC:ILO:2022':['Крыніца: ILO, звесткі аб сусветных экспартных ланцужках адзення, 2022 год','Source: ILO, global apparel export-chain data, 2022'],
-'SRC:WTO:2024':['Крыніца: WTO / UN Comtrade, гандлёвая статыстыка за 2024 год; тэкстыль і тэкстыльныя вырабы — HS XI','Source: WTO / UN Comtrade, 2024 trade statistics; textiles and textile articles — HS XI'],
+'SRC:WTO:2024':['Крыніца: WTO Global Trade Outlook and Statistics, 2025; гандаль паслугамі за 2024 год','Source: WTO Global Trade Outlook and Statistics, 2025; 2024 services trade'],
+'SRC:TEXTILE:2024':['Крыніца: WTO / UN Comtrade, гандлёвая статыстыка за 2024 год; тэкстыль і тэкстыльныя вырабы — HS XI','Source: WTO / UN Comtrade, 2024 trade statistics; textiles and textile articles — HS XI'],
 'SRC:IFR:2024':['Крыніца: International Federation of Robotics, World Robotics 2025; устаноўкі прамысловых робатаў за 2024 год','Source: International Federation of Robotics, World Robotics 2025; industrial robot installations in 2024'],
 'SRC:ASEAN:2026':['Крыніца: ASEAN Charter, рэдакцыя лістапада 2026 года; 11 паўнапраўных дзяржаў-удзельніц, уключаючы Усходні Тымор','Source: ASEAN Charter, November 2026 edition; 11 full member states, including Timor-Leste'],
 'SRC:SDG:2030':['Крыніца: ААН, Мэты ўстойлівага развіцця да 2030 года і Праграма ААН па навакольным асяроддзі','Source: UN Sustainable Development Goals 2030 and UN Environment Programme'],
