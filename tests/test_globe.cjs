@@ -139,10 +139,19 @@ for(const [width,height] of [[1050,800],[850,800],[760,800],[660,800]]){
 }
 assert.equal(view.fit(800,700,boundData,.75,true).mode,'desktop');
 assert.equal(view.fit(380,500,boundData,.75,false).mode,'mobile');
-const capital={lat:53.9,lon:27.57};
-const cityGoal=view.cityTarget(capital,fitDesktop);
-assert(cityGoal.zoom>fitDesktop.zoom*1.07&&cityGoal.zoom<fitDesktop.zoom*1.1,'City selection should only zoom 8%');
-assert(Math.abs(cityGoal.lat-fitDesktop.lat)<.008,'Selected city must preserve Belarus territory framing');
+const citiesInCatalogue=catalog[9].flatMap(([,rows])=>rows.split(';'))
+ .map(row=>row.split('|')).filter(([name])=>gradeNineCities.has(name));
+for(const [name,lat,lon] of citiesInCatalogue)for(const fitted of [fitDesktop,fitPhone]){
+ const goal=view.cityTarget({lat:+lat,lon:+lon},fitted);
+ assert.equal(goal.zoom,fitted.zoom*1.08*2,'City selection must double the previous target zoom: '+name);
+ for(const [axis,deg] of [['lat',lat],['lon',lon]]){
+  const coordinate=(+deg)*Math.PI/180;
+  const old=coordinate-(fitted[axis]+(coordinate-fitted[axis])*.16);
+  assert(Math.abs(2*(coordinate-goal[axis])-old)<1e-10,'City marker must retain its framing: '+name);
+ }
+}
+assert(html.includes('const city9=grade===9&&Boolean(BELARUS_CITIES.get?.(o.rawName,lang));'),
+ 'Only recognised Belarusian cities may use the city zoom');
 assert(view.fit(960,800,null,.75).zoom>9,'Fallback Belarus view must work offline');
 const allUrban=new Set();
 for(const [heading,entries] of catalog[11])if(/агломераци|мегалополис|Москва/i.test(heading)){
