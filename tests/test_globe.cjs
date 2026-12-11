@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','facts.js','country-facts.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const catalog=window.GLOBE_CATALOG,translations=window.GLOBE_TRANSLATIONS,facts=window.GLOBE_FACTS,countries=window.GLOBE_COUNTRIES,cities=window.GLOBE_BELARUS_CITIES,oblasts=window.GLOBE_BELARUS_REGIONS,view=window.GLOBE_BELARUS_VIEW,urban=window.GLOBE_URBAN_FACTS;
 assert(facts&&facts.get,'Object reference descriptions must load');
 assert(facts.get('Гималаи','en').includes('Himalayas'),'English Himalayas reference missing');
@@ -105,7 +105,7 @@ assert.equal(Number(cities.get('Гомель','ru').population.replace(/\D/g,'')
 const mapFn=html.match(/function mapFor\(o\)\{[\s\S]*?\n\}/);
 assert(mapFn,'Physical/political classifier not found');
 const mapFor=vm.runInNewContext('('+mapFn[0]+')');
-const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия)/;
+const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
 let physicalCount=0,politicalCount=0;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
  for(const row of rows.split(';')){
@@ -150,6 +150,62 @@ assert.equal(climate.at(climateGrid,30,-180),climate.at(climateGrid,30,180),'Cli
 assert(Array.from({length:180},(_,j)=>89.5-j).some(lat=>climate.at(climateGrid,lat,-40)!==climate.at(climateGrid,lat,140)),
  'Climate belt boundaries must not be reduced to parallels');
 assert(rows7.has('Станция «Восток»')&&rows7.has('Озеро Восток'),'Station and subglacial lake are distinct');
+const g8=require('./fixtures/grade8.json'),v8=window.GLOBE_GRADE8_MAP;
+const g8Rows=new Map();
+for(const [label,rows] of catalog[8]){
+ const group=label.split('|')[0];
+ for(const row of rows.split(';')){
+  const [name,lat,lon,t]=row.split('|');
+  assert(!g8Rows.has(name),'Grade 8 duplicates must not exist: '+name);
+  assert(lat&&lon&&Number.isFinite(+lat)&&Number.isFinite(+lon)&&Math.abs(+lat)<=90&&Math.abs(+lon)<=180,'Invalid Grade 8 coordinate: '+name);
+  g8Rows.set(name,{row,group,t,lat:+lat,lon:+lon,rawType:t,rawName:name,name});
+ }
+}
+assert.equal(g8Rows.size,161);
+assert.equal(Object.keys(g8.required).length,124);
+for(const row of g8.legacy)assert.equal(g8Rows.get(row.split('|')[0])?.row,row,'Legacy Grade 8 record must stay unchanged');
+for(const [name,expected] of Object.entries(g8.required)){
+ const actual=g8Rows.get(name);
+ assert(actual&&actual.group===expected.group&&actual.t===expected.type,'Grade 8 required item missing/wrong group: '+name);
+ assert(translations.type(actual.t,'en')!==actual.t);
+}
+const countryRows=[...g8Rows.values()].filter(o=>o.t==='Государство');
+assert.deepEqual(countryRows.map(o=>o.rawName),g8.countries);
+assert.equal(countryRows.length,41);
+assert.deepEqual(countryRows.map(o=>o.rawName).sort((a,b)=>a.localeCompare(b,'ru')),g8.countries,'Country sort must use Russian name order');
+assert(countryRows.every(o=>o.group==='Государства'&&mapFor(o)==='political'));
+const {countries:g8Countries,cities:g8Cities}=window.GLOBE_GRADE8_DATA;
+assert.equal(Object.keys(g8Cities).length,52);
+assert.equal(Object.keys(g8Countries).length,41);
+const sw8=fs.readFileSync(path.resolve(root,'../sw.js'),'utf8');
+for(const [name,state] of Object.entries(g8Countries)){
+ assert(g8Rows.has(name)&&g8.flagCodes.includes(state.iso));
+ const flag=path.resolve(root,'../assets/flags/',state.iso+'.svg');
+ assert(fs.readFileSync(flag,'utf8').includes('<svg')&&sw8.includes('assets/flags/'+state.iso+'.svg'),'Required flag missing/PWA: '+name);
+ const card=countries.getGrade8(name,'be');
+ assert(card&&card.flagUrl.endsWith('/'+state.iso+'.svg')&&!Object.hasOwn(card,'population'),'No invented country facts: '+name);
+ assert.equal(state.cities.filter(c=>g8Cities[c].kind==='capital').length,['Алжир','Нигерия'].includes(name)?0:1);
+ assert(state.cities.every(c=>g8Cities[c].country===name&&g8Rows.has(c)));
+}
+for(const [name,city] of Object.entries(g8Cities)){
+ const o=g8Rows.get(name);
+ assert(o&&(city.kind==='capital'?o.t==='Столица':o.t==='Экономический центр'));
+ assert(g8Countries[city.country].cities.includes(name)&&mapFor(o)==='political');
+}
+for(const [city,state] of [['Буэнос-Айрес','Аргентина'],['Сантьяго','Чили'],['Богота','Колумбия'],['Лима','Перу']])
+ assert.equal(g8Cities[city].country,state);
+assert.equal(v8.links(countries.getGrade8('Индия','en'),[...g8Rows.values()],'en')[0].name,'New Delhi');
+assert(v8.groupFilter(g8Rows.get('Хамерсли'),'resource')&&mapFor(g8Rows.get('Хамерсли'))==='physical');
+assert(v8.groupFilter(g8Rows.get('Казань'),'industry')&&mapFor(g8Rows.get('Казань'))==='political');
+assert.equal(g8Rows.get(v8.railway).t,'Железнодорожная магистраль');
+const lines8=JSON.parse(fs.readFileSync(path.join(root,'transsib-route.json'),'utf8'));
+assert(lines8.length===1&&lines8[0].length>=1800,'Real Trans-Siberian track must not be a point');
+const rail8=lines8[0];
+assert(rail8.every(([lon,lat])=>lon>=30&&lon<=140&&lat>=42&&lat<=62));
+assert(Math.abs(rail8[0][0]-37.65679)<.01&&Math.abs(rail8.at(-1)[0]-131.88171)<.01,'Route must run from Moscow to Vladivostok');
+const railGoal=v8.camera(rail8.filter((_,i)=>i%20===0).map(([lon,lat])=>({lon,lat})),390,420,{lon:0,lat:0,zoom:3});
+assert(railGoal.zoom>0&&railGoal.zoom<=3&&Number.isFinite(railGoal.lon));
+assert(sw8.includes('globus/transsib-route.ODbL.md')&&sw8.includes('globus/transsib-route.json'));
 assert.equal(mapFor({rawName:'Гималаи',rawType:'Горная система'}),'physical');
 for(const type of ['Горный массив','Хребет','Желоб','Котловина','Вулканический пояс','Течение','Артезианский бассейн','Ледник','Болото','Вулкан, вершина'])
  assert.equal(mapFor({rawName:'test',rawType:type}),'physical','New grade 6 type must be shown on physical globe: '+type);

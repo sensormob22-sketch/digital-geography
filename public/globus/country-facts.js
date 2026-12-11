@@ -69,5 +69,13 @@ function get(name,language){
   government:governments[r[6]][i],structure:structures[r[7]][i],
   kind:nation[language]||nation.ru,note:note[language]||note.ru};
 }
-window.GLOBE_COUNTRIES={get,has:name=>Object.hasOwn(lookup,name),names:()=>Object.keys(lookup),source:'https://data.worldbank.org/indicator/SP.POP.TOTL'};
+// Grade 8 needs a data-light academic profile for every listed state.
+ // Do not fill omitted areas, population or government with estimates.
+function getGrade8(name,language){
+ const catalog=window.GLOBE_GRADE8_DATA,record=catalog?.countries?.[name];
+ if(!record)return null;
+ return {name,flagUrl:'../assets/flags/'+record.iso+'.svg',kind:nation[language]||nation.ru,
+  cities:record.cities.map(city=>({name:city,role:catalog.cities[city].kind}))};
+}
+window.GLOBE_COUNTRIES={get,getGrade8,has:name=>Object.hasOwn(lookup,name),names:()=>Object.keys(lookup),source:'https://data.worldbank.org/indicator/SP.POP.TOTL'};
 })();

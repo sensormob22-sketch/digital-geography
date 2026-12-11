@@ -99,6 +99,19 @@ try{
  await climateToggle.uncheck();
  await open('/globus/index.html?grade=8&lang=ru');
  assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
+ assert.equal(await page.locator('#groups button.place').count(),161);
+ await page.locator('#grade8Filter').selectOption('country');
+ assert.equal(await page.locator('#groups button.place').count(),41);
+ await choose('Аргентина');
+ await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').waitFor({timeout:15000});
+ await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.grade8Labels).includes('Буэнос-Айрес'));
+ await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').click();
+ await page.locator('#factName').filter({hasText:'Буэнос-Айрес'}).waitFor({timeout:15000});
+ await page.locator('#grade8Filter').selectOption('industry');
+ await choose('Транссибирская железнодорожная магистраль');
+ await page.locator('#stage[data-rail-line="visible"]').waitFor({timeout:15000});
+ assert(await page.locator('#transsibCredit').isVisible());
+
  // Physical / natural-feature contour at production desktop size.
  await setSiteLanguage('ru');
  const homePicture=path.join(dir,'homepage_welcome_ru.jpg');

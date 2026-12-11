@@ -328,6 +328,113 @@ const source=`
 Южно-Китайское море|Паўднёва-Кітайскае мора|South China Sea
 Южное Пассатное течение|Паўднёвае Пасатнае цячэнне|South Equatorial Current
 Японские острова|Японскія астравы|Japanese Archipelago
+Австралийский Союз|Аўстралійскі Саюз|Commonwealth of Australia
+Азербайджан|Азербайджан|Azerbaijan
+Александрия|Александрыя|Alexandria
+Алжир|Алжыр|Algeria
+Аппалачский угольный бассейн|Апалачскі вугальны басейн|Appalachian Coal Basin
+Аргентина|Аргенціна|Argentina
+Армения|Арменія|Armenia
+Архангельск|Архангельск|Arkhangelsk
+Астана|Астана|Astana
+Афины|Афіны|Athens
+Ашхабад|Ашхабад|Ashgabat
+Баку|Баку|Baku
+Березники|Беразнікі|Berezniki
+Берлин|Берлін|Berlin
+Бишкек|Бішкек|Bishkek
+Богота|Багата|Bogotá
+Бразилиа|Бразіліа|Brasília
+Братск|Братск|Bratsk
+Буэнос-Айрес|Буэнас-Айрэс|Buenos Aires
+Варшава|Варшава|Warsaw
+Вашингтон|Вашынгтон|Washington, D.C.
+Великобритания|Вялікабрытанія|United Kingdom
+Веллингтон|Велінгтан|Wellington
+Вильнюс|Вільнюс|Vilnius
+Волго-Уральская нефтегазоносная провинция|Волга-Уральская нафтагазаносная правінцыя|Volga–Ural Petroleum Province
+Греция|Грэцыя|Greece
+Грузия|Грузія|Georgia
+Дания|Данія|Denmark
+Душанбе|Душанбэ|Dushanbe
+Египет|Егіпет|Egypt
+Ереван|Ерэван|Yerevan
+Западно-Африканская нефтегазоносная провинция|Заходне-Афрыканская нафтагазаносная правінцыя|West African Petroleum Province
+Западно-Сибирская нефтегазоносная провинция|Заходне-Сібірская нафтагазаносная правінцыя|West Siberian Petroleum Province
+Испания|Іспанія|Spain
+Италия|Італія|Italy
+Йоханнесбург|Ёханэсбург|Johannesburg
+Казань|Казань|Kazan
+Казахстан|Казахстан|Kazakhstan
+Калининград|Калінінград|Kaliningrad
+Канберра|Канбера|Canberra
+Канско-Ачинский буроугольный бассейн|Канска-Ачынскі буравугальны басейн|Kansk–Achinsk Lignite Basin
+Каражас|Каражас|Carajás
+Кейптаун|Кейптаўн|Cape Town
+Киев|Кіеў|Kyiv
+Колумбия|Калумбія|Colombia
+Копенгаген|Капенгаген|Copenhagen
+Кыргызстан|Кыргызстан|Kyrgyzstan
+Латвия|Латвія|Latvia
+Лима|Ліма|Lima
+Лиссабон|Лісабон|Lisbon
+Литва|Літва|Lithuania
+Лондон|Лондан|London
+Лос-Анджелес|Лос-Анджэлес|Los Angeles
+Мадрид|Мадрыд|Madrid
+Мексика|Мексіка|Mexico
+Мексиканская нефтегазоносная провинция|Мексіканская нафтагазаносная правінцыя|Gulf of Mexico Petroleum Province
+Мельбурн|Мельбурн|Melbourne
+Монреаль|Манрэаль|Montreal
+Мумбаи|Мумбаі|Mumbai
+Мурманск|Мурманск|Murmansk
+Набережные Челны|Набярэжныя Чаўны|Naberezhnye Chelny
+Нефтегазоносная провинция Персидского залива|Нафтагазаносная правінцыя Персідскага заліва|Persian Gulf Petroleum Province
+Нефтегазоносная провинция Северного моря|Нафтагазаносная правінцыя Паўночнага мора|North Sea Petroleum Province
+Нижний Новгород|Ніжні Ноўгарад|Nizhny Novgorod
+Новороссийск|Наварасійск|Novorossiysk
+Норильск|Нарыльск|Norilsk
+Омск|Омск|Omsk
+Осло|Осла|Oslo
+Оттава|Атава|Ottawa
+Париж|Парыж|Paris
+Перу|Перу|Peru
+Печорский угольный бассейн|Пячорскі вугальны басейн|Pechora Coal Basin
+Польша|Польшча|Poland
+Португалия|Партугалія|Portugal
+Претория|Прэторыя|Pretoria
+Рига|Рыга|Riga
+Рим|Рым|Rome
+Рио-де-Жанейро|Рыа-дэ-Жанейра|Rio de Janeiro
+Сан-Франциско|Сан-Францыска|San Francisco
+Сантьяго|Сант’яга|Santiago
+Сибирская металлургическая база|Сібірская металургічная база|Siberian Metallurgical Base
+Сидней|Сіднэй|Sydney
+Соликамск|Салікамск|Solikamsk
+Стокгольм|Стакгольм|Stockholm
+Таджикистан|Таджыкістан|Tajikistan
+Таллин|Талін|Tallinn
+Ташкент|Ташкент|Tashkent
+Тбилиси|Тбілісі|Tbilisi
+Тимано-Печорская нефтегазоносная провинция|Цімана-Пячорская нафтагазаносная правінцыя|Timan–Pechora Petroleum Province
+Тольятти|Тальяці|Tolyatti
+Торонто|Таронта|Toronto
+Транссибирская железнодорожная магистраль|Транссібірская чыгуначная магістраль|Trans-Siberian Railway
+Тунгусский угольный бассейн|Тунгускі вугальны басейн|Tunguska Coal Basin
+Туркменистан|Туркменістан|Turkmenistan
+Узбекистан|Узбекістан|Uzbekistan
+Украина|Украіна|Ukraine
+Уральская металлургическая база|Уральская металургічная база|Ural Metallurgical Base
+Урукум|Урукум|Urucum
+Финляндия|Фінляндыя|Finland
+Франция|Францыя|France
+Хамерсли|Хамерслі|Hamersley
+Хельсинки|Хельсінкі|Helsinki
+Центральная металлургическая база|Цэнтральная металургічная база|Central Metallurgical Base
+Чили|Чылі|Chile
+Швеция|Швецыя|Sweden
+Эстония|Эстонія|Estonia
+ЮАР|ПАР|South Africa
 `.trim();
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
@@ -385,6 +492,15 @@ const groupEn=`
 Австралия и Океания|Australia and Oceania
 Северная Америка|North America
 Евразия|Eurasia
+Мировые минерально-сырьевые районы|World mineral resource regions
+Россия — добывающая и металлургическая промышленность|Russia — mining and metallurgy
+Россия — промышленные центры и транспорт|Russia — industrial centres and transport
+Европа — столицы и экономические центры|Europe — capitals and economic centres
+Азия — столицы и экономические центры|Asia — capitals and economic centres
+Северная Америка — столицы и экономические центры|North America — capitals and economic centres
+Южная Америка — столицы и экономические центры|South America — capitals and economic centres
+Африка, Австралия и Океания — столицы и экономические центры|Africa, Australia and Oceania — capitals and economic centres
+Государства|Countries
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
@@ -482,6 +598,19 @@ const types=`
 Риф|Рыф|Reef
 Складчатый пояс|Складкавы пояс|Fold belt
 Шельфовый ледник|Шэльфавы ледавік|Ice shelf
+Нефтегазоносная провинция|Нафтагазаносная правінцыя|Petroleum province
+Месторождение железных руд|Радовішча жалезных руд|Iron ore deposit
+Угольный бассейн|Вугальны басейн|Coal basin
+Металлургическая база|Металургічная база|Metallurgical region
+Центр цветной металлургии|Цэнтр каляровай металургіі|Non-ferrous metallurgy centre
+Центр автомобилестроения|Цэнтр аўтамабілебудавання|Automotive manufacturing centre
+Центр авиационной промышленности|Цэнтр авіяцыйнай прамысловасці|Aviation manufacturing centre
+Центр химической промышленности|Цэнтр хімічнай прамысловасці|Chemical industry centre
+Центр лесной промышленности|Цэнтр лясной прамысловасці|Forest industry centre
+Промышленный центр|Прамысловы цэнтр|Industrial centre
+Железнодорожная магистраль|Чыгуначная магістраль|Mainline railway
+Государство|Дзяржава|Country
+Экономический центр|Эканамічны цэнтр|Economic centre
 `.trim();
 const typesBe=Object.create(null),typesEn=Object.create(null);
 for(const row of types.split('\n')){const [ru,be,en]=row.split('|');typesBe[ru]=be;typesEn[ru]=en;}
