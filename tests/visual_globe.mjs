@@ -412,6 +412,7 @@ try{
  }
 
  // Mobile: semantic info panel, readable legend and no horizontal scrolling.
+ await setSiteLanguage('en');
  await page.goto(BASE+'/works/9/3/index.html',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:15000});
  assert.equal(await page.locator('[data-language]').count(),0,'Meteolab language controls must be absent');
