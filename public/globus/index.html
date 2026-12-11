@@ -344,7 +344,7 @@ function renderFact(){
  const rows=country8?[[d.type,country8.kind]]
   :city8?[[d.type,chosen.type],[words.cityCountry,TR.name(city8.country,lang)],[d.coordinate,coords]]
   :country
-  ?[[d.territory,country.area],[d.capital,country.capital],[d.population,country.population],[d.government,country.government],[d.structure,country.structure]]
+  ?(country.complete===false?[[d.type,country.kind]]:[[d.territory,country.area],[d.capital,country.capital],[d.population,country.population],[d.government,country.government],[d.structure,country.structure]])
   :city?[[d.type,chosen.type],[d.oblast,city.region],[d.cityPopulation,city.population+' ('+city.populationYear+')']]
   :urban?[[d.type,chosen.type],[d.urbanPeople,urban.population],[d.urbanCenters,urban.centers]]
   :deposit?[[d.type,depositWords[deposit.kind]],[depositWords.region,deposit.region[lang]],[depositWords.reference,coords]]
