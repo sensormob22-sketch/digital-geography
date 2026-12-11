@@ -20,6 +20,7 @@
 |---|---|
 | Численность и динамика населения, рождаемость, смертность, недоедание | [World Bank — World Development Indicators](https://data.worldbank.org/) |
 | Возрастная структура населения 60+ | [UN — World Population Prospects 2024](https://population.un.org/wpp/) |
+| Крупнейшие городские агломерации | [UN — World Urbanization Prospects 2025](https://population.un.org/wup/) |
 | Беженцы и страны происхождения | [UNHCR Refugee Data](https://www.unhcr.org/refugee-statistics/) |
 | Миграционные коридоры | [IOM — World Migration Report](https://worldmigrationreport.iom.int/) |
 | Урожайность и животноводство | [FAOSTAT](https://www.fao.org/faostat/en/) |
