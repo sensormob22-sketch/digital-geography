@@ -154,6 +154,15 @@ body.geo-no-scroll{overflow:hidden}
 [data-theme=dark] .deposit-filter select{background:#183249;color:#fff}
 .deposit-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.15rem .5rem}
 .deposit-key img{object-fit:contain;display:block;flex:none}
+.deposit-fact-details{display:grid;gap:.45rem;margin-top:.7rem;font-size:.92em;line-height:1.4}
+.deposit-fact-details h3{margin:0 0 .3em;font-size:1.02em}
+.deposit-fact-details p{margin:.15rem 0}.deposit-fact-details ul{margin:.15rem 0;padding-inline-start:1.25rem}
+.deposit-fact-details li{margin:.2em 0}.deposit-fact-details a{white-space:nowrap}
+.deposit-trend{display:grid;gap:.19rem;margin:.5rem 0;font-size:.92em;font-variant-numeric:tabular-nums}
+.deposit-trend>div{display:grid;grid-template-columns:2.6rem minmax(20px,1fr) 4.65rem;gap:.35rem;align-items:center}
+.deposit-trend i{height:.46rem;border-radius:.2rem;background:#c4c6de}
+.deposit-trend b{display:block;height:100%;border-radius:.2rem;background:#5643bd}
+[data-theme=dark] .deposit-trend i{background:#533d77}[data-theme=dark] .deposit-trend b{background:#cbb6ff}
 </style></head>
 <body>
 <header class="top"><h1 id="title">🌍 Учебный глобус</h1></header>
@@ -177,10 +186,10 @@ body.geo-no-scroll{overflow:hidden}
 </aside>
 </main>
 <script defer src="../assets/disclosures.js"></script><script>try{if(window.self!==window.top)document.documentElement.classList.add('in-platform-frame')}catch(e){document.documentElement.classList.add('in-platform-frame')}</script>
-<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-facts.js"></script><script src="./grade8-map.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./areas.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belts.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./area-renderer.js"></script><script src="./vector-map.js"></script>
+<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-facts.js"></script><script src="./grade8-map.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./areas.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belts.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./belarus-deposit-facts.js"></script><script src="./area-renderer.js"></script><script src="./vector-map.js"></script>
 <script>
 (function(){'use strict';
-const $=id=>document.getElementById(id),pars=new URLSearchParams(location.search),RAW=window.GLOBE_CATALOG||{},TR=window.GLOBE_TRANSLATIONS||{},FACTS=window.GLOBE_FACTS||{},COUNTRIES=window.GLOBE_COUNTRIES||{},G8=window.GLOBE_GRADE8_MAP||{},G8_DATA=window.GLOBE_GRADE8_DATA||{},TECTONIC=window.GLOBE_TECTONIC||{},BY_TECTONIC=window.GLOBE_BELARUS_TECTONICS||{},BY_DEPOSITS=window.GLOBE_BELARUS_DEPOSITS||{},URBAN_FACTS=window.GLOBE_URBAN_FACTS||{},BELARUS_VIEW=window.GLOBE_BELARUS_VIEW||{},BELARUS_REGIONS=window.GLOBE_BELARUS_REGIONS||{},BELARUS_CITIES=window.GLOBE_BELARUS_CITIES||{},BASE_AREAS=window.GLOBE_AREAS||{},AREA_RENDER=window.GLOBE_AREA_RENDERER||{},VECTOR_MAP=window.GLOBE_VECTOR_MAP||{},HYDRO_RENDER=window.GLOBE_HYDROLOGY_RENDERER||{},WATER_FOCUS=window.GLOBE_WATER_FOCUS||{},RAD=Math.PI/180;
+const $=id=>document.getElementById(id),pars=new URLSearchParams(location.search),RAW=window.GLOBE_CATALOG||{},TR=window.GLOBE_TRANSLATIONS||{},FACTS=window.GLOBE_FACTS||{},COUNTRIES=window.GLOBE_COUNTRIES||{},G8=window.GLOBE_GRADE8_MAP||{},G8_DATA=window.GLOBE_GRADE8_DATA||{},TECTONIC=window.GLOBE_TECTONIC||{},BY_TECTONIC=window.GLOBE_BELARUS_TECTONICS||{},BY_DEPOSITS=window.GLOBE_BELARUS_DEPOSITS||{},BY_DEPOSIT_FACTS=window.GLOBE_BELARUS_DEPOSIT_FACTS||{},URBAN_FACTS=window.GLOBE_URBAN_FACTS||{},BELARUS_VIEW=window.GLOBE_BELARUS_VIEW||{},BELARUS_REGIONS=window.GLOBE_BELARUS_REGIONS||{},BELARUS_CITIES=window.GLOBE_BELARUS_CITIES||{},BASE_AREAS=window.GLOBE_AREAS||{},AREA_RENDER=window.GLOBE_AREA_RENDERER||{},VECTOR_MAP=window.GLOBE_VECTOR_MAP||{},HYDRO_RENDER=window.GLOBE_HYDROLOGY_RENDERER||{},WATER_FOCUS=window.GLOBE_WATER_FOCUS||{},RAD=Math.PI/180;
 let grade=+pars.get('grade')||7,lang='ru',theme=pars.get('theme')||'light';
 try{
  const saved=localStorage.getItem('geo_site_lang');
@@ -374,6 +383,9 @@ function renderFact(){
   extra.hidden=false;extra.textContent='';
   const link=document.createElement('a');link.href=deposit.source;link.target='_blank';link.rel='noopener';
   link.textContent=depositWords.source;extra.append(link);
+  const stats=document.createElement('div');stats.className='deposit-fact-details';
+  BY_DEPOSIT_FACTS.render?.(stats,chosen.rawName,lang);
+  if(stats.childNodes.length)extra.append(stats);
  }
  $('factFootnote').hidden=Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
  $('factFootnote').textContent=regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;

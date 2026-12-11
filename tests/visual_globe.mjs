@@ -410,7 +410,10 @@ try{
  const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
  assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
  assert(minerals.every(row=>row[1]==='potash'),'Non-potash markers must not appear through the filter');
- assert.match(await page.locator('#factExtra a').getAttribute('href'),/belgeocentr/);
+ assert.match(await page.locator('#factExtra a').first().getAttribute('href'),/belgeocentr/);
+ assert.equal(await page.locator('[data-deposit-fact="output"] .deposit-trend > div').count(),5);
+ assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/42[\s ]720,9/);
+ assert.match(await page.locator('[data-deposit-fact="reserves"]').innerText(),/не апублікаваны/);
  await page.locator('#factClose').click();
  await depositsToggle.uncheck();
  await page.locator('#stage[data-belarus-deposit-areas="0"]').waitFor({timeout:15000});

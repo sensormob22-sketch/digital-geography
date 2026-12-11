@@ -293,6 +293,27 @@ const depositAreas=deposits.decodeAreas(JSON.parse(fs.readFileSync(path.join(roo
 assert.equal(depositAreas.size,2);
 assert.equal(depositAreas.get('Петриковское').length,1);
 assert.equal(depositAreas.get('Руба').length,42);
+const factsFile='belarus-deposit-facts.js';
+vm.runInContext(fs.readFileSync(path.join(root,factsFile),'utf8'),tectCtx,{filename:factsFile});
+const byFacts=tectCtx.window.GLOBE_BELARUS_DEPOSIT_FACTS;
+const latest={'Старобинское':42720.9,'Петриковское':4431,'Мозырское':606.6,'Руба':2862.65};
+for(const name of Object.keys(expectedDeposits)){
+ const stats=byFacts.get(name);assert(stats,'Missing deposit facts '+name);
+ assert.equal(stats.reserves.length,0,'Undated reserve figures must not be presented as current');
+ for(const e of [...Object.values(stats.history),...stats.extra])assert(e.date&&e.source?.startsWith('https://'));
+ if(!Object.hasOwn(latest,name))assert.equal(stats.output.length,0,'Combined hydrocarbon totals are not oil-only');
+ else {
+  assert.equal(stats.output.length,5);
+  assert.equal(stats.output.find(r=>r.asOf==='2025').value,latest[name]);
+  for(const r of stats.output)assert(r.scope==='field'&&r.asOf&&r.value>0&&r.unit.en&&r.measure.en&&r.source.includes('object_view_production'));
+ }
+}
+const rech=byFacts.get('Речицкое').history,petr=byFacts.get('Петриковское').history;
+assert.equal(rech.discovered.date,'1964-08-20');
+assert.equal(rech.trial.date,'1965-05-01');
+assert.equal(rech.industrial.date,'1967');
+assert.equal(petr.trial.date,'2019-11');
+assert.equal(petr.industrial.date,'2021-08-27');
 const beltParts=Object.values(tectData.selection.belts).map(b=>b.components.length);
 assert.deepEqual(beltParts.sort((a,b)=>a-b),[8,10,10]);
 assert(Object.values(tectData.selection.belts).every(b=>b.components.every(x=>x.sourceType==='orogenic belt')));
