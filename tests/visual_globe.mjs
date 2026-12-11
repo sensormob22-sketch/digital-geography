@@ -371,6 +371,8 @@ try{
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  await choose('Косово');
  assert.match(await page.locator('#factDescription').innerText(),/не является всеобщим/);
+ await choose('Сомалиленд');
+ assert.match(await page.locator('#factDescription').innerText(),/26 декабря 2025 года/);
  await choose('Граница Беларуси и Польши');
  assert.match(await page.locator('#factDescription').innerText(),/точную линию границы/);
  await choose('Электоральная география США');
