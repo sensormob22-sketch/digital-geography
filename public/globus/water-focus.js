@@ -18,6 +18,7 @@ const aliases={
  'Озеро Титикака':'Titicaca','Озеро Эйр-Норт':'Eyre',
  'Нарочь':'Naroch','Освейское':'Osveya','Червоное':'Chervonoye|Chyrvonaye|Cervonoje|Chervonoe',
  'Браславские озёра':'Braslav','Вилейское водохранилище':'Vileyka|Vileyskoe|Vileyskoye',
+ 'Каспийское море':'Caspian Sea',
  'Каспийское море-озеро':'Caspian Sea'
 };
 function fold(s){

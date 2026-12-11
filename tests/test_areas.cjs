@@ -29,10 +29,14 @@ for(const [name,shape] of contours){
  }
 }
 assert(natural>=66&&urban>=25,'Unexpected missing contour geometries');
+// New reference points without a verified dedicated outline. Legacy outline
+// requirements stay strict; these rows must not be shown as drawn boundaries.
+const orientationOnly=new Set(['Атлас','Лаврентийская возвышенность','Впадина Гхор','Гвинейский залив']);
+for(const name of orientationOnly)assert(names.has(name)&&!data.get(name),'Invalid orientation-only feature: '+name);
 const areaType=/Материк|Часть света|Океан|Горы|Горная система|Равнина|Низменность|Плоскогорье|Нагорье|Море|Залив|Озеро|Группа озёр|Пустыня|Впадина|Полуостров|Возвышенность|Гряда|Национальный парк/;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of cat[grade])for(const entry of rows.split(';')){
  const [name,,,type]=entry.split('|');
- if(areaType.test(type))assert(data.get(name),'Missing areal outline for '+name+' ('+type+')');
+ if(areaType.test(type)&&!orientationOnly.has(name))assert(data.get(name),'Missing areal outline for '+name+' ('+type+')');
 }
 assert(data.get('Гималаи').kind==='natural','Himalayas should be natural');
 assert(data.get('Босваш (Приатлантический)').kind==='urban','BosWash should be urban');
