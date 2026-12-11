@@ -319,7 +319,8 @@ try{
  emit('physical_himalayas_ru',physical);
  // Selected natural contour is automatic; no layers can be manually toggled.
  assert(await page.locator('#points').evaluate(c=>!!c.getContext('2d')));
- // Grade 10: BosWash is a required megalopolis in the settlement section.
+ // Curriculum audit baseline: Belarus Geography programme, resolution No. 143 (14 Aug 2026).
+// Grade 10: BosWash is a required megalopolis in the settlement section.
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  assert.equal(await page.locator('#groups button.place').count(),205,'Grade 10 must expose all 205 curriculum objects');
