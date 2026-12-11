@@ -236,7 +236,12 @@ function grade8Links(o){return G8.links?.(grade8Country(o),all(),lang)||[];}
 function regionalTectonic(o){return grade===9&&o?BY_TECTONIC.get?.(o.rawName):null;}
 function regionalDeposit(o){return grade===9&&o?BY_DEPOSITS.get?.(o.rawName):null;}
 function tectonicShape(o){return grade!==9&&tectonicGrades.has(grade)&&TECTONIC.has?.(o?.rawName);}
-function visibleMap(){return visible().filter(o=>!tectonicShape(o)&&!regionalTectonic(o)&&!regionalDeposit(o)&&(!belarusLayers||belarusLayers.includes(o))&&(belarusLayers?.mixed(o)||mapFor(o)===mapMode||(mapMode==='political'&&isWater(o))))}
+function visibleMap(){
+ if(activeIntegration)return [];
+ if(chosen?.rawType==='Миграционный коридор')return [chosen];
+ const items=visible().filter(o=>!tectonicShape(o)&&!regionalTectonic(o)&&!regionalDeposit(o)&&(!belarusLayers||belarusLayers.includes(o))&&(belarusLayers?.mixed(o)||mapFor(o)===mapMode||(mapMode==='political'&&isWater(o))));
+ return grade>=10&&!filter?items.filter(o=>o.group===openGroup):items;
+}
 const MAX_ZOOM=650;
 function belarusHome(){
  const desktop=matchMedia('(min-width:971px)').matches;
