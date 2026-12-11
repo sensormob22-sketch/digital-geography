@@ -1013,6 +1013,7 @@ $('groups').addEventListener('toggle',e=>{
  if(!e.target.matches('.group')||!e.target.open)return;
  openGroup=+e.target.dataset.id;
  for(const other of $('groups').querySelectorAll('details.group'))if(other!==e.target&&other.open)other.open=false;
+ redraw();
 },true);
 $('search').addEventListener('input',e=>{filter=e.target.value.trim();renderList();redraw()});
 $('grade8Filter').addEventListener('change',e=>{grade8Filter=e.target.value;renderList();redraw()});
