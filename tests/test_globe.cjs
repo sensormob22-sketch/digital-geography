@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','facts.js','country-facts.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','facts.js','country-facts.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const catalog=window.GLOBE_CATALOG,translations=window.GLOBE_TRANSLATIONS,facts=window.GLOBE_FACTS,countries=window.GLOBE_COUNTRIES,cities=window.GLOBE_BELARUS_CITIES,oblasts=window.GLOBE_BELARUS_REGIONS,view=window.GLOBE_BELARUS_VIEW,urban=window.GLOBE_URBAN_FACTS;
 assert(facts&&facts.get,'Object reference descriptions must load');
 assert(facts.get('Гималаи','en').includes('Himalayas'),'English Himalayas reference missing');
@@ -139,6 +139,16 @@ for(const [name,group] of Object.entries(grade7.required))
  assert.equal(rows7.get(name)?.group,group,'Supplied grade 7 feature missing or misgrouped: '+name);
 const scope7=new Set([...grade7.legacy.map(row=>row.split('|')[0]),...Object.keys(grade7.required)]);
 assert.equal(rows7.size,scope7.size,'Grade 7 must not introduce placeholder or unnamed features');
+const climate=window.GLOBE_CLIMATE_BELTS;
+const climateGrid=climate.decode(JSON.parse(fs.readFileSync(path.join(root,'climate-belts.json'),'utf8')));
+assert.equal(climateGrid.grid.length,64800,'Climate grid should cover both hemispheres');
+assert.equal(new Set(climateGrid.grid).size,7,'All climate belt categories must appear');
+assert.equal(climate.at(climateGrid,53.9,27.57),5,'Belarus is temperate');
+assert.equal(climate.at(climateGrid,89,0),7);
+assert.equal(climate.at(climateGrid,-89,0),7);
+assert.equal(climate.at(climateGrid,30,-180),climate.at(climateGrid,30,180),'Climate grid must wrap at the antimeridian');
+assert(Array.from({length:180},(_,j)=>89.5-j).some(lat=>climate.at(climateGrid,lat,-40)!==climate.at(climateGrid,lat,140)),
+ 'Climate belt boundaries must not be reduced to parallels');
 assert(rows7.has('Станция «Восток»')&&rows7.has('Озеро Восток'),'Station and subglacial lake are distinct');
 assert.equal(mapFor({rawName:'Гималаи',rawType:'Горная система'}),'physical');
 for(const type of ['Горный массив','Хребет','Желоб','Котловина','Вулканический пояс','Течение','Артезианский бассейн','Ледник','Болото','Вулкан, вершина'])

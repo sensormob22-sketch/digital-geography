@@ -88,6 +88,20 @@ try{
    return {opaque:a,cyan,pink,yellow,width:canvas.width,height:canvas.height};
   });
  }
+ // Grade 7 uses a separate climate layer, not a row in the catalogue.
+ await setSiteLanguage('ru');
+ await open('/globus/index.html?grade=7&lang=ru');
+ assert.equal(await page.locator('#groups details').count(),8);
+ assert.equal(await page.locator('#groups button.place').count(),168);
+ if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ const climateToggle=page.locator('#climateBeltsToggle');
+ assert(!await climateToggle.isChecked(),'Climate belts should start off');
+ await climateToggle.check();
+ await page.locator('#climateBeltsControls[data-active="true"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
+ await climateToggle.uncheck();
+ await open('/globus/index.html?grade=8&lang=ru');
+ assert(await page.locator('#climateBeltsControls').isHidden(),'Climate control must not appear in grade 8');
  // Physical / natural-feature contour at production desktop size.
  await setSiteLanguage('ru');
  const homePicture=path.join(dir,'homepage_welcome_ru.jpg');
