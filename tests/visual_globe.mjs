@@ -357,6 +357,7 @@ try{
  // Jakarta is the current UN WUP 2025 largest urban agglomeration.
  await setSiteLanguage('ru');
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ assert.equal(await page.locator('html').getAttribute('lang'),'ru','Grade 10 test must use Russian labels');
  await choose('Джакарта');
  assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
  assert.match(await page.locator('#factFootnote').innerText(),/World Urbanization Prospects 2025/);
