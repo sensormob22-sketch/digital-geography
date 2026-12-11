@@ -9,7 +9,8 @@ const self={registration:{scope:base},location:{origin:'https://example.edu'},cl
 vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,caches,Response,Request,URL,console,fetch:remote});
 async function event(name,extra={}){let job=Promise.resolve();let result;listeners[name]({waitUntil:p=>job=Promise.resolve(p),respondWith:p=>result=p,...extra});await job;return result?await result:null;}
 async function message(type){let reply;await event('message',{data:{type},ports:[{postMessage(x){reply=x}}]});return reply}
-(async()=>{await event('install');await event('activate');console.log('core cache', [...stores.keys()]);console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
+(async()=>{await event('install');await event('activate');console.log('core cache', [...stores.keys()]);
+if(!stores.has('geo-core-2026-12-senior-classes-v2-shell'))throw Error('Senior-grade PWA core version missing');console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
 const globeHtml=await globe.text();if(!globeHtml.includes('Учебный глобус'))throw Error('Offline globe was not served from PWA cache');
 for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json','belarus-layers.js','belarus-grade9-names.js','belarus-grade9-areas.js']){
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
@@ -18,6 +19,10 @@ for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json','bela
 for(const file of ['belarus-deposit-data.js','belarus-deposits.js','belarus-deposit-facts.js','belarus-deposit-areas.json',...['oil','potash','rock-salt','dolomite'].map(k=>'mineral-symbols/'+k+'.svg')]){
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
  if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 9 mineral asset missing offline: '+file);
+}
+for(const file of ['program-nomenclature.js','integration-map.js','migration-map.js','urban-facts.js','facts.js']){
+ const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
+ if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 10-11 programme or card module missing offline: '+file);
 }
 const offlineTectonic=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-geometry.json',mode:'cors'}});
 const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'globus/vendor/globe-geodesy.js',mode:'cors'}});
