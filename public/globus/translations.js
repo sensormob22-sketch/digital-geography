@@ -3,6 +3,12 @@
 (function(){
 'use strict';
 const source=`
+Речицкое|Рэчыцкае|Rechytsa
+Осташковичское|Асташкавіцкае|Astashkavichy
+Старобинское|Старобінскае|Starobin
+Петриковское|Петрыкаўскае|Petrykaw
+Мозырское|Мазырскае|Mazyr
+Руба|Руба|Ruba
 Украинский щит|Украінскі шчыт|Ukrainian Shield
 Белорусская антеклиза|Беларуская антэкліза|Belarusian Anteclise
 Воронежская антеклиза|Варонежская антэкліза|Voronezh Anteclise
@@ -447,6 +453,7 @@ const source=`
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
 const groupEn=`
+Месторождения полезных ископаемых|Mineral deposits
 Тектоническое строение Беларуси|Tectonic structure of Belarus
 Материки|Continents
 Части света|World regions
@@ -513,6 +520,10 @@ const groupEn=`
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
+Месторождение нефти|Радовішча нафты|Oil field
+Месторождение калийных солей|Радовішча калійных солей|Potash deposit
+Месторождение каменной соли|Радовішча каменнай солі|Rock salt deposit
+Месторождение доломитов|Радовішча даламітаў|Dolomite deposit
 Щит фундамента|Шчыт фундамента|Basement shield
 Антеклиза|Антэкліза|Anteclise
 Тектоническая впадина|Тэктанічная ўпадзіна|Tectonic depression

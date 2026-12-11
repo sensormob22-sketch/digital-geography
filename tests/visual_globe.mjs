@@ -399,6 +399,21 @@ try{
  await belarusTectonicToggle.uncheck();
  await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
  await page.locator('#stage[data-belarus-tectonic-outlines="0"]').waitFor({timeout:15000});
+ // Mineral legend is independent of tectonics and reuses the four offline SVGs.
+ const depositsToggle=page.locator('#belarusDepositsToggle');
+ await depositsToggle.check();
+ await page.locator('#belarusDepositsFilter').selectOption('potash');
+ await page.locator('#belarusDepositAreasToggle').check();
+ await page.locator('#stage[data-belarus-deposit-areas="1"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#belarusDepositsControls .deposit-key img').count(),4);
+ await choose('Старобінскае');
+ const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
+ assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
+ assert(minerals.every(row=>row[1]==='potash'),'Non-potash markers must not appear through the filter');
+ assert.match(await page.locator('#factExtra a').getAttribute('href'),/belgeocentr/);
+ await page.locator('#factClose').click();
+ await depositsToggle.uncheck();
+ await page.locator('#stage[data-belarus-deposit-areas="0"]').waitFor({timeout:15000});
  // Verified named river routes should highlight their full source courses.
  for(const raw of ['Днепр','Березина','Неман','Западный Буг']){
   const name=await page.evaluate(raw=>window.GLOBE_TRANSLATIONS.name(raw,'be'),raw);

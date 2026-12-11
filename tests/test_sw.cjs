@@ -15,6 +15,10 @@ for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json']){
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
  if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 9 tectonics missing offline: '+file);
 }
+for(const file of ['belarus-deposit-data.js','belarus-deposits.js','belarus-deposit-areas.json',...['oil','potash','rock-salt','dolomite'].map(k=>'mineral-symbols/'+k+'.svg')]){
+ const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
+ if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 9 mineral asset missing offline: '+file);
+}
 const offlineTectonic=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-geometry.json',mode:'cors'}});
 const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'globus/vendor/globe-geodesy.js',mode:'cors'}});
 const offlinePlateLabels=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-labels.json',mode:'cors'}});

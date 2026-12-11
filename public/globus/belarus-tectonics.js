@@ -140,11 +140,11 @@ function controls(root,getState,redraw,onGeometry){
   }
   ctx.restore();return items.length;
  }
- function draw(ctx,project,w,h,selected){
+ function draw(ctx,project,w,h,selected,nearby=[],labelBoxes=[]){
   if(!active())return [];
   const {lang}=getState(),names=[];
   const data=[...records.entries()].sort(([a],[b])=>Number(b===selected)-Number(a===selected));
-  const rects=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200]];
+  const rects=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...nearby];
   ctx.save();ctx.font='700 11px system-ui, sans-serif';ctx.textBaseline='middle';
   for(const [name,rec] of data){
    const p=marker(rec,project,w,h);if(!p)continue;
@@ -158,7 +158,7 @@ function controls(root,getState,redraw,onGeometry){
     if(y<4||y+20>h-4||rects.some(([a,b,c,d])=>x<a+c+2&&x+width>a-2&&y<b+d+2&&y+20>b-2))continue;
     ctx.beginPath();ctx.roundRect(x,y,width,20,4);ctx.fillStyle='#132742ed';ctx.fill();
     ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(caption,x+7,y+10,width-14);
-    rects.push([x,y,width,20]);names.push(name);break;
+    rects.push([x,y,width,20]);labelBoxes.push([x,y,width,20]);names.push(name);break;
    }
   }
   ctx.restore();return names;
