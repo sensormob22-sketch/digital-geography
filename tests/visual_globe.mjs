@@ -353,6 +353,12 @@ try{
  await page.screenshot({path:political,type:'jpeg',quality:70,fullPage:true});
  console.log('POLITICAL_BROWSER_OK',JSON.stringify(pix));
  emit('political_boswash_en',political);
+ // Jakarta is the current UN WUP 2025 largest urban agglomeration.
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ await choose('Джакарта');
+ assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
+ assert.match(await page.locator('#factFootnote').innerText(),/World Urbanization Prospects 2025/);
+
  // ASEAN is a current 11-member grouping, including Timor-Leste.
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  await choose('Ассоциация государств Юго-Восточной Азии (АСЕАН)');
