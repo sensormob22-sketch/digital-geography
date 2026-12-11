@@ -7,7 +7,7 @@ const coords={
 'Китай':[39.90,116.40],'Индия':[28.61,77.21],'Россия':[55.75,37.62],'США':[38.90,-77.04],
 'Индонезия':[-6.20,106.82],'Пакистан':[33.69,73.06],'Центральноафриканская Республика':[4.36,18.56],
 'Чад':[12.13,15.05],'Сомали':[2.05,45.34],'Нигер':[13.51,2.11],'Демократическая Республика Конго':[-4.32,15.31],
-'Сан-Марино':[43.94,12.45],'Южная Корея':[37.56,126.98],'Украина':[50.45,30.52],'Монако':[43.74,7.42],
+'Сан-Марино':[43.94,12.45],'Южная Корея':[37.56,126.98],'Украина':[50.45,30.52],'Монако':[43.74,7.42],'Ватикан':[41.902,12.453],
 'ОАЭ':[24.45,54.37],'Катар':[25.29,51.53],'Кувейт':[29.37,47.98],'Болгария':[42.70,23.32],
 'Сербия':[44.80,20.46],'Молдова':[47.01,28.86],'Маршалловы Острова':[7.09,171.38],'Албания':[41.33,19.82],
 'Венесуэла':[10.48,-66.90],'Сирия':[33.51,36.29],'Афганистан':[34.53,69.17],'Судан':[15.50,32.56],
@@ -37,8 +37,18 @@ function group(ru,be,en,items){groupLabels[ru]={be:be,en:en};return [ru+'|'+be,i
 const G10=[
 group('Демография — крупнейшие страны по численности населения','Дэмаграфія — найбуйнейшыя краіны паводле колькасці насельніцтва','Demography — most populous countries',[
 country('Индия','SRC:WB:2025'),country('Китай','SRC:WB:2025'),country('США','SRC:WB:2025'),country('Индонезия','SRC:WB:2025'),country('Пакистан','SRC:WB:2025')]),
-group('Демография — рождаемость, смертность и естественное движение','Дэмаграфія — нараджальнасць, смяротнасць і натуральны рух','Demography — births, deaths and natural change',[
-country('Центральноафриканская Республика','SRC:WB:2024'),country('Сан-Марино','SRC:WB:2024'),country('Южная Корея','SRC:WB:2024'),country('Украина','SRC:WB:2024'),country('Монако','SRC:WB:2024'),country('ОАЭ','SRC:WB:2024')]),
+group('Максимальная рождаемость','Найвышэйшая нараджальнасць','Highest crude birth rate',[
+country('Центральноафриканская Республика','SRC:WB:2024')]),
+group('Минимальная рождаемость — страны с наиболее низкими показателями','Найніжэйшая нараджальнасць — краіны з найменшымі паказчыкамі','Lowest crude birth rates',[
+country('Сан-Марино','SRC:WB:2024'),country('Южная Корея','SRC:WB:2024'),country('Украина','SRC:WB:2024')]),
+group('Максимальная смертность','Найвышэйшая смяротнасць','Highest crude death rate',[
+country('Монако','SRC:WB:2024')]),
+group('Минимальная смертность','Найніжэйшая смяротнасць','Lowest crude death rate',[
+country('ОАЭ','SRC:WB:2024')]),
+group('Максимальный естественный прирост и естественная убыль','Найбольшы натуральны прырост і натуральнае змяншэнне','Highest natural increase and natural decrease',[
+country('Центральноафриканская Республика','SRC:WB:2024'),country('Монако','SRC:WB:2024')]),
+group('Наибольшая доля населения старше 60 лет','Найбольшая доля насельніцтва старэйшага за 60 гадоў','Highest share of population aged 60 and over',[
+country('Ватикан','SRC:WPP:2024'),country('Япония','SRC:WPP:2024')]),
 group('Демография — страны с положительной и отрицательной динамикой населения','Дэмаграфія — краіны з дадатнай і адмоўнай дынамікай насельніцтва','Demography — population growth and decline',[
 country('Катар','SRC:WB:2024'),country('Чад','SRC:WB:2024'),country('ОАЭ','SRC:WB:2024'),country('Маршалловы Острова','SRC:WB:2024'),country('Молдова','SRC:WB:2024'),country('Албания','SRC:WB:2024')]),
 group('Международная миграция — крупнейшие миграционные коридоры','Міжнародная міграцыя — найбуйнейшыя міграцыйныя калідоры','International migration — major migration corridors',[
@@ -98,7 +108,7 @@ country('США','SRC:FAO:2024'),country('Китай','SRC:FAO:2024'),country('�
 group('Сельское хозяйство — производство риса (2024)','Сельская гаспадарка — вытворчасць рысу (2024)','Agriculture — rice production (2024)',[
 country('Индия','SRC:FAO:2024'),country('Китай','SRC:FAO:2024'),country('Бангладеш','SRC:FAO:2024')]),
 group('Животноводство — поголовье крупного рогатого скота (2024)','Жывёлагадоўля — пагалоўе буйной рагатай жывёлы (2024)','Livestock — cattle population (2024)',[
-country('Бразилия','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),country('США','SRC:FAO:2024')]),
+country('Индия','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024'),country('Китай','SRC:FAO:2024')]),
 group('Животноводство — поголовье свиней (2024)','Жывёлагадоўля — пагалоўе свіней (2024)','Livestock — pig population (2024)',[
 country('Китай','SRC:FAO:2024'),country('США','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024')]),
 group('Животноводство — поголовье овец (2024)','Жывёлагадоўля — пагалоўе авечак (2024)','Livestock — sheep population (2024)',[
@@ -171,10 +181,10 @@ site('Аэропорт Дубай',25.25,55.36,'Аэропорт','SRC:ACI:2025'
 site('Аэропорт Токио Ханэда',35.55,139.78,'Аэропорт','SRC:ACI:2025')]),
 group('Международный туризм — ведущие страны по числу прибытий (2024)','Міжнародны турызм — вядучыя краіны паводле колькасці прыбыццяў (2024)','International tourism — leading destinations by arrivals (2024)',[
 country('Франция','SRC:UNTOUR:2024'),country('Испания','SRC:UNTOUR:2024'),country('США','SRC:UNTOUR:2024')]),
-group('Мировые финансовые центры — GFCI 38 (2025)','Сусветныя фінансавыя цэнтры — GFCI 38 (2025)','Global financial centres — GFCI 38 (2025)',[
-site('Нью-Йорк',40.71,-74.01,'Финансовый центр','SRC:GFCI:2025'),
-site('Лондон',51.51,-0.12,'Финансовый центр','SRC:GFCI:2025'),
-site('Гонконг',22.30,114.17,'Финансовый центр','SRC:GFCI:2025')]),
+group('Мировые финансовые центры — GFCI 40 (2026)','Сусветныя фінансавыя цэнтры — GFCI 40 (2026)','Global financial centres — GFCI 40 (2026)',[
+site('Нью-Йорк',40.71,-74.01,'Финансовый центр','SRC:GFCI:2026'),
+site('Лондон',51.51,-0.12,'Финансовый центр','SRC:GFCI:2026'),
+site('Гонконг',22.30,114.17,'Финансовый центр','SRC:GFCI:2026')]),
 group('Информационно-коммуникационные технологии — лидеры IDI (2026)','Інфармацыйна-камунікацыйныя тэхналогіі — лідары IDI (2026)','Information and communication technologies — IDI leaders (2026)',[
 country('Саудовская Аравия','SRC:ITU:2026'),country('ОАЭ','SRC:ITU:2026'),country('Эстония','SRC:ITU:2026')])
 ];
@@ -231,7 +241,7 @@ const names={
 'Китай':['Кітай','China'],'Индия':['Індыя','India'],'Россия':['Расія','Russia'],'США':['ЗША','United States'],
 'Индонезия':['Інданезія','Indonesia'],'Пакистан':['Пакістан','Pakistan'],'Центральноафриканская Республика':['Цэнтральнаафрыканская Рэспубліка','Central African Republic'],
 'Чад':['Чад','Chad'],'Сомали':['Самалі','Somalia'],'Нигер':['Нігер','Niger'],'Демократическая Республика Конго':['Дэмакратычная Рэспубліка Конга','Democratic Republic of the Congo'],
-'Сан-Марино':['Сан-Марына','San Marino'],'Южная Корея':['Паўднёвая Карэя','South Korea'],'Украина':['Украіна','Ukraine'],'Монако':['Манака','Monaco'],
+'Сан-Марино':['Сан-Марына','San Marino'],'Южная Корея':['Паўднёвая Карэя','South Korea'],'Украина':['Украіна','Ukraine'],'Монако':['Манака','Monaco'],'Ватикан':['Ватыкан','Vatican City'],
 'ОАЭ':['ААЭ','United Arab Emirates'],'Катар':['Катар','Qatar'],'Кувейт':['Кувейт','Kuwait'],'Болгария':['Балгарыя','Bulgaria'],
 'Сербия':['Сербія','Serbia'],'Молдова':['Малдова','Moldova'],'Маршалловы Острова':['Маршалавы Астравы','Marshall Islands'],'Албания':['Албанія','Albania'],
 'Венесуэла':['Венесуэла','Venezuela'],'Сирия':['Сірыя','Syria'],'Афганистан':['Афганістан','Afghanistan'],'Судан':['Судан','Sudan'],
@@ -290,6 +300,7 @@ const types={
 const detail={
 'SRC:WB:2025':['Крыніца: Сусветны банк, ацэнкі 2025 года','Source: World Bank, 2025 estimates'],
 'SRC:WB:2024':['Крыніца: Сусветны банк, паказчык за 2024 год','Source: World Bank, 2024 indicator'],
+'SRC:WPP:2024':['Крыніца: ААН, World Population Prospects 2024; доля насельніцтва ва ўзросце 60+','Source: UN, World Population Prospects 2024; population aged 60+'],
 'SRC:WPP:2024':['Крыніца: ААН, World Population Prospects 2024','Source: UN, World Population Prospects 2024'],
 'SRC:UNHCR:2026':['Крыніца: УВКБ ААН, чэрвень 2026 года','Source: UNHCR, June 2026'],
 'SRC:UNMIG:2024':['Крыніца: UN World Migration Report 2024; міграцыйныя калідоры паводле зрэзу 2020 года','Source: UN World Migration Report 2024; corridor snapshot refers to 2020'],
@@ -314,7 +325,7 @@ const detail={
 'SRC:PORTS:2024':['Крыніца: Lloyd’s List One Hundred Container Ports 2025, абарот за 2024 год, TEU','Source: Lloyd’s List One Hundred Container Ports 2025, 2024 throughput, TEU'],
 'SRC:ACI:2025':['Крыніца: Airports Council International, пасажырапаток за 2025 год','Source: Airports Council International, passenger traffic, 2025'],
 'SRC:UNTOUR:2024':['Крыніца: UN Tourism; міжнародныя турыстычныя прыбыцці за 2024 год','Source: UN Tourism; international tourist arrivals, 2024'],
-'SRC:GFCI:2025':['Крыніца: Global Financial Centres Index 38, верасень 2025 года','Source: Global Financial Centres Index 38, September 2025'],
+'SRC:GFCI:2026':['Крыніца: Global Financial Centres Index 40, верасень 2026 года','Source: Global Financial Centres Index 40, September 2026'],
 'SRC:ITU:2026':['Крыніца: International Telecommunication Union, ICT Development Index 2026','Source: International Telecommunication Union, ICT Development Index 2026'],
 'SRC:MEMBERSHIP':['Склад паказаны толькі для паўнапраўных дзяржаў-удзельніц; кандыдаты і асацыяваныя ўдзельнікі не ўключаны','Only full member states are highlighted; candidates and associate members are excluded'],
 'SRC:CURRICULUM':['Абавязковы прыклад з вучэбнай праграмы','Required example from the curriculum'],
