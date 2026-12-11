@@ -274,6 +274,7 @@ function adaptiveZoom(o){
  return 12;
 }
 function setMapMode(next){
+ if(activeIntegration||chosen?.rawType==='Миграционный коридор')next='political';
  if(next!==mapMode){mapMode=next;updateTexture();}
  updateLegend();
 }
