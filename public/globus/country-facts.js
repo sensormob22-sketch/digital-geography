@@ -47,7 +47,7 @@ const rows=[
  ['Нигерия',923768,237.5,'Абуджа','Абуджа','Abuja','presidential','federal'],
  ['Норвегия',385207,5.6,'Осло','Осла','Oslo','parliamentMonarchy','unitary']
 ];
-const flagCodes={"Россия":"ru","Канада":"ca","Китай":"cn","США":"us","Бразилия":"br","Индия":"in","Индонезия":"id","Пакистан":"pk","Бахрейн":"bh","Монголия":"mn","Катар":"qa","Папуа — Новая Гвинея":"pg","Саудовская Аравия":"sa","Германия":"de","Япония":"jp","Сингапур":"sg","Сомали":"so","Нигер":"ne","Бангладеш":"bd","Нигерия":"ng","Норвегия":"no"};
+const flagCodes={"Россия":"ru","Канада":"ca","Китай":"cn","США":"us","Бразилия":"br","Индия":"in","Индонезия":"id","Пакистан":"pk","Бахрейн":"bh","Монголия":"mn","Катар":"qa","Папуа — Новая Гвинея":"pg","Саудовская Аравия":"sa","Германия":"de","Япония":"jp","Сингапур":"sg","Сомали":"so","Нигер":"ne","Бангладеш":"bd","Нигерия":"ng","Норвегия":"no","Центральноафриканская Республика":"cf","Сан-Марино":"sm","Южная Корея":"kr","Украина":"ua","Монако":"mc","ОАЭ":"ae","Болгария":"bg","Сербия":"rs","Молдова":"md","Маршалловы Острова":"mh","Албания":"al","Венесуэла":"ve","Сирия":"sy","Афганистан":"af","Судан":"sd","Южный Судан":"ss","Бурунди":"bi","Австралия":"au","Филиппины":"ph","Марокко":"ma","Вьетнам":"vn","Великобритания":"gb","Ирландия":"ie","Франция":"fr","Испания":"es","Италия":"it","Чили":"cl","Греция":"gr","Эстония":"ee","Мексика":"mx","Гаити":"ht","Мадагаскар":"mg","Замбия":"zm","Нидерланды":"nl","Турция":"tr","Швеция":"se","Дания":"dk","Финляндия":"fi","Австрия":"at","Бельгия":"be","Хорватия":"hr","Кипр":"cy","Чехия":"cz","Венгрия":"hu","Латвия":"lv","Литва":"lt","Люксембург":"lu","Мальта":"mt","Польша":"pl","Португалия":"pt","Румыния":"ro","Словакия":"sk","Словения":"si","Беларусь":"by","Боливия":"bo","Парагвай":"py","Уругвай":"uy","Ватикан":"va"};
 const languages={ru:0,be:1,en:2},lookup=Object.create(null);
 for(const r of rows)lookup[r[0]]=r;
 const populationUnits={ru:'млн чел. (2025)',be:'млн чал. (2025)',en:'million (2025)'};
@@ -59,7 +59,16 @@ const note={
 };
 const nation={ru:'Государство',be:'Дзяржава',en:'Country'};
 function get(name,language){
- const r=lookup[name];if(!r)return null;
+ const r=lookup[name];
+ if(!r){
+  const code=flagCodes[name];if(!code)return null;
+  const flagOnlyNote={
+   ru:'Для этой страны в номенклатуре показан реальный флаг. Площадь, население и государственно-правовые характеристики в этой карточке не приводятся.',
+   be:'Для гэтай краіны ў наменклатуры паказаны сапраўдны сцяг. Плошча, насельніцтва і дзяржаўна-прававыя характарыстыкі ў гэтай картцы не прыводзяцца.',
+   en:'The real national flag is shown for this country. Area, population and government details are not provided in this card.'
+  };
+  return {flagUrl:'https://flagcdn.com/'+code+'.svg',kind:nation[language]||nation.ru,note:flagOnlyNote[language]||flagOnlyNote.ru,complete:false};
+ }
  const i=languages[language]??0,loc=language==='en'?'en-US':language==='be'?'be-BY':'ru-RU';
  const fArea=new Intl.NumberFormat(loc,{maximumFractionDigits:0}).format(r[1]);
  const fPop=new Intl.NumberFormat(loc,{minimumFractionDigits:1,maximumFractionDigits:1}).format(r[2]);
@@ -77,5 +86,5 @@ function getGrade8(name,language){
  return {name,flagUrl:'../assets/flags/'+record.iso+'.svg',kind:nation[language]||nation.ru,
   cities:record.cities.map(city=>({name:city,role:catalog.cities[city].kind}))};
 }
-window.GLOBE_COUNTRIES={get,getGrade8,has:name=>Object.hasOwn(lookup,name),names:()=>Object.keys(lookup),source:'https://data.worldbank.org/indicator/SP.POP.TOTL'};
+window.GLOBE_COUNTRIES={get,getGrade8,has:name=>Object.hasOwn(lookup,name)||Object.hasOwn(flagCodes,name),names:()=>Object.keys(lookup),source:'https://data.worldbank.org/indicator/SP.POP.TOTL'};
 })();
