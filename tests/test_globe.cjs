@@ -3,7 +3,16 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+const program=window.GLOBE_PROGRAM_NOMENCLATURE;
+assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
+assert.equal(program[10].length,60,'Grade 10 must register 60 thematic groups');
+assert.equal(program[11].length,17,'Grade 11 must register 17 thematic groups');
+const programCount=grade=>program[grade].reduce((n,g)=>n+g[1].split(';').filter(Boolean).length,0);
+assert.equal(programCount(10),213,'Grade 10 must register 213 catalogue records');
+assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
+assert.equal(window.GLOBE_TRANSLATIONS.name('Сомалиленд','en'),'Somaliland');
+assert.equal(window.GLOBE_TRANSLATIONS.type('Государственная граница','be'),'Дзяржаўная мяжа');
 const catalog=window.GLOBE_CATALOG,translations=window.GLOBE_TRANSLATIONS,facts=window.GLOBE_FACTS,countries=window.GLOBE_COUNTRIES,cities=window.GLOBE_BELARUS_CITIES,oblasts=window.GLOBE_BELARUS_REGIONS,view=window.GLOBE_BELARUS_VIEW,urban=window.GLOBE_URBAN_FACTS;
 assert(facts&&facts.get,'Object reference descriptions must load');
 assert(facts.get('Гималаи','en').includes('Himalayas'),'English Himalayas reference missing');
