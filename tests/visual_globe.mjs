@@ -423,6 +423,8 @@ try{
  assert.equal(await page.locator('#factMeta dd').count(),5,'State reference must show precisely five facts');
  assert.match(await page.locator('#factMeta').innerText(),/2025/,'Country population needs a dated estimate');
  assert.match(await page.locator('#factMeta').innerText(),/Нью-Дэлі/,'Country capital must be correct');
+ await page.locator('#stage[data-capital-label="Нью-Дэлі"]').waitFor({timeout:15000});
+
  assert(!/Кропка-арыенцір|Тэматычная група/.test(await page.locator('#factPanel').innerText()),
   'State must not display map anchor or thematic group');
  assert.equal(await page.locator('#nl-badge-frame').count(),0,
@@ -433,6 +435,13 @@ try{
  const countryPicture=path.join(dir,'country_india_profile_desktop_be.jpg');
  await page.screenshot({path:countryPicture,quality:74,type:'jpeg',fullPage:false});
  emit('country_india_profile_desktop_be',countryPicture);
+ await open('/globus/index.html?grade=11&theme=dark');
+ const norway=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Норвегия','be'));
+ await choose(norway);
+ await page.locator('#stage[data-capital-label="Осла"]').waitFor({timeout:15000});
+ await page.locator('#factClose').click();
+ await page.locator('#stage[data-capital-label=""]').waitFor({timeout:10000});
+
  // Verify the real embedded globe without third-party host badge injection.
  await page.goto(BASE+'/#nomenclature/10',{waitUntil:'domcontentloaded'});
  await page.locator('#geographyGlobe').waitFor();
