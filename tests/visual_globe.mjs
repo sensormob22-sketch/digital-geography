@@ -352,9 +352,14 @@ try{
   console.log('BELARUS_RIVER_ROUTE_OK',raw,route);
  }
  await choose('Мінск');
+ // Animation completion is reported before the final canvas redraw.
+ await page.waitForFunction(()=>{
+  const {flight,flightZoom,zoom}=document.getElementById('stage').dataset;
+  return flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
+ },null,{timeout:10000});
  const belarusCityZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
- assert(Math.abs(belarusCityZoom/initialBelarus.home-1.08)<.025,
-  'Grade 9 city zoom must be gentle (~8%): '+JSON.stringify({belarusCityZoom,initialBelarus}));
+ assert(Math.abs(belarusCityZoom/initialBelarus.home-2.16)<.025,
+  'Grade 9 city zoom must double the previous 1.08× target: '+JSON.stringify({belarusCityZoom,initialBelarus}));
  assert.equal((await page.locator('#factName').innerText()).trim(),'Мінск');
  assert.match(await page.locator('#legendTitle').innerText(),/Умоўныя абазначэнні/);
  assert.match(await page.locator('#mapMode').innerText(),/Палітычны/);

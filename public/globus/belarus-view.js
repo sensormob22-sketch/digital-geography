@@ -37,9 +37,11 @@ function fit(width,height,data,fraction=.75,desktop=false){
   coverageY:unit*zoom*spanY/h,mode:desktop?'desktop':'mobile',source:pts===fallback?'fallback':'oblasts'};
 }
 function cityTarget(city,camera){
- const t=.16;
+ const scale=2;
+ // Keep the selected marker roughly where it was on screen at the old scale.
+ const t=1-(1-.16)/scale;
  return {lon:camera.lon+(city.lon*DEG-camera.lon)*t,
-  lat:camera.lat+(city.lat*DEG-camera.lat)*t,zoom:camera.zoom*1.08};
+  lat:camera.lat+(city.lat*DEG-camera.lat)*t,zoom:camera.zoom*1.08*scale};
 }
 window.GLOBE_BELARUS_VIEW={fit,cityTarget,coords};
 })();
