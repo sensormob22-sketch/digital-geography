@@ -16,6 +16,9 @@ const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'glo
 const offlinePlateLabels=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-labels.json',mode:'cors'}});
 if(!offlinePlateLabels?.ok||JSON.parse(await offlinePlateLabels.text()).labels.length!==70)
  throw Error('70 localized plate labels must be available offline');
+const offlinePlatforms=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-platforms.json',mode:'cors'}});
+if(!offlinePlatforms?.ok||JSON.parse(await offlinePlatforms.text()).platforms.length!==2)
+ throw Error('Geological platform outlines must be available offline');
 
 if(!offlineTectonic?.ok||JSON.parse(await offlineTectonic.text()).levels.length!==3||!offlineProjection?.ok)
  throw Error('Tectonic data or projection missing from offline cache');

@@ -175,6 +175,25 @@ assert(axCaption.points.some(q=>q[1]<-60));
 assert(tect.microMinZoom>1&&tect.microMinZoom<6);
 const platformRecords=[...rows7.values()].filter(o=>o.row.split('|')[3]==='Платформа');
 assert(platformRecords.some(o=>o.row.startsWith('Западно-Сибирская плита|')),'Preserve West Siberian school object name');
+const platformRaw=JSON.parse(fs.readFileSync(path.join(root,'tectonic-platforms.json'),'utf8'));
+const contextPlatforms=tect.decodePlatforms(platformRaw);
+const platformRefs=tect.platformReferences(platformRaw);
+assert.equal(platformRefs.size,8);
+for(const {row} of platformRecords)assert(platformRefs.get(row.split('|')[0])?.length);
+assert.deepEqual(platformRaw.platforms.map(p=>p.sourceId),[171,505]);
+for(const [i,p] of [...contextPlatforms].entries()){
+ assert(!rows7.has(p.labels.ru),'Context platforms must not change the supplied class list');
+ assert(p.points.every(q=>geo.geoContains(p.geometry,q)),'Platform anchor must be within its own geology');
+ assert.equal(new Set(Object.values(p.labels)).size,3);
+ const [x,y]=p.points[0];
+ assert(tect.frontLabel([x,y],tect.projection(420,420,1,x*angle,y*angle),420,420,1,x*angle,y*angle));
+ const hidden=tect.projection(420,420,1,(x+180)*angle,-y*angle);
+ assert.equal(tect.frontLabel([x,y],hidden,420,420,1,(x+180)*angle,-y*angle),null);
+ for(const poly of platformRaw.platforms[i].geometry.coordinates)for(const ring of poly)
+  assert.deepEqual(ring[0],ring.at(-1),'Platform ring must be closed');
+}
+assert.throws(()=>tect.decodePlatforms({...platformRaw,platforms:[{...platformRaw.platforms[0],points:[[0,0]]}]}),/inside/);
+assert.throws(()=>tect.decodePlatforms({...platformRaw,platforms:[platformRaw.platforms[0],platformRaw.platforms[0]]}),/Invalid/);
 
 assert(rows7.has('Евразийская литосферная плита')&&rows7.has('Тихоокеанская литосферная плита'));
 assert.equal([...rows7.values()].filter(o=>o.row.split('|')[3]==='Платформа').length,8);

@@ -572,6 +572,7 @@ function drawPoints(){
  stage.dataset.tectonicMajorLabels=String(tectonicRecords.filter(r=>r.category==='major').length);
  stage.dataset.tectonicMicroLabels=String(tectonicRecords.filter(r=>r.category==='micro').length);
  stage.dataset.tectonicPlatformLabels=String(tectonicRecords.filter(r=>r.category==='platform').length);
+ stage.dataset.tectonicPlatformOutlineLabels=String(tectonicRecords.filter(r=>r.category==='platform-outline').length);
  if(chosen&&labelPoint&&!onRail&&!tectonicRecords.some(r=>r.rawName===chosen.rawName))drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name);
  const linkedLabels=state8?G8.drawLinks(over,chosen,related,project,w,h):[];
  $('stage').dataset.grade8Labels=JSON.stringify(linkedLabels);
