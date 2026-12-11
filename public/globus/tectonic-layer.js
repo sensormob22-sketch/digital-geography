@@ -112,12 +112,15 @@ function atPoint(x,y,w,h,zoom,p){
  const r=Math.min(w,h)*.445*zoom;
  return p&&Math.hypot(x-w/2,y-h/2)<=r?p.invert([x,y]):null;
 }
-function viewportLabel(ctx,p,text,color,w,h,boxes){
+function viewportLabel(ctx,p,text,color,w,h,boxes,pointBoxes=[]){
  const width=Math.min(w-14,ctx.measureText(text).width+14),height=21;
  if(width<32)return false;
- const x=Math.max(6,Math.min(w-width-6,p[0]-width/2));
- for(const y of [p[1]-height-11,p[1]+11]){
-  if(y<5||y+height>h-5||boxes.some(b=>x<b[0]+b[2]+2&&x+width+2>b[0]&&y<b[1]+b[3]+2&&y+height+2>b[1]))continue;
+ const clampX=x=>Math.max(6,Math.min(w-width-6,x));
+ const x0=p[0]-width/2;
+ const clashes=(b,x,y)=>x<b[0]+b[2]+2&&x+width+2>b[0]&&y<b[1]+b[3]+2&&y+height+2>b[1];
+ for(const shift of [0,-19,19])for(const y of [p[1]-height-11,p[1]+11]){
+  const x=clampX(x0+shift);
+  if(y<5||y+height>h-5||boxes.some(b=>clashes(b,x,y))||pointBoxes.some(b=>clashes(b,x,y)))continue;
   ctx.fillStyle='#132742ed';ctx.strokeStyle=color;ctx.lineWidth=1;
   ctx.beginPath();ctx.roundRect(x,y,width,height,5);ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff';ctx.fillText(text,x+7,y+height/2,width-14);
@@ -207,16 +210,19 @@ function controls(root,getState,redraw,nameOf){
   ctx.save();
   // Reserve the map header, controls and actual catalogue dots before placing
   // captions. The text pass happens after the geographic marker pass.
-  const labelBoxes=[[0,0,Math.min(w*.53,220),100],[Math.max(0,w-58),0,58,224],...pointBoxes];
+  const labelBoxes=[[0,0,Math.min(w*.53,220),100],[Math.max(0,w-58),0,58,224]];
   if(selected)labelBoxes.push([4,Math.max(0,h-86),Math.min(w*.77,540),86]);
   const records=[],seenKeys=new Set(),seenText=new Set();
   ctx.font='700 11px system-ui,"Segoe UI",sans-serif';ctx.textBaseline='middle';
   const langNow=getState().lang||'ru';
   function place(id,text,anchors,color,category,rawName=''){
    if(seenKeys.has(id)||seenText.has(text))return false;
-   for(const anchor of anchors){
+   // Prefer not to mask catalogue dots. On a small, densely populated
+   // globe, allow a label above dots if all close alternatives are blocked;
+   // label-to-label and UI exclusion remain strict in both passes.
+   for(const obstacles of [pointBoxes,[]])for(const anchor of anchors){
     const q=frontLabel(anchor,p,w,h,zoom,lon,lat);
-    if(q&&viewportLabel(ctx,q,text,color,w,h,labelBoxes)){
+    if(q&&viewportLabel(ctx,q,text,color,w,h,labelBoxes,obstacles)){
      seenKeys.add(id);seenText.add(text);records.push({id,text,category,rawName});return true;
     }
    }
