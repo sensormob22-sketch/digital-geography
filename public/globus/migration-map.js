@@ -24,14 +24,14 @@ function draw(ctx,project,rawName){
  const route=routes[rawName];if(!route)return null;
  const a=vector(route.from),b=vector(route.to),samples=72;
  ctx.save();ctx.lineWidth=3.1;ctx.strokeStyle='#ff8b45';ctx.lineCap='round';ctx.lineJoin='round';
- let started=false,segments=0,last=null;
+ let started=false,segments=0,last=null,previous=null;
  ctx.beginPath();
  for(let i=0;i<=samples;i++){
   const v=interpolate(a,b,i/samples),lat=Math.asin(clamp(v[1],-1,1)),lon=Math.atan2(v[2],v[0]);
   const p=project(lat,lon);
   if(p.vis<=0.015){if(started){segments++;started=false;}continue;}
   if(!started){ctx.moveTo(p.x,p.y);started=true;}else ctx.lineTo(p.x,p.y);
-  last=p;
+  previous=last;last=p;
  }
  if(started)segments++;
  ctx.stroke();
@@ -41,8 +41,8 @@ function draw(ctx,project,rawName){
   ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fillStyle='#ff8b45';ctx.fill();
   ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
  }
- if(end.vis>0.015&&last){
-  const angle=Math.atan2(end.y-last.y,end.x-last.x);
+ if(end.vis>0.015&&previous){
+  const angle=Math.atan2(end.y-previous.y,end.x-previous.x);
   ctx.save();ctx.translate(end.x,end.y);ctx.rotate(angle);
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-11,-5);ctx.lineTo(-11,5);ctx.closePath();
   ctx.fillStyle='#ff8b45';ctx.fill();ctx.restore();
