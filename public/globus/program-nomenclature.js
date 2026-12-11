@@ -139,7 +139,7 @@ site('АЭС «Касивадзаки-Карива»',37.43,138.60,'Атомна
 site('АЭС «Кори»',35.32,129.30,'Атомная электростанция','SRC:NUCLEAR:2026'),
 site('АЭС «Хануль»',37.10,129.38,'Атомная электростанция','SRC:NUCLEAR:2026')]),
 group('Металлургия — производство чугуна (2024)','Металургія — вытворчасць чыгуну (2024)','Metallurgy — pig iron production (2024)',[
-country('Китай','SRC:USGS:2024'),country('Индия','SRC:USGS:2024'),country('Япония','SRC:USGS:2024')]),
+country('Китай','SRC:WORLDSTEEL:2024'),country('Индия','SRC:WORLDSTEEL:2024'),country('Япония','SRC:WORLDSTEEL:2024')]),
 group('Металлургия — производство стали (2024)','Металургія — вытворчасць сталі (2024)','Metallurgy — crude steel production (2024)',[
 country('Китай','SRC:WORLDSTEEL:2024'),country('Индия','SRC:WORLDSTEEL:2024'),country('Япония','SRC:WORLDSTEEL:2024')]),
 group('Металлургия — производство первичного алюминия (2024)','Металургія — вытворчасць першаснага алюмінію (2024)','Metallurgy — primary aluminium production (2024)',[
