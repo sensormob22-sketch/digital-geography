@@ -319,14 +319,16 @@ try{
  emit('physical_himalayas_ru',physical);
  // Selected natural contour is automatic; no layers can be manually toggled.
  assert(await page.locator('#points').evaluate(c=>!!c.getContext('2d')));
- // Political / megaregion contour; switches to EN without dropping selection.
- await open('/globus/index.html?grade=11&lang=ru&theme=dark');
+ // Grade 10: BosWash is a required megalopolis in the settlement section.
+ // It must not be looked up in Grade 11 (geoecology and global problems).
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ assert.equal(await page.locator('#groups button.place').count(),185,'Grade 10 must expose all 185 curriculum objects');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
  assert(pix.pink>20,'Urban megaregion contour is not visible');
  await setSiteLanguage('en');
- await open('/globus/index.html?grade=11&lang=ru&theme=dark');
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  const englishBoswash=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Босваш (Приатлантический)','en'));
  await choose(englishBoswash);
  assert.equal(await page.locator('html').getAttribute('lang'),'en');
@@ -350,6 +352,31 @@ try{
  await page.screenshot({path:political,type:'jpeg',quality:70,fullPage:true});
  console.log('POLITICAL_BROWSER_OK',JSON.stringify(pix));
  emit('political_boswash_en',political);
+ // Grade 11: verify the four geosphere groups and global-problem catalogue.
+ await open('/globus/index.html?grade=11&lang=ru&theme=dark');
+ assert.equal(await page.locator('#groups button.place').count(),51,'Grade 11 must expose all 51 curriculum objects');
+ assert.equal(await page.locator('#groups details').count(),13,'Grade 11 must expose 13 thematic groups');
+ await choose('Аральское море');
+ assert.match(await page.locator('#factMeta').innerText(),/Геоэкологический объект/);
+ assert.equal(await page.locator('#mapMode').innerText(),'Политический глобус');
+ const grade11Desktop=path.join(dir,'grade11_geoecology_desktop_ru.jpg');
+ await page.screenshot({path:grade11Desktop,type:'jpeg',quality:72,fullPage:true});
+ emit('grade11_geoecology_desktop_ru',grade11Desktop);
+
+ // Mobile 390px: both senior-grade catalogues remain usable without horizontal overflow.
+ await page.setViewportSize({width:390,height:844});
+ for(const grade of [10,11]){
+  await open('/globus/index.html?grade='+grade+'&lang=ru&theme=dark');
+  const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
+   stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
+  assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
+  assert.equal(metrics.groups,grade===10?185:51,'Grade '+grade+' mobile catalogue count');
+  await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
+  const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
+  await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});
+  emit('grade'+grade+'_mobile_ru',shot);
+ }
+
  // Mobile: semantic info panel, readable legend and no horizontal scrolling.
  await page.goto(BASE+'/works/9/3/index.html',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:15000});
