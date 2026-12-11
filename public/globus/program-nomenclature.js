@@ -322,7 +322,7 @@ const detail={
 'SRC:ILZSG:2025':['Крыніца: International Lead and Zinc Study Group, 2025 год','Source: International Lead and Zinc Study Group, 2025'],
 'SRC:UNCTAD:2024':['Крыніца: UNCTAD Review of Maritime Transport 2025, даныя за 2024 год','Source: UNCTAD Review of Maritime Transport 2025, 2024 data'],
 'SRC:UNCTAD:FIBRE':['Крыніца: UNCTAD, Trends in natural and man-made fibres trade, вытворчасць за 2023 год','Source: UNCTAD, Trends in natural and man-made fibres trade, production data for 2023'],
-'SRC:UNCTAD:FIBRE':['Крыніца: міжнародная статыстыка вытворчасці хімічных валокнаў, 2024 год; параўноўваецца выпуск сінтэтычных і штучных валокнаў','Source: international man-made fibre production statistics, 2024; synthetic and artificial fibre output'],
+
 'SRC:OICA:2024':['Крыніца: OICA, вытворчасць легкавых аўтамабіляў за 2024 год','Source: OICA, passenger car production, 2024'],
 'SRC:VDW:2025':['Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
 'SRC:TFI:2024':['Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
