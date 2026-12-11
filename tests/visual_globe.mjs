@@ -92,7 +92,12 @@ try{
  assert.equal(await page.locator('#groups button.place').count(),168);
  await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
  await page.locator('#stage[data-tectonic-features="5"]').waitFor({timeout:15000});
- assert.equal(await page.locator('#tectonicControls input').count(),3);
+ assert.equal(await page.locator('#tectonicControls input').count(),4);
+ await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
+ const mapLabels=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.tectonicContextLabels||'[]'));
+ assert(!mapLabels.some(row=>row[2]==='micro'),'Microplate captions must be hidden in the overview');
+ assert.equal(new Set(mapLabels.map(row=>row[0])).size,mapLabels.length,'Plate captions must not duplicate');
+
  await choose('Тихоокеанская литосферная плита');
  await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
  assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);

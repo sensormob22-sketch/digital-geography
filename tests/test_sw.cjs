@@ -13,6 +13,10 @@ async function message(type){let reply;await event('message',{data:{type},ports:
 const globeHtml=await globe.text();if(!globeHtml.includes('Учебный глобус'))throw Error('Offline globe was not served from PWA cache');
 const offlineTectonic=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-geometry.json',mode:'cors'}});
 const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'globus/vendor/globe-geodesy.js',mode:'cors'}});
+const offlinePlateLabels=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-labels.json',mode:'cors'}});
+if(!offlinePlateLabels?.ok||JSON.parse(await offlinePlateLabels.text()).labels.length!==70)
+ throw Error('70 localized plate labels must be available offline');
+
 if(!offlineTectonic?.ok||JSON.parse(await offlineTectonic.text()).levels.length!==3||!offlineProjection?.ok)
  throw Error('Tectonic data or projection missing from offline cache');
 

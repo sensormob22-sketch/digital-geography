@@ -137,7 +137,7 @@ body.geo-no-scroll{overflow:hidden}
 #transsibCredit{position:absolute;z-index:5;top:10px;right:53px;padding:3px 6px;background:#102744;color:white;border-radius:4px;font-size:10px}
 #transsibCredit[hidden]{display:none}
 .legend-mark.g8-dot{border-radius:100%;width:11px;height:11px;margin:0 6px;border:1px solid #102744}
-#tectonicControls[hidden]{display:none!important}
+#tectonicControls[hidden],#tectonicControls [hidden]{display:none!important}
 #tectonicControls input{accent-color:#6749cf}
 .tectonic-key{margin-top:5px}
 .legend-mark.tectonic-dot{width:12px;height:12px;border:1px solid #273247;margin:0 6px}
@@ -442,7 +442,7 @@ function choose(o){
  const related=grade8Links(o),rail=grade===8&&o.rawName===G8.railway;
  if(rail)G8.loadRoute().then(redraw).catch(err=>console.warn(err));
  const tectonicFocus=tectonicShape(o)?TECTONIC.focus?.(o.rawName):null;
- if(tectonicFocus)tectonic?.select(o.rawName,true);
+ if(tectonicFocus||(tectonicGrades.has(grade)&&o.rawType==='Платформа'))tectonic?.select(o.rawName,true,o.rawType);
  const end=tectonicFocus||(rail?G8.camera(G8.railwayPoints(),w,h,ordinaryEnd):related.length?G8.camera([o,...related],w,h,ordinaryEnd):ordinaryEnd);
  activeWater=focus?.hydro||WATER_FOCUS.matching?.(o,hydroData,grade===9?belarusHydro:null)||null;
  startPulse();
@@ -535,12 +535,9 @@ function drawPoints(){
  const camera={lon:longitude/RAD,lat:latitude/RAD};
  climateBelts?.draw(over,w,h,zoom,longitude,latitude);
  VECTOR_MAP.draw?.(over,vectorGeo||geo,project,zoom,mapMode,w,h,camera);
- const tectonicFrame=tectonic?.draw(over,w,h,zoom,longitude,latitude,chosen?.rawName);
+ const tectonicPass=tectonic?.draw(over,w,h,zoom,longitude,latitude,chosen?.rawName);
  const stage=$('stage');
- stage.dataset.tectonicFeatures=String(tectonicFrame?.n||0);
- stage.dataset.tectonicLod=tectonicFrame?.level||'';
- stage.dataset.tectonicSelected=tectonicFrame?.selected||'';
- stage.dataset.tectonicLabels=JSON.stringify(tectonicFrame?.labels||[]);
+
  if(grade===9)BELARUS_REGIONS.draw?.(over,project,zoom,mapMode,lang,BELARUS_CITIES.get?.(chosen?.rawName,lang)?.regionKey);
  HYDRO_RENDER.draw?.(over,hydroData,project,zoom,mapMode,null,camera);
  if(grade===9)HYDRO_RENDER.draw?.(over,belarusHydro,project,zoom,mapMode,12,camera);
@@ -557,12 +554,25 @@ function drawPoints(){
  $('transsibCredit').hidden=!railDrawn;
  $('stage').dataset.railLine=railDrawn?'visible':'';
  let labelPoint=null;
+ const pinObstacles=[];
  visibleMap().forEach(o=>{if(relatedIds.has(o.id))return;const p=project(o.lat*RAD,o.lon*RAD);if(p.vis<.04)return;
- const active=chosen?.id===o.id;if(active)labelPoint=p;over.beginPath();over.arc(p.x,p.y,active?8:4.5,0,Math.PI*2);over.fillStyle=active?'#ffd38a':grade===8?G8.colors(G8.type(o.rawType)):'#63e8d4';over.fill();over.strokeStyle='#07364e';over.lineWidth=1.7;over.stroke();
+ const active=chosen?.id===o.id;if(active)labelPoint=p;
+ if(tectonicPass?.drawLabels&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h){const r=active?8:4.5;pinObstacles.push([p.x-r,p.y-r,2*r,2*r]);}
+ over.beginPath();over.arc(p.x,p.y,active?8:4.5,0,Math.PI*2);over.fillStyle=active?'#ffd38a':grade===8?G8.colors(G8.type(o.rawType)):'#63e8d4';over.fill();over.strokeStyle='#07364e';over.lineWidth=1.7;over.stroke();
  if(active){over.beginPath();over.arc(p.x,p.y,15,0,Math.PI*2);over.strokeStyle='#ffe0a3';over.lineWidth=2.2;over.stroke();}
  });
  if(grade===9)BELARUS_REGIONS.drawNeighbors?.(over,project,zoom,lang);
- if(chosen&&labelPoint&&!onRail)drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name);
+ const tectonicFrame=tectonicPass?.drawLabels?.(pinObstacles)||tectonicPass;
+ stage.dataset.tectonicFeatures=String(tectonicFrame?.n||0);
+ stage.dataset.tectonicLod=tectonicFrame?.level||'';
+ stage.dataset.tectonicSelected=tectonicFrame?.selected||'';
+ stage.dataset.tectonicLabels=JSON.stringify(tectonicFrame?.labels||[]);
+ const tectonicRecords=tectonicFrame?.records||[];
+ stage.dataset.tectonicContextLabels=JSON.stringify(tectonicRecords.map(({id,text,category})=>[id,text,category]));
+ stage.dataset.tectonicMajorLabels=String(tectonicRecords.filter(r=>r.category==='major').length);
+ stage.dataset.tectonicMicroLabels=String(tectonicRecords.filter(r=>r.category==='micro').length);
+ stage.dataset.tectonicPlatformLabels=String(tectonicRecords.filter(r=>r.category==='platform').length);
+ if(chosen&&labelPoint&&!onRail&&!tectonicRecords.some(r=>r.rawName===chosen.rawName))drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name);
  const linkedLabels=state8?G8.drawLinks(over,chosen,related,project,w,h):[];
  $('stage').dataset.grade8Labels=JSON.stringify(linkedLabels);
  $('stage').dataset.markerLabel=chosen&&(labelPoint||state8)?chosen.name:'';
@@ -926,7 +936,12 @@ new ResizeObserver(resize).observe($('stage'));
 $('legendPanel').addEventListener('toggle',()=>requestAnimationFrame(resize));
 window.addEventListener('resize',resize);
 const climateBelts=window.GLOBE_CLIMATE_BELTS?.controls($('climateBeltsControls'),()=>({grade,mode:mapMode,lang}),redraw);
-const tectonic=TECTONIC.controls?.($('tectonicControls'),()=>({grade,mode:mapMode,lang,allowed:tectonicGrades.has(grade)}),redraw,(name,locale)=>TR.name(name,locale));
+const tectonic=TECTONIC.controls?.($('tectonicControls'),()=>{
+ const allowed=tectonicGrades.has(grade);
+ const objects=allowed?all():[];
+ return {grade,mode:mapMode,lang,allowed,platforms:objects.filter(o=>o.rawType==='Платформа'),
+  structures:new Set(objects.filter(o=>TECTONIC.has?.(o.rawName)).map(o=>o.rawName))};
+},redraw,(name,locale)=>TR.name(name,locale));
 compileGroups();mapMode=grade>=10?'political':'physical';initGL();labels();resize();loadGeometry();loadRelief();loadHydrology();loadBelarusProtected();loadBelarusHydrology();loadBelarusOblasts();loadBelarusRelief();redraw();
 })();
 </script></body></html>
