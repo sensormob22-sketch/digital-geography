@@ -315,7 +315,7 @@ const detail={
 'SRC:IEA:2024':['Крыніца: International Energy Agency, 2024 год','Source: International Energy Agency, 2024'],
 'SRC:EMBER:2024':['Крыніца: Ember, 2024 год','Source: Ember, 2024'],
 'SRC:HYDRO:2025':['Крыніца: International Commission on Large Dams; магутнасць у МВт','Source: International Commission on Large Dams; capacity in MW'],
-'SRC:NUCLEAR:2026':['Крыніца: IAEA PRIS, сумарная ўсталяваная магутнасць блокаў; улічваюцца і часова спыненыя блокі. Касівадзакі-Карыва на момант зрэзу не выпрацоўвае электраэнергію','Source: IAEA PRIS, total installed reactor capacity; temporarily shut-down units are included. Kashiwazaki-Kariwa was not generating at the reference date'],
+'SRC:NUCLEAR:2026':['Крыніца: IAEA PRIS і рэгулятарныя звесткі за 2026 год. Касівадзакі-Карыва: блок 6 аднавіў камерцыйную працу ў красавіку 2026 года; блокі 1–5 і 7 заставаліся спыненымі на 16.11.2026','Source: IAEA PRIS and 2026 regulator data. Kashiwazaki-Kariwa Unit 6 returned to commercial operation in April 2026; Units 1–5 and 7 remained suspended as of 16 Nov 2026'],
 'SRC:USGS:2024':['Крыніца: USGS Mineral Commodity Summaries 2026, даныя за 2024 год','Source: USGS Mineral Commodity Summaries 2026, 2024 data'],
 'SRC:WORLDSTEEL:2024':['Крыніца: World Steel Association, 2024 год','Source: World Steel Association, 2024'],
 'SRC:BGS:2024':['Крыніца: British Geological Survey, World Mineral Production, 2024 год','Source: British Geological Survey, World Mineral Production, 2024'],
