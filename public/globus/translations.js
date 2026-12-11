@@ -205,7 +205,7 @@ const source=`
 Водопад Анхель|Вадаспад Анхель|Angel Falls
 Ледник Федченко|Ледавік Федчанкі|Fedchenko Glacier
 Васюганские болота|Васюганскія балоты|Vasyugan Swamps
-Каспийское море|Каспійскае мора|Caspian Sea
+
 `.trim();
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
