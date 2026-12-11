@@ -46,6 +46,11 @@ jobs:
           EMIT_PREVIEW_BASE64: 'false'
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
+          # The hosted Ubuntu image may expose a Microsoft apt feed that returns 403.
+          # Playwright's browser dependencies are available from Ubuntu repositories.
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo rm -f "$source"
+          done
           npx playwright install --with-deps chromium
           node tests/visual_globe.mjs
       - name: Сохранить изображения визуального теста
