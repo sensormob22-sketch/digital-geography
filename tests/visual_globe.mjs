@@ -369,6 +369,7 @@ try{
  // ASEAN is a current 11-member grouping, including Timor-Leste.
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  await choose('Ассоциация государств Юго-Восточной Азии (АСЕАН)');
+ assert.equal(await page.locator('#stage').getAttribute('data-integration-key'),'asean','Selecting ASEAN must activate its integration overlay');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  const aseanLegend=await page.locator('#mapLegend').innerText();
  for(const state of ['Бруней','Камбоджа','Индонезия','Лаос','Малайзия','Мьянма','Филиппины','Сингапур','Таиланд','Тимор-Лешти','Вьетнам'])
