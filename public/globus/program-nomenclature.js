@@ -35,6 +35,22 @@ function integration(name,lat,lon,key,info){return item(name,lat,lon,'Интег
 const groupLabels=Object.create(null);
 function group(ru,be,en,items){groupLabels[ru]={be:be,en:en};return [ru+'|'+be,items.join(';')];}
 const G10=[
+group('Политическая карта мира — государства, территории и пространственные формы','Палітычная карта свету — дзяржавы, тэрыторыі і прасторавыя формы','World political map — states, territories and spatial forms',[
+site('Гренландия',72.00,-40.00,'Зависимая территория','SRC:CURRICULUM'),
+site('Пуэрто-Рико',18.22,-66.50,'Зависимая территория','SRC:CURRICULUM'),
+site('Гуам',13.44,144.79,'Зависимая территория','SRC:CURRICULUM'),
+site('Бермудские Острова',32.30,-64.78,'Зависимая территория','SRC:CURRICULUM'),
+site('Новая Каледония',-22.26,166.45,'Зависимая территория','SRC:CURRICULUM'),
+site('Фолклендские Острова',-51.80,-59.00,'Зависимая территория','SRC:CURRICULUM'),
+site('Гибралтар',36.14,-5.35,'Зависимая территория','SRC:CURRICULUM'),
+site('Косово',42.66,21.16,'Самопровозглашённое государственное образование','SRC:CURRICULUM'),
+site('Северный Кипр',35.20,33.40,'Самопровозглашённое государственное образование','SRC:CURRICULUM'),
+site('Сомалиленд',9.56,44.06,'Самопровозглашённое государственное образование','SRC:CURRICULUM'),
+site('Приднестровье',46.85,29.64,'Самопровозглашённое государственное образование','SRC:CURRICULUM'),
+site('Лесото',-29.31,27.48,'Пространственная форма государства','SRC:CURRICULUM'),
+site('Чили',-33.45,-70.67,'Пространственная форма государства','SRC:CURRICULUM'),
+site('Индонезия',-6.20,106.82,'Пространственная форма государства','SRC:CURRICULUM'),
+site('Россия',55.75,37.62,'Пространственная форма государства','SRC:CURRICULUM')]),
 group('Демография — крупнейшие страны по численности населения','Дэмаграфія — найбуйнейшыя краіны паводле колькасці насельніцтва','Demography — most populous countries',[
 country('Индия','SRC:WB:2025'),country('Китай','SRC:WB:2025'),country('США','SRC:WB:2025'),country('Индонезия','SRC:WB:2025'),country('Пакистан','SRC:WB:2025')]),
 group('Максимальная рождаемость','Найвышэйшая нараджальнасць','Highest crude birth rate',[
@@ -63,12 +79,13 @@ group('Международная миграция — страны происх
 country('Венесуэла','SRC:UNHCR:2026'),country('Украина','SRC:UNHCR:2026'),country('Сирия','SRC:UNHCR:2026'),
 country('Афганистан','SRC:UNHCR:2026'),country('Судан','SRC:UNHCR:2026'),country('Южный Судан','SRC:UNHCR:2026')]),
 group('География расселения — плотность и урбанизация','Геаграфія рассялення — шчыльнасць і ўрбанізацыя','Settlement geography — density and urbanisation',[
-country('Бахрейн','SRC:CURRICULUM'),country('Монголия','SRC:CURRICULUM'),country('Катар','SRC:CURRICULUM'),country('Бурунди','SRC:CURRICULUM')]),
+country('Бахрейн','SRC:CURRICULUM'),country('Монголия','SRC:CURRICULUM'),country('Катар','SRC:CURRICULUM'),site('Папуа — Новая Гвинея',-6.30,147.00,'Государство','SRC:CURRICULUM')]),
 group('География расселения — крупнейшие агломерации по программе','Геаграфія рассялення — найбуйнейшыя агламерацыі паводле праграмы','Settlement geography — curriculum agglomerations',[
 site('Дели',28.61,77.21,'Городская агломерация','SRC:CURRICULUM'),
 site('Токио — Иокогама',35.68,139.69,'Городская агломерация','SRC:URBAN:2025'),
-site('Шанхай',31.23,121.47,'Городская агломерация','SRC:CURRICULUM')]),
+site('Джакарта',-6.20,106.82,'Городская агломерация','SRC:CURRICULUM')]),
 group('Мегалополисы мира — обязательная номенклатура','Мегалапалісы свету — абавязковая наменклатура','World megalopolises — required nomenclature',[
+site('Трансъевропейский мегалополис',50.20,8.00,'Мегалополис','SRC:CURRICULUM'),
 site('Босваш (Приатлантический)',39.5,-75.5,'Мегалополис','SRC:CURRICULUM'),
 site('Чипитс (Приозёрный)',42.0,-84.0,'Мегалополис','SRC:CURRICULUM'),
 site('Голубой банан',49.5,8.5,'Мегалополис','SRC:CURRICULUM'),
@@ -95,7 +112,7 @@ site('Токайдо',35.5,138.5,'Мегалополис','SRC:URBAN:EXTRA'),
 site('Дельта реки Янцзы',31.0,121.5,'Мегалополис','SRC:URBAN:EXTRA'),
 site('Дельта Жемчужной реки (Гуандун)',22.7,113.5,'Мегалополис','SRC:URBAN:EXTRA')]),
 group('Городские проблемы — страны с трущобным характером расселения','Гарадскія праблемы — краіны з трущобным характарам рассялення','Urban challenges — countries with extensive informal settlements',[
-country('Бразилия','SRC:CURRICULUM'),country('Индия','SRC:CURRICULUM'),country('Нигерия','SRC:CURRICULUM')]),
+country('Чад','SRC:CURRICULUM'),country('Демократическая Республика Конго','SRC:CURRICULUM'),country('Афганистан','SRC:CURRICULUM')]),
 group('Транснациональные корпорации — примеры крупнейших ТНК','Транснацыянальныя карпарацыі — прыклады найбуйнейшых ТНК','Transnational corporations — major examples',[
 site('Toyota Motor',35.08,137.16,'Транснациональная корпорация','SRC:TNC:CURRICULUM'),
 site('Volkswagen Group',52.42,10.79,'Транснациональная корпорация','SRC:TNC:CURRICULUM'),
@@ -103,7 +120,8 @@ site('Daimler',48.78,9.18,'Транснациональная корпораци
 group('Международные интеграционные объединения','Міжнародныя інтэграцыйныя аб’яднанні','International integration groupings',[
 integration('Европейский союз (ЕС)',50.85,4.35,'eu'),
 integration('Североамериканское соглашение (ЮСМКА / USMCA)',40.0,-100.0,'usmca','SRC:USMCA:2026'),
-integration('Южноамериканский общий рынок (МЕРКОСУР)',-25.0,-58.0,'mercosur','SRC:MERCOSUR:2026')]),
+integration('Южноамериканский общий рынок (МЕРКОСУР)',-25.0,-58.0,'mercosur','SRC:MERCOSUR:2026'),
+integration('Ассоциация государств Юго-Восточной Азии (АСЕАН)',-6.20,106.82,'asean','SRC:ASEAN:2026')]),
 group('Сельское хозяйство — производство пшеницы (2024)','Сельская гаспадарка — вытворчасць пшаніцы (2024)','Agriculture — wheat production (2024)',[
 country('Китай','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),country('Россия','SRC:FAO:2024')]),
 group('Сельское хозяйство — производство кукурузы (2024)','Сельская гаспадарка — вытворчасць кукурузы (2024)','Agriculture — maize production (2024)',[
@@ -152,8 +170,10 @@ group('Цветная металлургия — производство раф
 country('Китай','SRC:BGS:2024'),country('Индия','SRC:BGS:2024'),country('США','SRC:BGS:2024')]),
 group('Машиностроение — судостроение (2024)','Машынабудаванне — суднабудаванне (2024)','Engineering — shipbuilding (2024)',[
 country('Китай','SRC:UNCTAD:2024'),country('Южная Корея','SRC:UNCTAD:2024'),country('Япония','SRC:UNCTAD:2024')]),
-group('Машиностроение — производство легковых автомобилей (2024)','Машынабудаванне — вытворчасць легкавых аўтамабіляў (2024)','Engineering — passenger car production (2024)',[
-country('Китай','SRC:OICA:2024'),country('Япония','SRC:OICA:2024'),country('Индия','SRC:OICA:2024')]),
+group('Машиностроение — производство автомобилей всех видов (2024)','Машынабудаванне — вытворчасць аўтамабіляў усіх відаў (2024)','Engineering — motor vehicle production, all types (2024)',[
+country('Китай','SRC:OICA:2024'),country('США','SRC:OICA:2024'),country('Япония','SRC:OICA:2024')]),
+group('Машиностроение — установки промышленных роботов (2024)','Машынабудаванне — устаноўкі прамысловых робатаў (2024)','Engineering — industrial robot installations (2024)',[
+country('Китай','SRC:IFR:2024'),country('Япония','SRC:IFR:2024'),country('США','SRC:IFR:2024')]),
 group('Машиностроение — производство станков (2025)','Машынабудаванне — вытворчасць станкоў (2025)','Engineering — machine tool production (2025)',[
 country('Китай','SRC:VDW:2025'),country('Германия','SRC:VDW:2025'),country('Япония','SRC:VDW:2025')]),
 group('Химическая промышленность — производство калийных удобрений (2024)','Хімічная прамысловасць — вытворчасць калійных угнаенняў (2024)','Chemical industry — potash fertilizer production (2024)',[
@@ -164,8 +184,8 @@ group('Химическая промышленность — производс�
 country('Китай','SRC:TFI:2024'),country('Марокко','SRC:TFI:2024'),country('Россия','SRC:TFI:2024')]),
 group('Химическая промышленность — производство химических волокон (2023)','Хімічная прамысловасць — вытворчасць хімічных валокнаў (2023)','Chemical industry — man-made fibre production (2023)',[
 country('Китай','SRC:UNCTAD:FIBRE'),country('Индия','SRC:UNCTAD:FIBRE'),country('США','SRC:UNCTAD:FIBRE')]),
-group('Лёгкая промышленность — ведущие производители и экспортёры одежды','Лёгкая прамысловасць — вядучыя вытворцы і экспарцёры адзення','Light industry — major clothing producers and exporters',[
-country('Китай','SRC:ILO:2022'),country('Вьетнам','SRC:ILO:2022'),country('Бангладеш','SRC:ILO:2022')]),
+group('Лёгкая промышленность — ведущие страны по экспорту текстиля и текстильных изделий (2024)','Лёгкая прамысловасць — вядучыя краіны паводле экспарту тэкстылю і тэкстыльных вырабаў (2024)','Light industry — leading textile and textile-article exporters (2024)',[
+country('Китай','SRC:WTO:2024'),country('Бангладеш','SRC:WTO:2024'),country('Вьетнам','SRC:WTO:2024')]),
 group('Пищевая промышленность — производство мяса (2024)','Харчовая прамысловасць — вытворчасць мяса (2024)','Food industry — meat production (2024)',[
 country('Китай','SRC:FAO:2024'),country('США','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024')]),
 group('Пищевая промышленность — производство молока (2024)','Харчовая прамысловасць — вытворчасць малака (2024)','Food industry — milk production (2024)',[
@@ -216,7 +236,10 @@ site('Амазонские леса',-3.00,-60.00,'Геоэкологическ�
 site('Остров Борнео',1.00,114.00,'Геоэкологический объект','ECO:ANTHRO'),
 site('Бассейн реки Конго',-1.00,22.00,'Геоэкологический объект','ECO:MIXED'),
 site('Экосистема Серенгети',-2.50,34.80,'Геоэкологический объект','ECO:NATURAL'),
-site('Мадагаскарские экосистемы',-18.88,47.51,'Геоэкологический объект','ECO:ANTHRO')]),
+site('Мадагаскарские экосистемы',-18.88,47.51,'Геоэкологический объект','ECO:ANTHRO'),
+site('Сахель — опустынивание и деградация земель',14.00,0.00,'Геоэкологический объект','ECO:MIXED'),
+site('Амазония — обезлесение и изменение землепользования',-3.00,-60.00,'Геоэкологический объект','ECO:ANTHRO'),
+site('Центральная Азия — деградация почв',42.00,65.00,'Геоэкологический объект','ECO:MIXED')]),
 group('Демографическая проблема — высокие темпы роста населения (2024)','Дэмаграфічная праблема — высокія тэмпы росту насельніцтва (2024)','Demographic challenge — rapid population growth (2024)',[
 country('Катар','SRC:WB:2024'),country('Чад','SRC:WB:2024'),country('ОАЭ','SRC:WB:2024')]),
 group('Демографическая проблема — отрицательная динамика населения (2024)','Дэмаграфічная праблема — адмоўная дынаміка насельніцтва (2024)','Demographic challenge — population decline (2024)',[
@@ -237,7 +260,23 @@ group('Геополитические проблемы — региональн�
 site('Арабо-израильский конфликт',31.50,35.00,'Региональный конфликт','SRC:CURRICULUM'),
 site('Индо-пакистанский конфликт',33.80,74.90,'Региональный конфликт','SRC:CURRICULUM'),
 site('Корейский конфликт',38.00,127.00,'Региональный конфликт','SRC:CURRICULUM'),
-site('Тайваньский конфликт',24.00,121.00,'Региональный конфликт','SRC:CURRICULUM')])
+site('Тайваньский конфликт',24.00,121.00,'Региональный конфликт','SRC:CURRICULUM')]),
+group('Геополитические проблемы — международный терроризм и безопасность','Геапалітычныя праблемы — міжнародны тэрарызм і бяспека','Geopolitical challenges — international terrorism and security',[
+site('Сахель — региональная проблема безопасности',15.00,2.00,'Геополитическая проблема','SRC:CURRICULUM'),
+site('Афганистан — региональная проблема безопасности',34.50,66.00,'Геополитическая проблема','SRC:CURRICULUM'),
+site('Сомали — региональная проблема безопасности',5.00,46.00,'Геополитическая проблема','SRC:CURRICULUM')]),
+group('Геополитические проблемы — международные организации и разоружение','Геапалітычныя праблемы — міжнародныя арганізацыі і раззбраенне','Geopolitical challenges — international organisations and disarmament',[
+site('Штаб-квартира ООН',40.75,-73.97,'Международная организация','SRC:CURRICULUM'),
+site('МАГАТЭ',48.24,16.42,'Международная организация','SRC:CURRICULUM'),
+site('ОЗХО',52.08,4.31,'Международная организация','SRC:CURRICULUM')]),
+group('Геополитические проблемы — новые независимые государства','Геапалітычныя праблемы — новыя незалежныя дзяржавы','Geopolitical challenges — newly independent states',[
+site('Тимор-Лешти',-8.55,125.58,'Государство','SRC:CURRICULUM'),
+site('Черногория',42.43,19.26,'Государство','SRC:CURRICULUM'),
+site('Южный Судан',4.85,31.58,'Государство','SRC:CURRICULUM')]),
+group('Рациональное природопользование и устойчивое развитие','Рацыянальнае прыродакарыстанне і ўстойлівае развіццё','Rational resource use and sustainable development',[
+site('Штаб-квартира ООН — Цели устойчивого развития',40.75,-73.97,'Геополитическая проблема','SRC:SDG:2030'),
+site('Найроби — Программа ООН по окружающей среде',-1.29,36.82,'Геополитическая проблема','SRC:SDG:2030'),
+site('Минск — Национальная стратегия устойчивого развития Беларуси до 2035 года',53.90,27.56,'Геополитическая проблема','SRC:SDG:2035')])
 ];
 window.GLOBE_PROGRAM_NOMENCLATURE={10:G10,11:G11};
 const names={
@@ -290,9 +329,32 @@ const names={
 'Индия — ОАЭ':['Індыя — ААЭ','India–UAE corridor'],
 'Арабо-израильский конфликт':['Араба-ізраільскі канфлікт','Arab–Israeli conflict'],'Индо-пакистанский конфликт':['Інда-пакістанскі канфлікт','India–Pakistan conflict'],
 'Корейский конфликт':['Карэйскі канфлікт','Korean conflict'],'Тайваньский конфликт':['Тайваньскі канфлікт','Taiwan conflict']
-};
+'Гренландия':['Грэнландыя','Greenland'],'Пуэрто-Рико':['Пуэрта-Рыка','Puerto Rico'],'Гуам':['Гуам','Guam'],
+'Бермудские Острова':['Бермудскія астравы','Bermuda'],'Новая Каледония':['Новая Каледонія','New Caledonia'],
+'Фолклендские Острова':['Фалклендскія астравы','Falkland Islands'],'Гибралтар':['Гібралтар','Gibraltar'],
+'Косово':['Косава','Kosovo'],'Северный Кипр':['Паўночны Кіпр','Northern Cyprus'],'Сомалиленд':['Самаліленд','Somaliland'],
+'Приднестровье':['Прыднястроўе','Transnistria'],'Лесото':['Лесота','Lesotho'],
+'Папуа — Новая Гвинея':['Папуа — Новая Гвінея','Papua New Guinea'],'Джакарта':['Джакарта','Jakarta'],
+'Трансъевропейский мегалополис':['Транс’еўрапейскі мегалапаліс','Trans-European megalopolis'],
+'Ассоциация государств Юго-Восточной Азии (АСЕАН)':['Асацыяцыя дзяржаў Паўднёва-Усходняй Азіі (АСЕАН)','Association of Southeast Asian Nations (ASEAN)'],
+'Тимор-Лешти':['Усходні Тымор','Timor-Leste'],'Черногория':['Чарнагорыя','Montenegro'],
+'Сахель — опустынивание и деградация земель':['Сахель — апустыньванне і дэградацыя зямель','Sahel — desertification and land degradation'],
+'Амазония — обезлесение и изменение землепользования':['Амазонія — высечка лясоў і змяненне землекарыстання','Amazonia — deforestation and land-use change'],
+'Центральная Азия — деградация почв':['Цэнтральная Азія — дэградацыя глеб','Central Asia — soil degradation'],
+'Сахель — региональная проблема безопасности':['Сахель — рэгіянальная праблема бяспекі','Sahel — regional security issue'],
+'Афганистан — региональная проблема безопасности':['Афганістан — рэгіянальная праблема бяспекі','Afghanistan — regional security issue'],
+'Сомали — региональная проблема безопасности':['Самалі — рэгіянальная праблема бяспекі','Somalia — regional security issue'],
+'Штаб-квартира ООН':['Штаб-кватэра ААН','UN Headquarters'],'МАГАТЭ':['МАГАТЭ','IAEA'],'ОЗХО':['АЗХЗ','OPCW'],
+'Штаб-квартира ООН — Цели устойчивого развития':['Штаб-кватэра ААН — Мэты ўстойлівага развіцця','UN Headquarters — Sustainable Development Goals'],
+'Найроби — Программа ООН по окружающей среде':['Найробі — Праграма ААН па навакольным асяроддзі','Nairobi — UN Environment Programme'],
+'Минск — Национальная стратегия устойчивого развития Беларуси до 2035 года':['Мінск — Нацыянальная стратэгія ўстойлівага развіцця Беларусі да 2035 года','Minsk — Belarus National Sustainable Development Strategy to 2035'],};
 const types={
-'Государство':['Дзяржава','Country'],'Городская агломерация':['Гарадская агламерацыя','Urban agglomeration'],
+'Государство':['Дзяржава','Country'],'Зависимая территория':['Залежная тэрыторыя','Dependent territory'],
+'Самопровозглашённое государственное образование':['Самаабвешчанае дзяржаўнае ўтварэнне','Self-proclaimed state entity'],
+'Пространственная форма государства':['Прасторавая форма дзяржавы','Spatial form of a state'],
+'Геополитическая проблема':['Геапалітычная праблема','Geopolitical issue'],
+'Международная организация':['Міжнародная арганізацыя','International organisation'],
+'Городская агломерация':['Гарадская агламерацыя','Urban agglomeration'],
 'Мегалополис':['Мегалапаліс','Megalopolis'],'Миграционный коридор':['Міграцыйны калідор','Migration corridor'],
 'Транснациональная корпорация':['Транснацыянальная карпарацыя','Transnational corporation'],
 'Интеграционное объединение':['Інтэграцыйнае аб’яднанне','Integration grouping'],
@@ -328,7 +390,11 @@ const detail={
 'SRC:VDW:2025':['Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
 'SRC:TFI:2024':['Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
 'SRC:ILO:2022':['Крыніца: ILO, звесткі аб сусветных экспартных ланцужках адзення, 2022 год','Source: ILO, global apparel export-chain data, 2022'],
-'SRC:WTO:2024':['Крыніца: WTO Global Trade Outlook and Statistics, 2025; гандаль паслугамі за 2024 год','Source: WTO Global Trade Outlook and Statistics, 2025; 2024 services trade'],
+'SRC:WTO:2024':['Крыніца: WTO / UN Comtrade, гандлёвая статыстыка за 2024 год; тэкстыль і тэкстыльныя вырабы — HS XI','Source: WTO / UN Comtrade, 2024 trade statistics; textiles and textile articles — HS XI'],
+'SRC:IFR:2024':['Крыніца: International Federation of Robotics, World Robotics 2025; устаноўкі прамысловых робатаў за 2024 год','Source: International Federation of Robotics, World Robotics 2025; industrial robot installations in 2024'],
+'SRC:ASEAN:2026':['Крыніца: ASEAN Charter, рэдакцыя лістапада 2026 года; 11 паўнапраўных дзяржаў-удзельніц, уключаючы Усходні Тымор','Source: ASEAN Charter, November 2026 edition; 11 full member states, including Timor-Leste'],
+'SRC:SDG:2030':['Крыніца: ААН, Мэты ўстойлівага развіцця да 2030 года і Праграма ААН па навакольным асяроддзі','Source: UN Sustainable Development Goals 2030 and UN Environment Programme'],
+'SRC:SDG:2035':['Крыніца: Нацыянальная стратэгія ўстойлівага сацыяльна-эканамічнага развіцця Рэспублікі Беларусь на перыяд да 2035 года','Source: National Strategy for Sustainable Socio-Economic Development of the Republic of Belarus through 2035'],
 'SRC:PORTS:2024':['Крыніца: Lloyd’s List One Hundred Container Ports 2025, абарот за 2024 год, TEU','Source: Lloyd’s List One Hundred Container Ports 2025, 2024 throughput, TEU'],
 'SRC:ACI:2025':['Крыніца: Airports Council International, пасажырапаток за 2025 год','Source: Airports Council International, passenger traffic, 2025'],
 'SRC:UNTOUR:2024':['Крыніца: UN Tourism; міжнародныя турыстычныя прыбыцці за 2024 год','Source: UN Tourism; international tourist arrivals, 2024'],
