@@ -45,8 +45,10 @@ group('Максимальная смертность','Найвышэйшая с
 country('Монако','SRC:WB:2024')]),
 group('Минимальная смертность','Найніжэйшая смяротнасць','Lowest crude death rate',[
 country('ОАЭ','SRC:WB:2024')]),
-group('Максимальный естественный прирост и естественная убыль','Найбольшы натуральны прырост і натуральнае змяншэнне','Highest natural increase and natural decrease',[
-country('Центральноафриканская Республика','SRC:WB:2024'),country('Монако','SRC:WB:2024')]),
+group('Максимальный естественный прирост','Найбольшы натуральны прырост','Highest natural increase',[
+country('Центральноафриканская Республика','SRC:WB:2024')]),
+group('Максимальная естественная убыль','Найбольшае натуральнае змяншэнне','Highest natural decrease',[
+country('Монако','SRC:WB:2024')]),
 group('Наибольшая доля населения старше 60 лет','Найбольшая доля насельніцтва старэйшага за 60 гадоў','Highest share of population aged 60 and over',[
 country('Ватикан','SRC:WPP:2024'),country('Япония','SRC:WPP:2024')]),
 group('Демография — страны с положительной и отрицательной динамикой населения','Дэмаграфія — краіны з дадатнай і адмоўнай дынамікай насельніцтва','Demography — population growth and decline',[
@@ -127,7 +129,7 @@ country('Китай','SRC:EMBER:2024'),country('США','SRC:EMBER:2024'),countr
 group('Энергетика — ветровая электроэнергетика (2024)','Энергетыка — ветравая электраэнергетыка (2024)','Energy — wind electricity generation (2024)',[
 country('Китай','SRC:EMBER:2024'),country('США','SRC:EMBER:2024'),country('Германия','SRC:EMBER:2024')]),
 group('Энергетика — геотермальная электроэнергетика (2024)','Энергетыка — геатэрмальная электраэнергетыка (2024)','Energy — geothermal electricity generation (2024)',[
-country('Индонезия','SRC:EIA:2024'),country('США','SRC:EIA:2024'),country('Филиппины','SRC:EIA:2024')]),
+country('США','SRC:EIA:2024'),country('Индонезия','SRC:EIA:2024'),country('Филиппины','SRC:EIA:2024')]),
 group('Энергетика — крупнейшие ГЭС по установленной мощности','Энергетыка — найбуйнейшыя ГЭС паводле ўсталяванай магутнасці','Energy — largest hydropower stations by installed capacity',[
 site('ГЭС «Три ущелья»',30.82,111.00,'Гидроэлектростанция','SRC:HYDRO:2025'),
 site('ГЭС «Байхэтань»',27.10,102.90,'Гидроэлектростанция','SRC:HYDRO:2025'),
@@ -161,7 +163,7 @@ country('Китай','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),countr
 group('Химическая промышленность — производство фосфатных удобрений (2024)','Хімічная прамысловасць — вытворчасць фасфатных угнаенняў (2024)','Chemical industry — phosphate fertilizer production (2024)',[
 country('Китай','SRC:TFI:2024'),country('Марокко','SRC:TFI:2024'),country('Россия','SRC:TFI:2024')]),
 group('Химическая промышленность — производство химических волокон (2024)','Хімічная прамысловасць — вытворчасць хімічных валокнаў (2024)','Chemical industry — man-made fibre production (2024)',[
-country('Китай','SRC:UNCTAD:2024'),country('Индия','SRC:UNCTAD:2024'),country('США','SRC:UNCTAD:2024')]),
+country('Китай','SRC:CHEMFIBRE:2024'),country('Индия','SRC:CHEMFIBRE:2024'),country('США','SRC:CHEMFIBRE:2024')]),
 group('Лёгкая промышленность — ведущие производители и экспортёры одежды','Лёгкая прамысловасць — вядучыя вытворцы і экспарцёры адзення','Light industry — major clothing producers and exporters',[
 country('Китай','SRC:ILO:2022'),country('Вьетнам','SRC:ILO:2022'),country('Бангладеш','SRC:ILO:2022')]),
 group('Пищевая промышленность — производство мяса (2024)','Харчовая прамысловасць — вытворчасць мяса (2024)','Food industry — meat production (2024)',[
@@ -319,6 +321,7 @@ const detail={
 'SRC:ILZSG:2023':['Крыніца: International Lead and Zinc Study Group, 2023 год — апошні супастаўны зрэз у выкарыстанай табліцы','Source: International Lead and Zinc Study Group, 2023 — latest comparable table used'],
 'SRC:ILZSG:2025':['Крыніца: International Lead and Zinc Study Group, 2025 год','Source: International Lead and Zinc Study Group, 2025'],
 'SRC:UNCTAD:2024':['Крыніца: UNCTAD Review of Maritime Transport 2025, даныя за 2024 год','Source: UNCTAD Review of Maritime Transport 2025, 2024 data'],
+'SRC:CHEMFIBRE:2024':['Крыніца: міжнародная статыстыка вытворчасці хімічных валокнаў, 2024 год; параўноўваецца выпуск сінтэтычных і штучных валокнаў','Source: international man-made fibre production statistics, 2024; synthetic and artificial fibre output'],
 'SRC:OICA:2024':['Крыніца: OICA, вытворчасць легкавых аўтамабіляў за 2024 год','Source: OICA, passenger car production, 2024'],
 'SRC:VDW:2025':['Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
 'SRC:TFI:2024':['Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
