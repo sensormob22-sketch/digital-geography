@@ -134,10 +134,10 @@ group('Энергетика — крупнейшие ГЭС по установ�
 site('ГЭС «Три ущелья»',30.82,111.00,'Гидроэлектростанция','SRC:HYDRO:2025'),
 site('ГЭС «Байхэтань»',27.10,102.90,'Гидроэлектростанция','SRC:HYDRO:2025'),
 site('ГЭС «Итайпу»',-25.41,-54.59,'Гидроэлектростанция','SRC:HYDRO:2025')]),
-group('Энергетика — крупнейшие АЭС по установленной мощности','Энергетыка — найбуйнейшыя АЭС паводле ўсталяванай магутнасці','Energy — largest nuclear power plants by net capacity',[
-site('АЭС «Хануль»',37.10,129.38,'Атомная электростанция','SRC:NUCLEAR:2026'),
+group('Энергетика — крупнейшие АЭС по установленной мощности','Энергетыка — найбуйнейшыя АЭС паводле ўсталяванай магутнасці','Energy — largest nuclear power plants by installed capacity',[
 site('АЭС «Касивадзаки-Карива»',37.43,138.60,'Атомная электростанция','SRC:NUCLEAR:2026'),
-site('АЭС «Кори»',35.32,129.30,'Атомная электростанция','SRC:NUCLEAR:2026')]),
+site('АЭС «Кори»',35.32,129.30,'Атомная электростанция','SRC:NUCLEAR:2026'),
+site('АЭС «Хануль»',37.10,129.38,'Атомная электростанция','SRC:NUCLEAR:2026')]),
 group('Металлургия — производство чугуна (2024)','Металургія — вытворчасць чыгуну (2024)','Metallurgy — pig iron production (2024)',[
 country('Китай','SRC:USGS:2024'),country('Индия','SRC:USGS:2024'),country('Япония','SRC:USGS:2024')]),
 group('Металлургия — производство стали (2024)','Металургія — вытворчасць сталі (2024)','Metallurgy — crude steel production (2024)',[
@@ -315,7 +315,7 @@ const detail={
 'SRC:IEA:2024':['Крыніца: International Energy Agency, 2024 год','Source: International Energy Agency, 2024'],
 'SRC:EMBER:2024':['Крыніца: Ember, 2024 год','Source: Ember, 2024'],
 'SRC:HYDRO:2025':['Крыніца: International Commission on Large Dams; магутнасць у МВт','Source: International Commission on Large Dams; capacity in MW'],
-'SRC:NUCLEAR:2026':['Крыніца: звесткі аб дзеючых энергаблоках, 2026 год; чыстая магутнасць','Source: operating reactor data, 2026; net capacity'],
+'SRC:NUCLEAR:2026':['Крыніца: IAEA PRIS, сумарная ўсталяваная магутнасць блокаў; улічваюцца і часова спыненыя блокі. Касівадзакі-Карыва на момант зрэзу не выпрацоўвае электраэнергію','Source: IAEA PRIS, total installed reactor capacity; temporarily shut-down units are included. Kashiwazaki-Kariwa was not generating at the reference date'],
 'SRC:USGS:2024':['Крыніца: USGS Mineral Commodity Summaries 2026, даныя за 2024 год','Source: USGS Mineral Commodity Summaries 2026, 2024 data'],
 'SRC:WORLDSTEEL:2024':['Крыніца: World Steel Association, 2024 год','Source: World Steel Association, 2024'],
 'SRC:BGS:2024':['Крыніца: British Geological Survey, World Mineral Production, 2024 год','Source: British Geological Survey, World Mineral Production, 2024'],
