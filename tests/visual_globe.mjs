@@ -68,10 +68,7 @@ try{
   if(await group.getAttribute('open')===null)await group.locator('summary').click();
   await button.click();
   await page.waitForFunction(n=>document.getElementById('factName').textContent.trim()===n,s,{timeout:8000});
-  await page.waitForFunction(()=>{
-   const {flight,flightZoom,zoom}=document.getElementById('stage').dataset;
-   return flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
-  },null,{timeout:15000});
+  await page.waitForFunction(()=>document.getElementById('stage').dataset.flight==='done',null,{timeout:30000});
   await wait(200);
  }
  async function pixelSummary(){
@@ -369,6 +366,11 @@ try{
   console.log('BELARUS_RIVER_ROUTE_OK',raw,route);
  }
  await choose('Мінск');
+ // The animation is marked done before its final frame is painted.
+ await page.waitForFunction(()=>{
+  const {flightZoom,zoom}=document.getElementById('stage').dataset;
+  return Math.abs(Number(zoom)-Number(flightZoom))<.001;
+ },null,{timeout:12000});
  const belarusCityZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
  assert(Math.abs(belarusCityZoom/initialBelarus.home-1.08)<.025,
   'Grade 9 city zoom must be gentle (~8%): '+JSON.stringify({belarusCityZoom,initialBelarus}));

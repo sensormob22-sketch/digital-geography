@@ -127,6 +127,8 @@ body.geo-no-scroll{overflow:hidden}
  .layout:fullscreen .sidebar-content,.layout.is-fullscreen .sidebar-content{height:max(370px,calc(100dvh - var(--globe-h) - 18px))}
 }
 #climateBeltsControls[hidden],#climateBeltsKey[hidden]{display:none!important}
+/* Keep the extended legend reachable within the fixed-height globe sidebar. */
+#globeSidebar:has(#legendPanel[open] #climateBeltsControls:not([hidden])){overflow-y:auto;scrollbar-width:thin}
 </style></head>
 <body>
 <header class="top"><h1 id="title">🌍 Учебный глобус</h1></header>
@@ -273,7 +275,12 @@ function renderFact(){
   :urban?[[d.type,chosen.type],[d.urbanPeople,urban.population],[d.urbanCenters,urban.centers]]
   :[[d.type,chosen.type],[d.topic,group],[d.coordinate,coords]];
  $('factMeta').innerHTML=rows.map(([key,value])=>'<dt>'+escape(key)+'</dt><dd>'+escape(value)+'</dd>').join('');
- $('factDescription').textContent=FACTS.get?.(chosen.rawName,lang)||(country?d.countryDescription:d.default);
+ const grade7Outline=grade===7&&AREAS.get?.(chosen.rawName)
+  ?({ru:'На глобусе показаны точка-ориентир и упрощённый учебный контур, а не точные границы.',
+    be:'На глобусе паказаны кропка-арыенцір і спрошчаны вучэбны контур, а не дакладныя межы.',
+    en:'The globe shows a reference point and a simplified classroom outline, not exact boundaries.'}[lang])
+  :null;
+ $('factDescription').textContent=FACTS.get?.(chosen.rawName,lang)||(country?d.countryDescription:grade7Outline||d.default);
  $('factExtra').hidden=Boolean(country||city||urban)||!chosen.info;$('factExtra').textContent=country||city||urban?'':chosen.info?d.extra+': '+chosen.info:'';
  $('factFootnote').textContent=country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
 }
