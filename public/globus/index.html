@@ -523,7 +523,7 @@ function choose(o){
  activeWater=focus?.hydro||WATER_FOCUS.matching?.(o,hydroData,grade===9?belarusHydro:null)||null;
  startPulse();
  const desiredMode=isWater(o)&&mapMode==='political'?'political':mapFor(o);
- const delta=wrap(end.lon-from.lon),wide=activeIntegration?Math.max(.82,Math.min(1.1,activeIntegration.focus.zoom*.42)):migrationFocus?.9:city9?home.zoom*.96:grade===9?7:1;
+ const delta=wrap(end.lon-from.lon),wide=activeIntegration?Math.max(.82,Math.min(1.1,activeIntegration.focus.zoom*.42)):migrationFocus?0.9:city9?home.zoom*.96:grade===9?7:1;
  const segments=[
   {name:'out',duration:470},
   {name:'rotate',duration:540},
