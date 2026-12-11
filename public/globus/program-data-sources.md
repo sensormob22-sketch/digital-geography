@@ -41,6 +41,9 @@
 | Международный туризм | [UN Tourism — Tourism Data](https://www.unwto.org/tourism-data) |
 | Финансовые центры | [Global Financial Centres Index](https://www.longfinance.net/programmes/financial-centre-futures/global-financial-centres-index/) |
 | Развитие ИКТ | [ITU — ICT Development Index](https://www.itu.int/itu-d/reports/statistics/) |
+| Состав ЕС | [European Union — Member States](https://european-union.europa.eu/principles-countries-history/facts-and-figures-european-union_en) |
+| Состав и статус USMCA | [USTR — USMCA](https://ustr.gov/trade-agreements/free-trade-agreements/united-states-mexico-canada-agreement) |
+| Состав и статус МЕРКОСУР | [MERCOSUR — Countries](https://www.mercosur.int/en/about-mercosur/countries) |
 | Снижение потребления энергии в Европе | [European Environment Agency — Primary and final energy consumption](https://www.eea.europa.eu/en/analysis/indicators/primary-and-final-energy-consumption) |
 
 ## Примечания к сопоставимости
