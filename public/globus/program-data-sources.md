@@ -46,6 +46,7 @@
 | Развитие ИКТ | [ITU — ICT Development Index](https://www.itu.int/itu-d/reports/statistics/) |
 | Состав ЕС | [European Union — Member States](https://european-union.europa.eu/principles-countries-history/facts-and-figures-european-union_en) |
 | Состав АСЕАН | [ASEAN Charter, November 2026](https://asean.org/about-asean/) — 11 полноправных участников, включая Timor-Leste |
+| Статус Сомалиленда | [Israel Ministry of Foreign Affairs — recognition statement, 26 December 2025](https://www.gov.il/en/pages/israel-recognizes-the-republic-of-somaliland-as-an-independent-and-sovereign-state-26-dec-2025) |
 | Состав и статус USMCA | [USTR — USMCA](https://ustr.gov/trade-agreements/free-trade-agreements/united-states-mexico-canada-agreement) |
 | Состав и статус МЕРКОСУР | [MERCOSUR — Countries](https://www.mercosur.int/en/about-mercosur/countries) |
 | Снижение потребления энергии в Европе | [European Environment Agency — Primary and final energy consumption](https://www.eea.europa.eu/en/analysis/indicators/primary-and-final-energy-consumption) |
