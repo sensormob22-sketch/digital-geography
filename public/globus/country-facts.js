@@ -47,6 +47,7 @@ const rows=[
  ['Нигерия',923768,237.5,'Абуджа','Абуджа','Abuja','presidential','federal'],
  ['Норвегия',385207,5.6,'Осло','Осла','Oslo','parliamentMonarchy','unitary']
 ];
+const flagCodes={"Россия":"ru","Канада":"ca","Китай":"cn","США":"us","Бразилия":"br","Индия":"in","Индонезия":"id","Пакистан":"pk","Бахрейн":"bh","Монголия":"mn","Катар":"qa","Папуа — Новая Гвинея":"pg","Саудовская Аравия":"sa","Германия":"de","Япония":"jp","Сингапур":"sg","Сомали":"so","Нигер":"ne","Бангладеш":"bd","Нигерия":"ng","Норвегия":"no"};
 const languages={ru:0,be:1,en:2},lookup=Object.create(null);
 for(const r of rows)lookup[r[0]]=r;
 const populationUnits={ru:'млн чел. (2025)',be:'млн чал. (2025)',en:'million (2025)'};
@@ -63,6 +64,7 @@ function get(name,language){
  const fArea=new Intl.NumberFormat(loc,{maximumFractionDigits:0}).format(r[1]);
  const fPop=new Intl.NumberFormat(loc,{minimumFractionDigits:1,maximumFractionDigits:1}).format(r[2]);
  return {area:fArea+' '+areaUnits[language]||'',capital:r[3+i],
+  flagUrl:'../assets/flags/'+flagCodes[r[0]]+'.svg',
   population:'≈ '+fPop+' '+populationUnits[language],
   government:governments[r[6]][i],structure:structures[r[7]][i],
   kind:nation[language]||nation.ru,note:note[language]||note.ru};

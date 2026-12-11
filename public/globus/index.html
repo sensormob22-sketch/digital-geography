@@ -249,7 +249,14 @@ function renderFact(){
   emblem.loading='lazy';emblem.decoding='async';emblem.referrerPolicy='no-referrer';
   emblem.onerror=()=>{if(emblem.isConnected)emblemBox.textContent='🛡️'};
   emblemBox.replaceChildren(emblem);
- }else emblemBox.textContent=country?'🏳️':isPolitical(chosen)?'🏙️':/Океан|Море|Река|Озеро|Пролив|Залив|Водохранилище/.test(chosen.rawType)?'🌊':/Гор|Горы|Вершин|Вулкан|Нагор|Возвыш/.test(chosen.rawType)?'🏔️':'🌐';
+ }else if(country){
+  const flag=document.createElement('img');
+  flag.src=country.flagUrl;
+  flag.alt=({ru:'Флаг государства ',be:'Сцяг дзяржавы ',en:'Flag of '}[lang])+chosen.name;
+  flag.loading='lazy';flag.decoding='async';flag.referrerPolicy='no-referrer';
+  flag.onerror=()=>{if(flag.isConnected)emblemBox.textContent='🏳️'};
+  emblemBox.replaceChildren(flag);
+ }else emblemBox.textContent=isPolitical(chosen)?'🏙️':/Океан|Море|Река|Озеро|Пролив|Залив|Водохранилище/.test(chosen.rawType)?'🌊':/Гор|Горы|Вершин|Вулкан|Нагор|Возвыш/.test(chosen.rawType)?'🏔️':'🌐';
  $('factClose').setAttribute('aria-label',d.close);$('factClose').title=d.close;
  const rows=country
   ?[[d.territory,country.area],[d.capital,country.capital],[d.population,country.population],[d.government,country.government],[d.structure,country.structure]]
