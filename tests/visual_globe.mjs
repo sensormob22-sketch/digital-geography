@@ -322,7 +322,8 @@ try{
  // Grade 10: BosWash is a required megalopolis in the settlement section.
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
- assert.equal(await page.locator('#groups button.place').count(),185,'Grade 10 must expose all 185 curriculum objects');
+ assert.equal(await page.locator('#groups button.place').count(),205,'Grade 10 must expose all 205 curriculum objects');
+ assert.equal(await page.locator('#groups details').count(),59,'Grade 10 must expose 59 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
@@ -352,10 +353,17 @@ try{
  await page.screenshot({path:political,type:'jpeg',quality:70,fullPage:true});
  console.log('POLITICAL_BROWSER_OK',JSON.stringify(pix));
  emit('political_boswash_en',political);
+ // ASEAN is a current 11-member grouping, including Timor-Leste.
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ await choose('Ассоциация государств Юго-Восточной Азии (АСЕАН)');
+ const aseanLegend=await page.locator('#mapLegend').innerText();
+ for(const state of ['Бруней','Камбоджа','Индонезия','Лаос','Малайзия','Мьянма','Филиппины','Сингапур','Таиланд','Тимор-Лешти','Вьетнам'])
+  assert(aseanLegend.includes(state),'ASEAN member missing from map legend: '+state);
+
  // Grade 11: verify the four geosphere groups and global-problem catalogue.
  await open('/globus/index.html?grade=11&lang=ru&theme=dark');
- assert.equal(await page.locator('#groups button.place').count(),51,'Grade 11 must expose all 51 curriculum objects');
- assert.equal(await page.locator('#groups details').count(),13,'Grade 11 must expose 13 thematic groups');
+ assert.equal(await page.locator('#groups button.place').count(),66,'Grade 11 must expose all 66 curriculum objects');
+ assert.equal(await page.locator('#groups details').count(),17,'Grade 11 must expose 17 thematic groups');
  await choose('Аральское море');
  assert.match(await page.locator('#factMeta').innerText(),/Геоэкологический объект/);
  assert.equal(await page.locator('#mapMode').innerText(),'Политический глобус');
@@ -370,7 +378,7 @@ try{
   const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
    stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
   assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
-  assert.equal(metrics.groups,grade===10?185:51,'Grade '+grade+' mobile catalogue count');
+  assert.equal(metrics.groups,grade===10?205:66,'Grade '+grade+' mobile catalogue count');
   await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
   const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
   await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});
