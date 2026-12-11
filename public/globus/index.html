@@ -322,7 +322,7 @@ en:{urbanPeople:'Population',urbanCenters:'Principal cities',urbanNote:'Principa
 function renderFact(){
  const panel=$('factPanel');panel.hidden=!chosen;
  if(!chosen)return;
- const d=refStrings[lang],country8=grade8Country(chosen),city8=grade8City(chosen),country=country8?null:COUNTRIES.get?.(chosen.rawName,lang),city=grade===9?BELARUS_CITIES.get?.(chosen.rawName,lang):null,urban=grade>=10&&(/Агломерац|Мегалополис|≈\s*\d/.test(chosen.rawType||''))?URBAN_FACTS.get?.(chosen.rawName,lang,chosen.rawType):null,group=groups.find(g=>g.id===chosen.group)?.name||'';
+ const d=refStrings[lang],country8=grade8Country(chosen),city8=grade8City(chosen),country=country8?null:COUNTRIES.get?.(chosen.rawName,lang),city=grade===9?BELARUS_CITIES.get?.(chosen.rawName,lang):null,urban=grade>=10&&(/агломерац|мегалополис|≈\s*\d/i.test(chosen.rawType||''))?URBAN_FACTS.get?.(chosen.rawName,lang,chosen.rawType):null,group=groups.find(g=>g.id===chosen.group)?.name||'';
  const named9=grade===9?BY_NAMES.get?.(chosen.rawName):null;
  const deposit=regionalDeposit(chosen),depositWords=deposit?BY_DEPOSITS.text(lang):null;
  const regionTect=regionalTectonic(chosen),regionWords=regionTect?BY_TECTONIC.text(lang):null;
