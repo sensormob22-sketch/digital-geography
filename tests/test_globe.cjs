@@ -29,6 +29,12 @@ for(const grade of [6,7,8,9,10,11]){
  }
 }
 assert(names.size>=170,'Unexpected loss of names in catalogue');
+const gradeSixNames=new Set(catalog[6].flatMap(([,rows])=>rows.split(';').map(row=>row.split('|')[0])));
+const requiredGradeSix=['Везувий','Килиманджаро','Гекла','Ключевская Сопка','Атлас','Большой Водораздельный хребет','Массив Винсон','Лаврентийская возвышенность','Впадина Гхор','Срединно-Атлантический хребет','Марианский желоб','Северо-Восточная котловина','Тихоокеанское вулканическое (огненное) кольцо','Гвинейский залив','Гольфстрим','Течение Западных ветров','Западно-Сибирский артезианский бассейн','Конго','Янцзы','Муррей','Верхнее','Мертвое море','Водопад Анхель','Ледник Федченко','Васюганские болота','Каспийское море'];
+for(const name of requiredGradeSix)assert(gradeSixNames.has(name),'Missing grade 6 object from supplied nomenclature: '+name);
+assert(!gradeSixNames.has('Каспийское море-озеро'),'Use the supplied grade 6 name Caspian Sea');
+assert.equal(gradeSixNames.size,catalog[6].reduce((n,[,rows])=>n+rows.split(';').length,0),'Grade 6 catalogue must not contain duplicate object entries');
+
 assert.equal(translations.name('Тихий океан','en'),'Pacific Ocean');
 assert.equal(translations.name('Минск','be'),'Мінск');
 assert.equal(translations.name('Токио','en'),'Tokyo');
@@ -99,7 +105,7 @@ assert.equal(Number(cities.get('Гомель','ru').population.replace(/\D/g,'')
 const mapFn=html.match(/function mapFor\(o\)\{[\s\S]*?\n\}/);
 assert(mapFn,'Physical/political classifier not found');
 const mapFor=vm.runInNewContext('('+mapFn[0]+')');
-const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Пустыня|Вулкан|Водопад|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник)/;
+const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник)/;
 let physicalCount=0,politicalCount=0;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
  for(const row of rows.split(';')){
@@ -110,6 +116,8 @@ for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
   if(actual==='physical')physicalCount++;else politicalCount++;
  }
 assert.equal(mapFor({rawName:'Гималаи',rawType:'Горная система'}),'physical');
+for(const type of ['Горный массив','Хребет','Желоб','Котловина','Вулканический пояс','Течение','Артезианский бассейн','Ледник','Болото','Вулкан, вершина'])
+ assert.equal(mapFor({rawName:'test',rawType:type}),'physical','New grade 6 type must be shown on physical globe: '+type);
 assert.equal(mapFor({rawName:'Европа',rawType:'Часть света'}),'physical');
 assert.equal(mapFor({rawName:'Минск',rawType:'Столица'}),'political');
 assert.equal(mapFor({rawName:'Босваш (Приатлантический)',rawType:'Мегалополис · США'}),'political');

@@ -43,7 +43,7 @@ const source=`
 Волга|Волга|Volga River
 Енисей|Енісей|Yenisei River
 Байкал|Байкал|Lake Baikal
-Каспийское море-озеро|Каспійскае мора-возера|Caspian Sea
+Каспийское море|Каспійскае мора|Caspian Sea
 Виктория|Вікторыя|Lake Victoria
 Впадина Конго|Упадзіна Конга|Congo Basin
 Пустыня Сахара|Пустыня Сахара|Sahara Desert
@@ -184,6 +184,28 @@ const source=`
 Бангладеш|Бангладэш|Bangladesh
 Нигерия|Нігерыя|Nigeria
 Норвегия|Нарвегія|Norway
+Атлас|Атлас|Atlas Mountains
+Массив Винсон|Масіў Вінсан|Vinson Massif
+Везувий|Везувій|Mount Vesuvius
+Гекла|Гекла|Hekla
+Ключевская Сопка|Ключэўская Сопка|Klyuchevskaya Sopka
+Лаврентийская возвышенность|Лаўрэнційскае ўзвышша|Laurentian Upland
+Впадина Гхор|Упадзіна Гхор|Ghor Depression
+Срединно-Атлантический хребет|Сярэдзінна-Атлантычны хрыбет|Mid-Atlantic Ridge
+Марианский желоб|Марыянскі жолаб|Mariana Trench
+Северо-Восточная котловина|Паўночна-Усходняя катлавіна|Northeast Pacific Basin
+Тихоокеанское вулканическое (огненное) кольцо|Ціхаакіянскае вулканічнае (вогненнае) кальцо|Pacific Ring of Fire
+Гвинейский залив|Гвінейскі заліў|Gulf of Guinea
+Гольфстрим|Гальфстрым|Gulf Stream
+Течение Западных ветров|Цячэнне Заходніх вятроў|West Wind Drift
+Западно-Сибирский артезианский бассейн|Заходне-Сібірскі артэзіянскі басейн|West Siberian Artesian Basin
+Конго|Конга|Congo River
+Муррей|Мурэй|Murray River
+Мертвое море|Мёртвае мора|Dead Sea
+Водопад Анхель|Вадаспад Анхель|Angel Falls
+Ледник Федченко|Ледавік Федчанкі|Fedchenko Glacier
+Васюганские болота|Васюганскія балоты|Vasyugan Swamps
+Каспийское море|Каспійскае мора|Caspian Sea
 `.trim();
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
@@ -230,6 +252,11 @@ const groupEn=`
 Атмосфера и климат|Atmosphere and climate
 Воды и биосфера|Water and biosphere
 Социально-экономические проблемы|Socioeconomic problems
+Литосфера — вулканы|Lithosphere — volcanoes
+Литосфера — океаническое дно и тектонические структуры|Lithosphere — ocean floor and tectonic structures
+Гидросфера — океанические течения|Hydrosphere — ocean currents
+Гидросфера — подземные воды|Hydrosphere — groundwater
+Гидросфера — водопады, ледники и болота|Hydrosphere — waterfalls, glaciers and wetlands
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
@@ -309,6 +336,15 @@ const types=`
 Старение населения|Старэнне насельніцтва|Population aging
 Рост населения|Рост насельніцтва|Population growth
 Энергетические ресурсы|Энергетычныя рэсурсы|Energy resources
+Горный массив|Горны масіў|Mountain massif
+Хребет|Хрыбет|Ridge
+Желоб|Жолаб|Trench
+Котловина|Катлавіна|Basin
+Вулканический пояс|Вулканічны пояс|Volcanic belt
+Течение|Цячэнне|Ocean current
+Артезианский бассейн|Артэзіянскі басейн|Artesian basin
+Ледник|Ледавік|Glacier
+Болото|Балота|Swamp
 `.trim();
 const typesBe=Object.create(null),typesEn=Object.create(null);
 for(const row of types.split('\n')){const [ru,be,en]=row.split('|');typesBe[ru]=be;typesEn[ru]=en;}
@@ -324,6 +360,8 @@ const detailLines=`
 Устье Янцзы · Центры: Шанхай, Нанкин, Ханчжоу · Промышленность и технологии|Вусце Янцзы · Цэнтры: Шанхай, Нанкін, Ханчжоу · Прамысловасць і тэхналогіі|Yangtze estuary · Centers: Shanghai, Nanjing and Hangzhou · Industry and technology
 Центры: Гуанчжоу, Шэньчжэнь, Гонконг, Макао · Электроника, высокие технологии и международная торговля|Цэнтры: Гуанчжоу, Шэньчжэнь, Ганконг, Макаа · Электроніка, высокія тэхналогіі і міжнародны гандаль|Centers: Guangzhou, Shenzhen, Hong Kong and Macau · Electronics, advanced technology and international trade
 Центры: Сан-Паулу, Рио-де-Жанейро, Кампинас · Индустриальный и демографический регион|Цэнтры: Сан-Паўлу, Рыа-дэ-Жанэйра, Кампінас · Індустрыяльны і дэмаграфічны рэгіён|Centers: São Paulo, Rio de Janeiro and Campinas · Industrial and demographic region
+Подводная котловина в северо-восточной части Тихого океана; маркер показывает условное положение, а не границы|Падводная катлавіна ў паўночна-ўсходняй частцы Ціхага акіяна; маркер паказвае ўмоўнае становішча, а не межы|A submarine basin in the northeastern Pacific; the marker is a reference point, not its boundary
+Обширный вулканический и сейсмический пояс, окружающий Тихий океан; маркер показывает условный участок пояса|Шырокі вулканічны і сейсмічны пояс вакол Ціхага акіяна; маркер паказвае ўмоўны ўчастак пояса|A broad volcanic and seismic belt around the Pacific; the marker indicates an illustrative segment
 `.trim();
 const details={be:Object.create(null),en:Object.create(null)};
 for(const line of detailLines.split('\n')){const [ru,be,en]=line.split('|');details.be[ru]=be;details.en[ru]=en;}

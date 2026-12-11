@@ -179,11 +179,11 @@ en:['Physical globe','Political globe','Land relief and hydrography','Countries 
 /* Explicit classification of geographical nomenclature for the two globes. */
 function mapFor(o){
  const ty=o.rawType||'';
- const natural=/^(Материк|Часть света|Океан|Горы|Горная система|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Пустыня|Вулкан|Водопад|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник)/.test(ty);
+ const natural=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник)/.test(ty);
  return natural?'physical':'political';
 }
 function isPolitical(o){return mapFor(o)==='political'}
-function isWater(o){return /^(Океан|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Водопад|Водохранилище)/.test(o.rawType||'')}
+function isWater(o){return /^(Океан|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Водопад|Водохранилище|Течение|Артезианский бассейн|Ледник|Болото)/.test(o.rawType||'')}
 function visibleMap(){return visible().filter(o=>mapFor(o)===mapMode||(mapMode==='political'&&isWater(o)))}
 const MAX_ZOOM=650;
 function belarusHome(){
@@ -195,7 +195,7 @@ function belarusHome(){
  stage.dataset.belarusCoverageHeight=String((home.coverageY||0).toFixed(3));
  return home;
 }
-const isFineFeature=o=>/Река|Приток|Озеро|Группа озёр|Море-озеро|Водохранилище|Возвышенность|Низменность|Равнина|Гряда/.test(o.rawType||'');
+const isFineFeature=o=>/Река|Приток|Озеро|Группа озёр|Море-озеро|Водохранилище|Возвышенность|Низменность|Равнина|Гряда|Ледник|Болото/.test(o.rawType||'');
 function focusForObject(o){
  return WATER_FOCUS.focusFor?.(o,AREAS,hydroData,grade===9?belarusHydro:null,w,h,MAX_ZOOM)||null;
 }
@@ -206,7 +206,7 @@ function adaptiveZoom(o){
  const ty=o.rawType||'';
  if(isFineFeature(o))return grade===9?42:33;
  if(/Океан|Материк|Часть света/.test(ty))return 1.2;
- if(/Море|Залив|Горная система|Горы|Плоскогорье|Пустыня|Впадина|Нагорье/.test(ty))return 5.5;
+ if(/Море|Залив|Горная система|Горный массив|Горы|Плоскогорье|Пустыня|Впадина|Котловина|Желоб|Хребет|Нагорье|Течение|Артезианский бассейн|Вулканический пояс/.test(ty))return 5.5;
  if(/Мегалополис/.test(ty))return 6;
  if(/Вулкан|Вершина|Водопад|Мыс/.test(ty))return 17;
  return 12;
