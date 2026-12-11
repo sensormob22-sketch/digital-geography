@@ -31,7 +31,7 @@ function item(name,lat,lon,type,info,extra){
 }
 function country(name,source){const p=coords[name];if(!p)throw new Error('Missing country anchor: '+name);return item(name,p[0],p[1],'Государство',source);}
 function site(name,lat,lon,type,source){return item(name,lat,lon,type,source);}
-function integration(name,lat,lon,key){return item(name,lat,lon,'Интеграционное объединение','SRC:MEMBERSHIP',key);}
+function integration(name,lat,lon,key,info){return item(name,lat,lon,'Интеграционное объединение',info||'SRC:MEMBERSHIP',key);}
 const groupLabels=Object.create(null);
 function group(ru,be,en,items){groupLabels[ru]={be:be,en:en};return [ru+'|'+be,items.join(';')];}
 const G10=[
@@ -102,8 +102,8 @@ site('Volkswagen Group',52.42,10.79,'Транснациональная корп
 site('Daimler',48.78,9.18,'Транснациональная корпорация','SRC:TNC:CURRICULUM')]),
 group('Международные интеграционные объединения','Міжнародныя інтэграцыйныя аб’яднанні','International integration groupings',[
 integration('Европейский союз (ЕС)',50.85,4.35,'eu'),
-integration('Североамериканское соглашение (ЮСМКА / USMCA)',40.0,-100.0,'usmca'),
-integration('Южноамериканский общий рынок (МЕРКОСУР)',-25.0,-58.0,'mercosur')]),
+integration('Североамериканское соглашение (ЮСМКА / USMCA)',40.0,-100.0,'usmca','SRC:USMCA:2026'),
+integration('Южноамериканский общий рынок (МЕРКОСУР)',-25.0,-58.0,'mercosur','SRC:MERCOSUR:2026')]),
 group('Сельское хозяйство — производство пшеницы (2024)','Сельская гаспадарка — вытворчасць пшаніцы (2024)','Agriculture — wheat production (2024)',[
 country('Китай','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),country('Россия','SRC:FAO:2024')]),
 group('Сельское хозяйство — производство кукурузы (2024)','Сельская гаспадарка — вытворчасць кукурузы (2024)','Agriculture — maize production (2024)',[
@@ -334,6 +334,8 @@ const detail={
 'SRC:GFCI:2026':['Крыніца: Global Financial Centres Index 40, верасень 2026 года','Source: Global Financial Centres Index 40, September 2026'],
 'SRC:ITU:2026':['Крыніца: International Telecommunication Union, ICT Development Index 2026','Source: International Telecommunication Union, ICT Development Index 2026'],
 'SRC:MEMBERSHIP':['Склад паказаны толькі для паўнапраўных дзяржаў-удзельніц; кандыдаты і асацыяваныя ўдзельнікі не ўключаны','Only full member states are highlighted; candidates and associate members are excluded'],
+'SRC:USMCA:2026':['Паводле USTR, на ліпень 2026 года пагадненне заставалася ў сіле, але не было падоўжана ў цяперашнім выглядзе; працягваўся сумесны перагляд і перамовы','According to USTR, as of July 2026 the agreement remained in force but was not renewed in its current form; joint review and negotiations continued'],
+'SRC:MERCOSUR:2026':['Балівія з’яўляецца дзяржавай-удзельніцай пасля ратыфікацыі ў ліпені 2024 года і мае пераходны тэрмін да чатырох гадоў для ўкаранення нарматыўнага acquis. Венесуэла прыпынена і не падсвечваецца','Bolivia is a State Party following ratification in July 2024 and has up to four years to incorporate the bloc’s acquis. Venezuela is suspended and is not highlighted'],
 'SRC:CURRICULUM':['Абавязковы прыклад з вучэбнай праграмы','Required example from the curriculum'],
 'SRC:TNC:CURRICULUM':['Прыклад транснацыянальнай карпарацыі з вучэбнай праграмы','Transnational corporation example from the curriculum'],
 'SRC:URBAN:2025':['Дадатковы прыклад для параўнання гарадскіх рэгіёнаў; не замяняе абавязковы спіс праграмы','Additional example for comparing urban regions; does not replace the required curriculum list'],
