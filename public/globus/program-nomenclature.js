@@ -51,11 +51,12 @@ group('Наибольшая доля населения старше 60 лет',
 country('Ватикан','SRC:WPP:2024'),country('Япония','SRC:WPP:2024')]),
 group('Демография — страны с положительной и отрицательной динамикой населения','Дэмаграфія — краіны з дадатнай і адмоўнай дынамікай насельніцтва','Demography — population growth and decline',[
 country('Катар','SRC:WB:2024'),country('Чад','SRC:WB:2024'),country('ОАЭ','SRC:WB:2024'),country('Маршалловы Острова','SRC:WB:2024'),country('Молдова','SRC:WB:2024'),country('Албания','SRC:WB:2024')]),
-group('Международная миграция — крупнейшие миграционные коридоры','Міжнародная міграцыя — найбуйнейшыя міграцыйныя калідоры','International migration — major migration corridors',[
-site('Мексика — США',25.0,-100.0,'Миграционный коридор','SRC:UNMIG:2024'),
-site('Сирия — Турция',36.0,37.0,'Миграционный коридор','SRC:UNMIG:2024'),
-site('Украина — Россия',49.0,35.0,'Миграционный коридор','SRC:UNMIG:2024'),
-site('Индия — ОАЭ',25.0,62.0,'Миграционный коридор','SRC:UNMIG:2024')]),
+group('Международная миграция — крупнейшие миграционные коридоры (2024)','Міжнародная міграцыя — найбуйнейшыя міграцыйныя калідоры (2024)','International migration — largest corridors (2024)',[
+site('Мексика — США',29.00,-99.00,'Миграционный коридор','SRC:UNMIG:2024'),
+site('Афганистан — Иран',35.00,60.00,'Миграционный коридор','SRC:UNMIG:2024'),
+site('Сирия — Турция',36.50,34.50,'Миграционный коридор','SRC:UNMIG:2024'),
+site('Россия — Украина',53.00,35.00,'Миграционный коридор','SRC:UNMIG:2024'),
+site('Индия — ОАЭ',26.00,63.00,'Миграционный коридор','SRC:UNMIG:2024')]),
 group('Международная миграция — страны происхождения беженцев','Міжнародная міграцыя — краіны паходжання бежанцаў','International migration — countries of origin of refugees',[
 country('Венесуэла','SRC:UNHCR:2026'),country('Украина','SRC:UNHCR:2026'),country('Сирия','SRC:UNHCR:2026'),
 country('Афганистан','SRC:UNHCR:2026'),country('Судан','SRC:UNHCR:2026'),country('Южный Судан','SRC:UNHCR:2026')]),
@@ -281,8 +282,9 @@ const names={
 'Большое тихоокеанское мусорное пятно':['Вялікае ціхаакіянскае смеццевае пляма','Great Pacific Garbage Patch'],'Эль-Ниньо — экваториальная часть Тихого океана':['Эль-Ніньё — экватарыяльная частка Ціхага акіяна','El Niño — equatorial Pacific'],
 'Амазонские леса':['Амазонскія лясы','Amazon rainforest'],'Остров Борнео':['Востраў Барнэа','Borneo'],'Бассейн реки Конго':['Басейн ракі Конга','Congo Basin'],
 'Экосистема Серенгети':['Экасістэма Серэнгеці','Serengeti ecosystem'],'Мадагаскарские экосистемы':['Экасістэмы Мадагаскара','Madagascar ecosystems'],
-'Мексика — США':['Мексіка — ЗША','Mexico–United States corridor'],'Сирия — Турция':['Сірыя — Турцыя','Syria–Türkiye corridor'],
-'Украина — Россия':['Украіна — Расія','Ukraine–Russia corridor'],'Индия — ОАЭ':['Індыя — ААЭ','India–UAE corridor'],
+'Мексика — США':['Мексіка — ЗША','Mexico–United States corridor'],'Афганистан — Иран':['Афганістан — Іран','Afghanistan–Iran corridor'],
+'Сирия — Турция':['Сірыя — Турцыя','Syria–Türkiye corridor'],'Россия — Украина':['Расія — Украіна','Russia–Ukraine corridor'],
+'Индия — ОАЭ':['Індыя — ААЭ','India–UAE corridor'],
 'Арабо-израильский конфликт':['Араба-ізраільскі канфлікт','Arab–Israeli conflict'],'Индо-пакистанский конфликт':['Інда-пакістанскі канфлікт','India–Pakistan conflict'],
 'Корейский конфликт':['Карэйскі канфлікт','Korean conflict'],'Тайваньский конфликт':['Тайваньскі канфлікт','Taiwan conflict']
 };
@@ -303,7 +305,7 @@ const detail={
 'SRC:WPP:2024':['Крыніца: ААН, World Population Prospects 2024; доля насельніцтва ва ўзросце 60+','Source: UN, World Population Prospects 2024; population aged 60+'],
 'SRC:WPP:2024':['Крыніца: ААН, World Population Prospects 2024','Source: UN, World Population Prospects 2024'],
 'SRC:UNHCR:2026':['Крыніца: УВКБ ААН, чэрвень 2026 года','Source: UNHCR, June 2026'],
-'SRC:UNMIG:2024':['Крыніца: UN World Migration Report 2024; міграцыйныя калідоры паводле зрэзу 2020 года','Source: UN World Migration Report 2024; corridor snapshot refers to 2020'],
+'SRC:UNMIG:2024':['Крыніца: IOM World Migration Report 2026, калідоры 2024 года. Лінія на глобусе — схема паміж цэнтрамі краін, не дакладны шлях перамяшчэння','Source: IOM World Migration Report 2026, 2024 corridors. Globe line is a schematic link between country centres, not an exact travel path'],
 'SRC:FAO:2024':['Крыніца: FAOSTAT, 2024 год','Source: FAOSTAT, 2024'],
 'SRC:EIA:2024':['Крыніца: U.S. Energy Information Administration, 2024 год','Source: U.S. Energy Information Administration, 2024'],
 'SRC:EI:2024':['Крыніца: Energy Institute, 2024 год','Source: Energy Institute, 2024'],
