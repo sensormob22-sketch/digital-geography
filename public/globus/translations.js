@@ -3,6 +3,14 @@
 (function(){
 'use strict';
 const source=`
+Украинский щит|Украінскі шчыт|Ukrainian Shield
+Белорусская антеклиза|Беларуская антэкліза|Belarusian Anteclise
+Воронежская антеклиза|Варонежская антэкліза|Voronezh Anteclise
+Оршанская впадина|Аршанская ўпадзіна|Orsha Depression
+Припятский прогиб|Прыпяцкі прагін|Pripyat Trough
+Жлобинская седловина|Жлобінская седлавіна|Zhlobin Saddle
+Полесская седловина|Палеская седлавіна|Polesie Saddle
+Микашевичско-Житковичский выступ|Мікашэвіцка-Жыткавіцкі выступ|Mikashevichi–Zhitkovichi Basement Uplift
 Евразия|Еўразія|Eurasia
 Африка|Афрыка|Africa
 Северная Америка|Паўночная Амерыка|North America
@@ -439,6 +447,7 @@ const source=`
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
 const groupEn=`
+Тектоническое строение Беларуси|Tectonic structure of Belarus
 Материки|Continents
 Части света|World regions
 Океаны|Oceans
@@ -504,6 +513,12 @@ const groupEn=`
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
+Щит фундамента|Шчыт фундамента|Basement shield
+Антеклиза|Антэкліза|Anteclise
+Тектоническая впадина|Тэктанічная ўпадзіна|Tectonic depression
+Тектонический прогиб|Тэктанічны прагін|Tectonic trough
+Тектоническая седловина|Тэктанічная седлавіна|Tectonic saddle
+Выступ фундамента|Выступ фундамента|Basement uplift
 Материк|Мацерык|Continent
 Часть света|Частка свету|World region
 Океан|Акіян|Ocean

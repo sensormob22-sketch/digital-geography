@@ -105,7 +105,7 @@ assert.equal(Number(cities.get('Гомель','ru').population.replace(/\D/g,'')
 const mapFn=html.match(/function mapFor\(o\)\{[\s\S]*?\n\}/);
 assert(mapFn,'Physical/political classifier not found');
 const mapFor=vm.runInNewContext('('+mapFn[0]+')');
-const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
+const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
 let physicalCount=0,politicalCount=0;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
  for(const row of rows.split(';')){
@@ -226,6 +226,47 @@ for(const [ix,level] of tectData.levels.entries()){
  assert.equal(tect.atPoint(0,0,420,420,1,near),null);
  assert(Math.abs(tect.atPoint(210,210,420,420,1,near)[0])>179);
 }
+const localFile='belarus-tectonics.js';
+vm.runInContext(fs.readFileSync(path.join(root,localFile),'utf8'),tectCtx,{filename:localFile});
+const local=tectCtx.window.GLOBE_BELARUS_TECTONICS;
+const rows9=catalog[9].flatMap(([,rows])=>rows.split(';'));
+assert.equal(rows9.length,47);
+assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,47,'No grade 9 duplicates');
+for(const row of require('./fixtures/grade9-base.json').legacy)assert(rows9.includes(row),'Legacy grade 9 row changed: '+row);
+const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
+assert.equal(local.entries.length,8);
+assert(local.visible(9,'physical')&&!local.visible(9,'political'));
+for(const grade of [6,7,8,10,11])assert(!local.visible(grade,'physical'),'Regional Belarus layer leaked to grade '+grade);
+for(const name of structureNames){
+ const data=local.get(name),row=rows9.find(r=>r.startsWith(name+'|')).split('|');
+ assert.deepEqual([data.lat,data.lon],[+row[1],+row[2]]);
+ assert(data.lat>51&&data.lat<57&&data.lon>23&&data.lon<33);
+ assert.equal(mapFor({rawName:name,rawType:row[3]}),'physical');
+ for(const lang of ['ru','be','en']){
+  assert.equal(data.names[lang],translations.name(name,lang));
+  assert(data.description[lang]&&local.text(lang)[data.kind]);
+ }
+ assert.equal(local.marker(data,()=>({x:200,y:200,vis:-1}),400,400),null);
+}
+const localGeometry=JSON.parse(fs.readFileSync(path.join(root,'belarus-tectonic-geometry.json'),'utf8'));
+const regionalPolygons=local.decode(localGeometry,geo);
+assert.equal(regionalPolygons.size,8,'Eight source atlas outlines required');
+for(const [name,rec] of regionalPolygons){
+ const a=local.get(name);
+ assert(geo.geoContains(rec.geometry,[a.lon,a.lat]));
+ assert(rec.metadata.source.startsWith('https://www.arcgis.com/')&&rec.metadata.sourceObjectId>0);
+ assert.equal(geo.geoPath(tect.projection(420,420,1,-152*angle,-53*angle))(rec.geometry),null,'No backside outline');
+}
+assert.equal(localGeometry.features.reduce((n,f)=>n+f.geometry.coordinates.flat().length,0),1983);
+const demo={type:'Feature',properties:{name:'Украинский щит',classification:'positive',level:'crystalline basement',source:'TEST',year:2026,scale:'TEST',license:'TEST',dateRetrieved:'2026-12-11'},
+ geometry:{type:'Polygon',coordinates:[[[28,51],[29,51],[29,52],[28,52],[28,51]]]}};
+const withFeature=features=>({type:'FeatureCollection',features});
+assert.equal(local.decode(withFeature([demo]),geo).size,1,'Regional geometry validator should support Polygon');
+const multi={...demo,geometry:{type:'MultiPolygon',coordinates:[demo.geometry.coordinates]}};
+assert.equal(local.decode(withFeature([multi]),geo).size,1,'Regional geometry validator should support MultiPolygon');
+assert.throws(()=>local.decode(withFeature([{...demo,properties:{...demo.properties,license:''}}]),geo),/undocumented/);
+assert.throws(()=>local.decode(withFeature([{...demo,geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]]}}]),geo),/outside/);
+
 const beltParts=Object.values(tectData.selection.belts).map(b=>b.components.length);
 assert.deepEqual(beltParts.sort((a,b)=>a-b),[8,10,10]);
 assert(Object.values(tectData.selection.belts).every(b=>b.components.every(x=>x.sourceType==='orogenic belt')));

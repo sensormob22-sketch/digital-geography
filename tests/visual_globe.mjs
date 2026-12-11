@@ -382,6 +382,23 @@ try{
  const belarusPicture=path.join(dir,'belarus_elevation_grade9_be.jpg');
  await page.screenshot({path:belarusPicture,type:'jpeg',quality:78,fullPage:true});
  emit('belarus_elevation_grade9_be',belarusPicture);
+ // Regional geology uses the ninth-grade layer, not the global plate overlay.
+ assert.equal(await page.locator('#tectonicControls input').count(),0);
+ if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ const belarusTectonicToggle=page.locator('#belarusTectonicToggle');
+ assert(!await belarusTectonicToggle.isChecked());
+ await belarusTectonicToggle.check();
+ await page.locator('#belarusTectonicControls[data-active="true"]').waitFor({timeout:15000});
+ await choose('Жлобінская седлавіна');
+ await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
+ assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
+ await page.locator('#stage[data-belarus-tectonic-outlines="8"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#factFootnote').isVisible(),false);
+ assert.match(await page.locator('#factExtra a').getAttribute('href'),/arcgis/);
+ await page.locator('#factClose').click();
+ await belarusTectonicToggle.uncheck();
+ await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-belarus-tectonic-outlines="0"]').waitFor({timeout:15000});
  // Verified named river routes should highlight their full source courses.
  for(const raw of ['Днепр','Березина','Неман','Западный Буг']){
   const name=await page.evaluate(raw=>window.GLOBE_TRANSLATIONS.name(raw,'be'),raw);
