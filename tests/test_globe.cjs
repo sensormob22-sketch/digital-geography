@@ -11,6 +11,35 @@ assert.equal(program[11].length,17,'Grade 11 must register 17 thematic groups');
 const programCount=grade=>program[grade].reduce((n,g)=>n+g[1].split(';').filter(Boolean).length,0);
 assert.equal(programCount(10),221,'Grade 10 must register 221 catalogue records');
 assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
+const territorySuffixes={
+ 'Гренландия':['Королевство Дания','Каралеўства Данія','Kingdom of Denmark'],
+ 'Пуэрто-Рико':['США','ЗША','United States'],'Гуам':['США','ЗША','United States'],
+ 'Бермудские Острова':['Великобритания','Вялікабрытанія','United Kingdom'],
+ 'Новая Каледония':['Франция','Францыя','France'],
+ 'Фолклендские Острова':['адм. Великобритания','адм. Вялікабрытанія','UK-administered'],
+ 'Гибралтар':['адм. Великобритания','адм. Вялікабрытанія','UK-administered']
+};
+const classifiedTerritories=[];
+for(const grade of [6,7,8,9,10,11]){
+ for(const [,rows] of program[grade]||window.GLOBE_CATALOG[grade]){
+  for(const row of rows.split(';')){
+   const [name,,,type]=row.split('|');
+   if(type!=='Зависимая территория')continue;
+   classifiedTerritories.push([grade,name]);
+   for(const [i,lang] of ['ru','be','en'].entries()){
+    const entry=program.territory(name,type,lang);
+    assert.equal(entry?.suffix,territorySuffixes[name]?.[i],name+' '+lang);
+    assert.equal(Boolean(entry?.note),['Фолклендские Острова','Гибралтар'].includes(name));
+   }
+  }
+ }
+}
+assert.deepEqual(classifiedTerritories,Object.keys(territorySuffixes).map(name=>[10,name]));
+assert.equal(program.territory('Гренландия','Остров','en'),null);
+assert.equal(program.territory('Гибралтарский пролив','Пролив','ru'),null);
+assert.equal(program.territory('Гонконг','Финансовый центр','en'),null);
+assert.equal(program.territory('Неизвестная территория','Зависимая территория','ru'),null);
+assert.equal(program.territory('Гибралтар','Зависимая территория','en').searchAlias,'United Kingdom');
 const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
 assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
 assert.deepEqual(grade10Groups.get('Машиностроение — производство промышленных роботов: примеры (2024)'),['Китай','Япония','Германия'],'Grade 10 must include robot-producing countries, not only installation markets');

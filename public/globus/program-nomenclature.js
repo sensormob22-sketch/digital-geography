@@ -842,6 +842,30 @@ Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(n
  return result;
 }});
 
+// Administrative relationship, not a sovereignty claim. See docs/DEPENDENT_TERRITORIES.md.
+const territories=new Map([
+ ['Гренландия',['Королевство Дания','Каралеўства Данія','Kingdom of Denmark']],
+ ['Пуэрто-Рико',['США','ЗША','United States']],
+ ['Гуам',['США','ЗША','United States']],
+ ['Бермудские Острова',['Великобритания','Вялікабрытанія','United Kingdom']],
+ ['Новая Каледония',['Франция','Францыя','France']],
+ ['Фолклендские Острова',['адм. Великобритания','адм. Вялікабрытанія','UK-administered']],
+ ['Гибралтар',['адм. Великобритания','адм. Вялікабрытанія','UK-administered']]
+]);
+const administrationNote=[
+ 'Великобритания управляет территорией; подпись не означает признания суверенитета.',
+ 'Вялікабрытанія кіруе тэрыторыяй; подпіс не азначае прызнання суверэнітэту.',
+ 'The United Kingdom administers the territory; this label does not imply recognition of sovereignty.'
+];
+Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'territory',{value:function(name,type,lang){
+ if(type!=='Зависимая территория')return null;
+ const relationship=territories.get(name);
+ if(!relationship)return null;
+ const i=lang==='be'?1:lang==='en'?2:0;
+ const disputed=name==='Фолклендские Острова'||name==='Гибралтар';
+ return {suffix:relationship[i],note:disputed?administrationNote[i]:null,searchAlias:disputed&&lang==='en'?'United Kingdom':null};
+}});
+
 const T=window.GLOBE_TRANSLATIONS;
 if(T){
  const oldName=T.name,oldGroup=T.group,oldType=T.type,oldDetail=T.detail;
