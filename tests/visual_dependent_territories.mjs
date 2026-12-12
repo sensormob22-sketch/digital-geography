@@ -56,6 +56,8 @@ export async function auditDependentTerritories(browser,base){
    assert.equal(await globe.locator('#factName').textContent(),full);
    assert.equal(await globe.locator('#factExtra a').count(),0);
    if(i>=5)assert.match(await globe.locator('#factDescription').textContent(),/суверенитета|суверэнітэту|sovereignty/);
+   // With the mobile catalogue below the globe, scroll back to inspect the map.
+   await stage.scrollIntoViewIfNeeded();
    await globe.locator('#stage[data-marker-label='+JSON.stringify(full)+']').waitFor({timeout:60000});
    assert(await stage.evaluate((el,full)=>el.ownerDocument.defaultView.__markerText.includes(full),full),'Canvas rendered the full text '+full);
   }
