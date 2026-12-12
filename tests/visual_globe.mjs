@@ -342,8 +342,17 @@ try{
  assert.equal(await page.locator('#groups details').count(),63,'Grade 10 must expose 63 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
- pix=await pixelSummary();
- assert(pix.pink>20,'Urban megaregion contour is not visible');
+ // Wait for the actual contour paint; completion of the camera flight alone is not a paint signal.
+ await page.waitForFunction(()=>{
+  const canvas=document.getElementById('points');
+  const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+  let pink=0;
+  for(let i=0;i<pixels.length;i+=4*5){
+   const [r,g,b,a]=[pixels[i],pixels[i+1],pixels[i+2],pixels[i+3]];
+   if(a>50&&r>150&&b>75&&r>g*1.35&&++pink>20)return true;
+  }
+  return false;
+ },null,{timeout:15000});
  await setSiteLanguage('en');
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  const englishBoswash=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Босваш (Приатлантический)','en'));
