@@ -29,10 +29,7 @@ const records={
   discovered:event('1965',ostashHistory),
   trial:event('1967',ostashHistory),
   industrial:event('1969',ostashHistory)
- },[event('1968-10-01','https://earthpapers.net/osobennosti-raspredeleniya-ostatochnyh-zapasov-nefti-v-karbonatnyh-kollektorah-mezhsolevyh-otlozheniy-pripyatskogo-progib',
-  triple('Дата состояния запасов в архивном разведочном отчёте; это не дата начала разведки.',
-   'Дата стану запасаў у архіўнай разведачнай справаздачы; гэта не дата пачатку разведкі.',
-   'Reserve date in the historical exploration report; not the date when exploration began.'))]),
+ }),
  'Старобинское':profile({
   discovered:event('1949-07-09','https://belaruskali.by/company/proizvodstvo/1-rudoupravlenie/'),
   exploration:event('1949-05-11',kaliHistory),
@@ -85,10 +82,6 @@ const registerCaveat=triple(
  'В карточке реестра для запасов не указана дата состояния; значения не приведены как текущий баланс.',
  'У картцы рэестра для запасаў не паказана дата стану; значэнні не прыведзены як бягучы баланс.',
  'The register card does not give a reserve assessment date; its figures are not reported here as current balance figures.');
-const oilCaveat=triple(
- 'Реестр показывает добычу в объединённой категории углеводородов без разбивки на нефть и другие виды сырья.',
- 'Рэестр паказвае здабычу ў аб’яднанай катэгорыі вуглевадародаў без падзелу на нафту і іншыя віды сыравіны.',
- 'The register gives extraction in a combined hydrocarbon category without identifying the oil-only share.');
 const unitCaveat=triple(
  'Это добыча из реестра, а не выпуск готового хлорида калия или пересчёт на K₂O.',
  'Гэта здабыча з рэестра, а не выпуск гатовага хларыду калію ці пералік на K₂O.',

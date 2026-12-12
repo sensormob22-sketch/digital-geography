@@ -377,6 +377,9 @@ assert.equal(depositAreas.get('Руба').length,42);
 const factsFile='belarus-deposit-facts.js';
 vm.runInContext(fs.readFileSync(path.join(root,factsFile),'utf8'),tectCtx,{filename:factsFile});
 const byFacts=tectCtx.window.GLOBE_BELARUS_DEPOSIT_FACTS;
+const ostash=byFacts.get('Осташковичское');
+assert.deepEqual(['discovered','trial','industrial'].map(key=>ostash.history[key].date),['1965','1967','1969']);
+assert.equal(ostash.extra.length,0,'The archive reserve date is not a development milestone');
 const latest={'Старобинское':42720.9,'Петриковское':4431,'Мозырское':606.6,'Руба':2862.65};
 for(const name of Object.keys(expectedDeposits)){
  const stats=byFacts.get(name);assert(stats,'Missing deposit facts '+name);

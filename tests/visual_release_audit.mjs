@@ -40,6 +40,22 @@ export async function auditRelease(browser,base,dir){
    assert.doesNotMatch(await section('factExtra').innerText(),/\b(?:ECO|SRC):/);
   }
   async function close(){await section('factClose').click();}
+  async function oilDepositFacts(){
+   const notes=[
+    /дата состояния запасов в архивном|реестр показывает добычу в объединённой категории/i,
+    /дата стану запасаў у архіўнай|рэестр паказвае здабычу ў аб’яднанай катэгорыі/i,
+    /reserve date in the historical exploration report|register gives extraction in a combined hydrocarbon category/i,
+   ];
+   for(const [name,year] of [['Речицкое','1967'],['Осташковичское','1969']]){
+    await pick(name);
+    assert.doesNotMatch(await section('factPanel').innerText(),notes[i]);
+    const history=page.locator('[data-deposit-fact="history"]');
+    assert.doesNotMatch(await history.innerText(),/1968-10-01/);
+    assert((await history.innerText()).includes(year),label+' missing confirmed development year '+year);
+    assert.equal(await page.locator('[data-deposit-fact="output"] li').count(),0);
+    await close();
+   }
+  }
   async function lookupGroup(keyword){
    return await page.evaluate(term=>window.GLOBE_PROGRAM_NOMENCLATURE[10].findIndex(x=>x[0].includes(term)),keyword);
   }
@@ -85,6 +101,7 @@ export async function auditRelease(browser,base,dir){
    await close();
    await ready(9);
    await page.locator('html[data-protected-contours="7"]').waitFor({state:'attached'});
+   if(captures.has(label))await oilDepositFacts();
    for(const name of ['Беловежская пуща','Браславские озёра (нацпарк)']){
     await pick(name);
     await compactSource();
@@ -120,6 +137,7 @@ export async function auditRelease(browser,base,dir){
     await context.setOffline(true);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('html[data-protected-contours="7"]').waitFor({state:'attached'});
+    await oilDepositFacts();
     await pick('Браславские озёра (нацпарк)');
     await close();
     await pick('Минск');
