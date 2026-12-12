@@ -338,10 +338,13 @@ const deposits=tectCtx.window.GLOBE_BELARUS_DEPOSITS;
 const expectedDeposits={'Речицкое':'oil','Осташковичское':'oil','Старобинское':'potash','Петриковское':'potash','Мозырское':'rock-salt','Руба':'dolomite'};
 assert.deepEqual(Object.keys(deposits.entries).sort(),Object.keys(expectedDeposits).sort());
 assert(deposits.inView(9,'physical')&&!deposits.inView(9,'political')&&!deposits.inView(7,'physical'));
-for(const [kind,count] of Object.entries({oil:2,potash:2,'rock-salt':1,dolomite:1,all:6}))assert.equal(deposits.filtered(kind).length,count);
+for(const [kind,count] of Object.entries({oil:2,potash:2,'rock-salt':1,dolomite:1,all:0}))assert.equal(deposits.filtered(kind).length,count);
 for(const [name,kind] of Object.entries(expectedDeposits)){
  const item=deposits.get(name),row=rows9.find(r=>r.startsWith(name+'|')).split('|');
  assert.equal(item.kind,kind);
+ const hosts=[...regionalPolygons].filter(([,p])=>geo.geoContains(p.geometry,[item.lon,item.lat])).map(([host])=>host);
+ assert.equal(item.tectonic,name==='Руба'?'Оршанская впадина':'Припятский прогиб');
+ assert.deepEqual(hosts,[item.tectonic],name+' must have exactly one mapped host structure');
  assert.deepEqual([item.lat,item.lon],[+row[1],+row[2]]);
  assert(/^https:\/\//.test(item.source));
  assert(item.lat>51&&item.lat<57&&item.lon>23&&item.lon<33);

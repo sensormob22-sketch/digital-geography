@@ -5,15 +5,15 @@ const kinds=['oil','potash','rock-salt','dolomite'];
 const symbolSource='https://profiminer.ru/article/mineral-icons/';
 const files=Object.fromEntries(kinds.map(kind=>[kind,'./mineral-symbols/'+kind+'.svg']));
 const locale={
- ru:{title:'Месторождения полезных ископаемых',filter:'Вид полезного ископаемого',all:'Все месторождения',oil:'Нефть',potash:'Калийные соли','rock-salt':'Каменная соль',dolomite:'Доломит',region:'Регион',reference:'Точка месторождения',source:'Источник местоположения',symbols:'Источник условных знаков: ProfiMiner'},
- be:{title:'Радовішчы карысных выкапняў',filter:'Від карыснага выкапню',all:'Усе радовішчы',oil:'Нафта',potash:'Калійныя солі','rock-salt':'Каменная соль',dolomite:'Даламіт',region:'Рэгіён',reference:'Кропка радовішча',source:'Крыніца месцазнаходжання',symbols:'Крыніца ўмоўных знакаў: ProfiMiner'},
- en:{title:'Mineral deposits',filter:'Mineral type',all:'All deposits',oil:'Oil',potash:'Potash','rock-salt':'Rock salt',dolomite:'Dolomite',region:'Region',reference:'Deposit reference point',source:'Location source',symbols:'Map-symbol reference: ProfiMiner'}
+ ru:{title:'Месторождения полезных ископаемых',filter:'Вид полезного ископаемого',oil:'Нефть',potash:'Калийные соли','rock-salt':'Каменная соль',dolomite:'Доломит',region:'Регион',reference:'Точка месторождения',source:'Источник местоположения',symbols:'Источник условных знаков: ProfiMiner'},
+ be:{title:'Радовішчы карысных выкапняў',filter:'Від карыснага выкапню',oil:'Нафта',potash:'Калійныя солі','rock-salt':'Каменная соль',dolomite:'Даламіт',region:'Рэгіён',reference:'Кропка радовішча',source:'Крыніца месцазнаходжання',symbols:'Крыніца ўмоўных знакаў: ProfiMiner'},
+ en:{title:'Mineral deposits',filter:'Mineral type',oil:'Oil',potash:'Potash','rock-salt':'Rock salt',dolomite:'Dolomite',region:'Region',reference:'Deposit reference point',source:'Location source',symbols:'Map-symbol reference: ProfiMiner'}
 };
 const text=lang=>locale[lang]||locale.ru;
 const entries=window.GLOBE_BELARUS_DEPOSIT_DATA||{};
 const get=name=>Object.hasOwn(entries,name)?entries[name]:null;
 const inView=(grade,mode)=>grade===9&&mode==='physical';
-const filtered=kind=>Object.entries(entries).filter(([,r])=>kind==='all'||r.kind===kind);
+const filtered=kind=>Object.entries(entries).filter(([,r])=>r.kind===kind);
 function mapPoint(o,project,w,h){
  const p=project(o.lat*Math.PI/180,o.lon*Math.PI/180);
  return p.vis>.06&&p.x>=12&&p.x<=w-12&&p.y>=12&&p.y<=h-12?p:null;
@@ -39,8 +39,8 @@ function decodeAreas(payload,geo){
  }
  return rows;
 }
-function controls(root,getState,redraw,localName){
- let enabled=false,kind='all',langKey='',areaEnabled=false,requested=false,areaData=new Map();
+function controls(root,getState,redraw,localName,onFilterChange){
+ let enabled=false,kind=kinds[0],langKey='',areaEnabled=false,requested=false,areaData=new Map();
  const geo=window.GlobeGeodesy;
  const svg={};
  const el=(name,cls)=>{const a=document.createElement(name);if(cls)a.className=cls;return a;};
@@ -62,7 +62,7 @@ function controls(root,getState,redraw,localName){
   if(langKey!==lang){
    langKey=lang;title.textContent=d.title;filterName.textContent=d.filter;credit.textContent=d.symbols;
    const a=areaText[lang]||areaText.ru;areaTitle.textContent=a.toggle;areaNote.textContent=a.note;
-   filter.replaceChildren(...['all',...kinds].map(k=>{const option=el('option');option.value=k;option.textContent=d[k];return option;}));
+   filter.replaceChildren(...kinds.map(k=>{const option=el('option');option.value=k;option.textContent=d[k];return option;}));
    key.replaceChildren(...kinds.map(k=>{
     const row=el('div','legend-row'),image=el('img'),label=el('span');row.dataset.mineralKey=k;
     image.src=files[k];image.alt='';image.width=image.height=23;label.textContent=d[k];
@@ -81,8 +81,8 @@ function controls(root,getState,redraw,localName){
    const img=new Image();img.onload=redraw;img.src=files[k];svg[k]=img;
   }
  }
- toggle.addEventListener('change',()=>{enabled=toggle.checked;sync();redraw();});
- filter.addEventListener('change',()=>{kind=filter.value;sync();redraw();});
+ toggle.addEventListener('change',()=>{enabled=toggle.checked;if(!enabled)onFilterChange?.(null);sync();redraw();});
+ filter.addEventListener('change',()=>{if(!kinds.includes(filter.value))return;kind=filter.value;onFilterChange?.(kind);sync();redraw();});
  areaCheck.addEventListener('change',()=>{areaEnabled=areaCheck.checked;sync();redraw();});
  function areas(ctx,w,h,zoom,lon,lat){
   if(!active()||!areaEnabled||!areaData.size||!geo)return 0;
@@ -96,7 +96,7 @@ function controls(root,getState,redraw,localName){
   }
   ctx.restore();return count;
  }
- function select(name){const row=get(name);if(!row)return;enabled=true;if(kind!=='all'&&kind!==row.kind)kind=row.kind;sync();redraw();}
+ function select(name){const row=get(name);if(!row)return;enabled=true;kind=row.kind;sync();redraw();}
  function markerBoxes(project,w,h){
   if(!active())return [];
   return filtered(kind).map(([,o])=>mapPoint(o,project,w,h)).filter(Boolean).map(p=>[p.x-13,p.y-13,26,26]);

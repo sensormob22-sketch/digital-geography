@@ -151,19 +151,26 @@ function controls(root,getState,redraw,onGeometry){
   ctx.restore();return items.length;
  }
  function draw(ctx,project,w,h,selected,nearby=[],labelBoxes=[]){
-  if(!active())return [];
-  const {lang}=getState(),names=[];
-  const data=[...records.entries()].sort(([a],[b])=>Number(b===selected)-Number(a===selected));
+  const {grade,mode,lang,depositFocus}=getState(),names=[];
+  if(!visible(grade,mode)||(!depositFocus&&!active()))return [];
+  const host=depositFocus&&get(depositFocus.tectonic);
+  const data=depositFocus?(host?[[depositFocus.tectonic,host]]:[]):
+   [...records.entries()].sort(([a],[b])=>Number(b===selected)-Number(a===selected));
   const rects=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...nearby];
   ctx.save();ctx.font='700 11px system-ui, sans-serif';ctx.textBaseline='middle';
   for(const [name,rec] of data){
-   const p=marker(rec,project,w,h);if(!p)continue;
+   // During deposit focus, name the mapped host by the deposit, not by a far-away
+   // reference point. Do not draw a second pin at the deposit coordinate.
+   const p=marker(depositFocus||rec,project,w,h);if(!p)continue;
    const color=palette[rec.kind];
-   ctx.beginPath();ctx.arc(p.x,p.y,name===selected?7:4.7,0,Math.PI*2);
-   ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
-   if(name===selected){ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();}
+   if(!depositFocus){
+    ctx.beginPath();ctx.arc(p.x,p.y,name===selected?7:4.7,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
+    if(name===selected){ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();}
+   }
    const caption=localized(rec.names,lang),width=Math.min(w-20,ctx.measureText(caption).width+14);
-   for(const [dx,dy] of [[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]]){
+   const offsets=depositFocus?[[0,24],[0,-44],[0,47],[0,-67],[-54,24],[54,24]]:[[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]];
+   for(const [dx,dy] of offsets){
     const x=Math.min(w-width-6,Math.max(6,p.x-width/2+dx)),y=p.y+dy;
     if(y<4||y+20>h-4||rects.some(([a,b,c,d])=>x<a+c+2&&x+width>a-2&&y<b+d+2&&y+20>b-2))continue;
     ctx.beginPath();ctx.roundRect(x,y,width,20,4);ctx.fillStyle='#132742ed';ctx.fill();
@@ -176,7 +183,7 @@ function controls(root,getState,redraw,onGeometry){
  function hit(x,y,w,h,project,camera){
   if(!active())return null;
   let result=null,dist=16;
-  for(const [name,r] of records){const p=marker(r,project,w,h);if(!p)continue;
+  if(!getState().depositFocus)for(const [name,r] of records){const p=marker(r,project,w,h);if(!p)continue;
    const d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;result=name;}}
   if(result||!camera||!shapes.size||!geo)return result;
   const {zoom,lon,lat}=camera,r=Math.min(w,h)*.445*zoom;

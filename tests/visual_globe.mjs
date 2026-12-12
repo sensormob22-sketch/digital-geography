@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
 import { auditRelease } from './visual_release_audit.mjs';
+import { auditDepositFocus } from './visual_deposit_focus.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -622,6 +623,7 @@ try{
  await page.close();
  page=null;
  await auditRelease(browser,BASE,dir);
+ await auditDepositFocus(browser,BASE);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));
