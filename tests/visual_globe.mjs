@@ -101,7 +101,17 @@ try{
 
  await choose('Тихоокеанская литосферная плита');
  await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
- assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);
+ const plateSource=page.locator('#factPanel a.fact-source');
+ await plateSource.waitFor({state:'visible'});
+ assert.equal(await page.locator('#factPanel a[href]').count(),1,'One source per reference card');
+ assert.equal(await plateSource.innerText(),'Источник');
+ assert.equal(await plateSource.getAttribute('href'),'https://doi.org/10.1016/j.earscirev.2022.104069');
+ assert.doesNotMatch(await page.locator('#factPanel').innerText(),/Hasterok|https?:\/\//);
+ // A catalogue object without a dedicated description must keep only its real data.
+ await choose('Монблан');
+ assert.equal(await page.locator('#factDescription').isVisible(),false);
+ assert.equal(await page.locator('#factDescription').textContent(),'');
+ assert.match(await page.locator('#factMeta').innerText(),/Горная вершина/);
 
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  const climateToggle=page.locator('#climateBeltsToggle');
@@ -383,14 +393,14 @@ try{
  for(const state of ['Бруней','Камбоджа','Индонезия','Лаос','Малайзия','Мьянма','Филиппины','Сингапур','Таиланд','Тимор-Лешти','Вьетнам'])
   assert(aseanLegend.includes(state),'ASEAN member missing from map legend: '+state);
 
- // Political geography cards must explain statuses and distinguish reference points from borders.
+ // Political geography cards keep concrete status and border facts.
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  await choose('Косово');
  assert.match(await page.locator('#factDescription').innerText(),/не является всеобщим/);
  await choose('Сомалиленд');
  assert.match(await page.locator('#factDescription').innerText(),/26 декабря 2025 года/);
  await choose('Граница Беларуси и Польши');
- assert.match(await page.locator('#factDescription').innerText(),/точную линию границы/);
+ assert.match(await page.locator('#factDescription').innerText(),/внешней границы Европейского союза и Шенгенской зоны/);
  await choose('Электоральная география США');
  assert.match(await page.locator('#factDescription').innerText(),/система выборщиков/);
 

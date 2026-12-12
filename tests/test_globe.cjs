@@ -13,6 +13,12 @@ assert.doesNotMatch(globeHtml,/динамические рейтинги и те
 for(const note of ['это не официальный рейтинг ООН 2025 года','не з’яўляюцца афіцыйным рэйтынгам ААН за 2025 год','not the official UN 2025 ranking']){
  assert(globeHtml.includes(note),'Missing grade 11 methodology note: '+note);
 }
+// Generic text is not a description; cards with no facts keep the paragraph empty and hidden.
+const genericCardCopy=/объект входит в учебную географическую|аб[’'ʼ]ект (уваходзіць|уключаны) ў вучэбную геаграфічную|(?:object|feature) (?:is part of|belongs to|is included in) (?:the )?(?:school|educational|teaching) (?:geograph|catalogue)/i;
+for(const file of ['index.html','facts.js','grade8-map.js','program-nomenclature.js','translations.js']){
+ assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),genericCardCopy,file);
+}
+assert.match(globeHtml,/descriptionNode\.hidden=!description;/);
 const sourceHelpers=globeHtml.slice(globeHtml.indexOf('function referenceURL('),globeHtml.indexOf('function renderFact('));
 const sourceTests=vm.runInNewContext(sourceHelpers+'\n({referenceURL});',{URL});
 assert.equal(sourceTests.referenceURL('no source','/relative','javascript:alert(1)','https://example.edu/data'),'https://example.edu/data');
