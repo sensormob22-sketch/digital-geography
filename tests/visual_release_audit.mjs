@@ -57,12 +57,15 @@ export async function auditRelease(browser,base,dir){
    }
    await ready(10);
    await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
-   await metric(ship[i],/789[,.]59.*2024/);
+   await metric(ship[i],i===2?/789\.59.*2024/:/789,59.*2024/);
    assert.doesNotMatch(await section('factPanel').innerText(),/\bTEU\b/);
-   if(captures.has(label))await page.screenshot({path:path.join(dir,'audit-cargo-'+label+'.jpg'),type:'jpeg',quality:76});
+   if(captures.has(label)){
+    await page.locator('#stage[data-flight="done"]').waitFor({state:'attached'});
+    await page.screenshot({path:path.join(dir,'audit-cargo-'+label+'.jpg'),type:'jpeg',quality:76});
+   }
    await close();
    await pick('Порт Шанхай',await lookupGroup('контейнерные порты'));
-   await metric(box[i],/51[,.]51.*TEU.*2024/);
+   await metric(box[i],i===2?/51\.51.*TEU.*2024/:/51,51.*TEU.*2024/);
    assert.doesNotMatch(await section('factPanel').innerText(),/789[,.]59/);
    await close();
    await pick('Германия',await lookupGroup('производство промышленных роботов:'));
@@ -120,7 +123,7 @@ export async function auditRelease(browser,base,dir){
     await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
     await ready(10);
     await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
-    await metric(ship[i],/789[,.]59.*2024/);
+    await metric(ship[i],i===2?/789\.59.*2024/:/789,59.*2024/);
    }
    assert.deepEqual(errors,[],label+' JavaScript errors');
    console.log('RELEASE_AUDIT_OK',label,width===390&&theme==='dark'?'offline reload + grade switching':'online');

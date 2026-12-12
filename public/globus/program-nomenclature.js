@@ -806,7 +806,8 @@ const contextFacts={
   "https://www.un.org/en/events/peacekeepersday/2008/1948.shtml"
  ]
 };
-const locales={ru:'ru-RU',be:'be-BY',en:'en-GB'};
+// Chromium builds without Belarusian ICU data must not fall back to English decimal punctuation.
+const locales={ru:['ru-RU'],be:['be-BY','ru-RU'],en:['en-GB']};
 Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(name,code,lang){
  const i=lang==='be'?1:lang==='en'?2:0, entry=measurements[code]?.[name];
  const result={info:detail[code]?.[i]||''};
