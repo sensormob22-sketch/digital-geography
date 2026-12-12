@@ -478,6 +478,15 @@ try{
  await belarusTectonicToggle.uncheck();
  await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
  await page.locator('#stage[data-belarus-tectonic-outlines="0"]').waitFor({timeout:15000});
+ await choose('Прыпяцкі');
+ assert.equal(await page.locator('#groups button.place.active.natural-contour').count(),1);
+ assert.equal(await page.locator('#factExtra a').getAttribute('href'),'https://nationalatlas.by/');
+ assert.equal((await page.locator('#factExtra').innerText()).trim(),'Крыніца');
+ assert.equal((await page.locator('#factFootnote').textContent()).trim(),'');
+ const parkImage=path.join(dir,'pripyatsky_atlas_grade9_be.jpg');
+ await page.screenshot({path:parkImage,type:'jpeg',quality:78,fullPage:true});
+ emit('pripyatsky_atlas_grade9_be',parkImage);
+ await page.locator('#factClose').click();
  // Mineral legend is independent of tectonics and reuses the four offline SVGs.
  const depositsToggle=page.locator('#belarusDepositsToggle');
  await depositsToggle.check();
