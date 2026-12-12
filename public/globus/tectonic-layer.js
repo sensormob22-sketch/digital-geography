@@ -16,13 +16,24 @@ const texts={
  be:{title:'Тэктанічная будова Зямлі',plates:'Літасферныя пліты',boundaries:'Межы пліт',belts:'Складкавыя паясы',source:'Геаметрыя: Hasterok і інш. (2022), CC BY 4.0',note:'Паясы паказаны па выбраных арагенных правінцыях; асобныя дугі і вобласці маюць іншы тып у зыходнай мадэлі. Павярніце глобус, каб убачыць зваротны бок.',plateFact:'Плошчавы контур літасфернай пліты паводле навуковай мадэлі Hasterok і інш. (2022), абагульнены для вучэбнага глобуса.',beltFact:'Вучэбнае абагульненне выбраных арагенных правінцый. Каляровыя ўчасткі не з’яўляюцца дакладнай геалагічнай мяжой пояса.',platform:'Платформа пазначана кропкай-арыенцірам: яе межы нельга падмяняць межамі літасфернай пліты.',error:'Не ўдалося загрузіць геаметрыю тэктанічнага слоя.'},
  en:{title:'Tectonic structure of Earth',plates:'Lithospheric plates',boundaries:'Plate boundaries',belts:'Fold belts',source:'Geometry: Hasterok et al. (2022), CC BY 4.0',note:'Belts show selected orogenic provinces. Some arcs and areas are classified differently in the source model. Rotate the globe to see the other hemisphere.',plateFact:'Scientific lithospheric plate outline from Hasterok et al. (2022), generalized for the classroom globe.',beltFact:'Classroom grouping of selected scientific orogenic provinces. Colored components are not exact geological boundaries of the belt.',platform:'The platform is a reference point. Its boundaries must not be substituted by plate boundaries.',error:'The tectonic geometry could not be loaded.'}
 };
+const platformOutline={ru:'Опубликованный контур геологической платформы по модели Hasterok и др. (2022).',be:'Апублікаваны контур геалагічнай платформы паводле мадэлі Hasterok і інш. (2022).',en:'Published geological platform outline from Hasterok et al. (2022).'};
 const datasetURL='https://zenodo.org/records/6586972';
 const paperURL='https://doi.org/10.1016/j.earscirev.2022.104069';
 const forbiddenGrades=new Set([6,8]);
-const catalogueTypes=new Set(['Литосферная плита','Микроплита','Складчатый пояс','Платформа']);
+const categories={plates:'Литосферная плита',belts:'Складчатый пояс',platformLabels:'Платформа'};
+const categoryTitles={
+ ru:{plates:'Литосферные плиты',belts:'Складчатые пояса',platformLabels:'Платформы'},
+ be:{plates:'Літасферныя пліты',belts:'Складкавыя паясы',platformLabels:'Платформы'},
+ en:{plates:'Lithospheric plates',belts:'Fold belts',platformLabels:'Platforms'}
+};
+const catalogueTypes=new Set([...Object.values(categories),'Микроплита']);
+function category(name,type){
+ return names[name]?.kind||(type==='Микроплита'?'plates':Object.keys(categories).find(k=>categories[k]===type))||null;
+}
 const schoolPlates={Eurasian:'Евразийская литосферная плита',Pacific:'Тихоокеанская литосферная плита'};
 const contextColors={major:'#a2d8fa',micro:'#e7b6ff',platform:'#ffe4a0'};
 const platformType='Платформа';
+const selectedColor='#ffad55',selectedAlpha=.30;
 const microMinZoom=2.6;
 const platformSwitchName={ru:'Геологические платформы',be:'Геалагічныя платформы',en:'Geological platforms'};
 const platformCaveat={
@@ -110,6 +121,17 @@ function decodeLabels(payload){
  for(const list of Object.values(groups))list.sort((a,b)=>b.steradians-a.steradians);
  return groups;
 }
+function decodeSelection(payload,labels){
+ const records=[...labels.major,...labels.micro],rows=payload?.plates||{};
+ if(Object.keys(rows).length!==records.length)throw Error('Missing selectable tectonic plates');
+ return Object.fromEntries(records.map(({id,points})=>{
+  if(!hasKind(rows[id],'MultiPolygon'))throw Error('Missing tectonic shape: '+id);
+  const geometry=sphericalPolygon(rows[id]),area=geo.geoArea(geometry);
+  if(!(area>0&&area<2*Math.PI)||!points.some(p=>geo.geoContains(geometry,p)))
+   throw Error('Invalid tectonic shape or anchor: '+id);
+  return [id,geometry];
+ }));
+}
 function indexFor(zoom){return zoom<microMinZoom?0:zoom<6?1:2;}
 function frontLabel(anchor,p,w,h,zoom,lon,lat){
  const phi=anchor[1]*rad,delta=anchor[0]*rad-lon;
@@ -164,9 +186,14 @@ function viewportLabel(ctx,p,text,color,w,h,boxes,pointBoxes=[],centered=false){
  }
  return false;
 }
-function controls(root,getState,redraw,nameOf){
+function controls(root,getState,redraw,nameOf,onCatalogLoad){
  const enabled={plates:true,boundaries:true,belts:true,platformLabels:true};
- const visible=()=>{const s=getState();return s.mode==='physical'&&s.allowed;};
+ const visible=()=>{const s=getState();return s.mode==='physical'&&s.allowed&&(s.grade!==7||Boolean(s.category));};
+ const inScope=k=>{
+  const s=getState();
+  return s.grade!==7||s.category===(k==='boundaries'?'plates':k);
+ };
+ const active=k=>inScope(k)&&enabled[k];
  const h=document.createElement('strong'),about=document.createElement('p'),credit=document.createElement('a'),paper=document.createElement('a'),note=document.createElement('p');
  about.className='map-legend-note';note.className='map-legend-note';note.setAttribute('role','status');
  credit.href=datasetURL;credit.target='_blank';credit.rel='noopener';paper.href=paperURL;paper.target='_blank';paper.rel='noopener';paper.textContent=' DOI: 10.1016/j.earscirev.2022.104069';about.append(credit,document.createElement('br'),paper);
@@ -179,14 +206,18 @@ function controls(root,getState,redraw,nameOf){
   inputs[k]={input,caption,label};
   input.addEventListener('change',()=>{enabled[k]=input.checked;if(error){error=false;load();}sync();redraw();});
  }
- let data=null,contextLabels=null,platformGeometry=[],referenceAnchors=new Map(),loading=false,error=false,lang='',edgeCache=new WeakMap(),anchorCache=new WeakMap(),labelsCache=[];
+ let data=null,contextLabels=null,plateGeometry={},catalogByLanguage=new Map(),platformGeometry=[],referenceAnchors=new Map(),loading=false,error=false,lang='',edgeCache=new WeakMap(),anchorCache=new WeakMap(),labelsCache=[];
  function load(){
   if(data||loading||!geo)return;
   loading=true;error=false;
   const loadJSON=url=>fetch(url).then(r=>{if(!r.ok)throw Error(url+' '+r.status);return r.json();});
   Promise.all([loadJSON('./tectonic-geometry.json').then(decode),loadJSON('./tectonic-labels.json').then(decodeLabels),
-   loadJSON('./tectonic-platforms.json').then(raw=>({outlines:decodePlatforms(raw),references:platformReferences(raw)}))])
-   .then(([geometry,labels,platforms])=>{data=geometry;contextLabels=labels;platformGeometry=platforms.outlines;referenceAnchors=platforms.references;sync();redraw();}).catch(e=>{
+   loadJSON('./tectonic-platforms.json').then(raw=>({outlines:decodePlatforms(raw),references:platformReferences(raw)})),
+   loadJSON('./tectonic-selection.json')])
+   .then(([geometry,labels,platforms,plates])=>{
+    plateGeometry=decodeSelection(plates,labels);data=geometry;contextLabels=labels;platformGeometry=platforms.outlines;
+    referenceAnchors=platforms.references;sync();onCatalogLoad?.();redraw();
+   }).catch(e=>{
    error=true;console.warn(e);sync(false);redraw();
   }).finally(()=>{loading=false;});
  }
@@ -199,17 +230,17 @@ function controls(root,getState,redraw,nameOf){
   root.dataset.tectonicStatus=data?'ready':error||!geo?'error':'loading';
   about.title=paperURL;
   const hasPlatforms=Boolean(getState().platforms?.length||platformGeometry.length);
-  inputs.platformLabels.label.hidden=!hasPlatforms;
+  for(const k of Object.keys(inputs))inputs[k].label.hidden=!inScope(k)||(k==='platformLabels'&&!hasPlatforms);
   note.textContent=error||!geo?d.error:d.note+(hasPlatforms?' '+platformCaveat[next]:'');
   if(next!==lang){
    lang=next;h.textContent=d.title;credit.textContent=d.source;
    labelsCache=Object.keys(names).map(n=>[n,nameOf(n,next)]);
    for(const k of Object.keys(inputs))inputs[k].caption.textContent=k==='platformLabels'?platformSwitchName[next]:d[k];
   }
-  const keyState=next+'|'+Object.values(enabled).join('|');
+  const keyState=next+'|'+Object.keys(enabled).map(active).join('|');
   if(key.dataset.state!==keyState){
    key.dataset.state=keyState;
-   key.replaceChildren(...labelsCache.filter(([n])=>enabled[names[n].kind]).map(([n,label])=>{
+   key.replaceChildren(...labelsCache.filter(([n])=>active(names[n].kind)).map(([n,label])=>{
     const row=document.createElement('div'),dot=document.createElement('i'),text=document.createElement('span');
     row.className='legend-row';dot.className='legend-mark tectonic-dot';dot.style.background=names[n].color;
     dot.setAttribute('aria-hidden','true');text.textContent=label;row.append(dot,text);return row;
@@ -218,32 +249,77 @@ function controls(root,getState,redraw,nameOf){
  }
  function levelFor(zoom){return data?.levels[indexFor(zoom)];}
  function select(name,willBePhysical,rawType){
-  const k=names[name]?.kind||(rawType===platformType?'platformLabels':null);
+  const k=category(name,rawType);
   if(!k||!willBePhysical||!getState().allowed)return;
   enabled[k]=true;inputs[k].input.checked=true;sync();redraw();
  }
- function draw(ctx,w,h,zoom,lon,lat,selected){
+ function entries(langNow){
+  if(!data)return [];
+  if(catalogByLanguage.has(langNow))return catalogByLanguage.get(langNow);
+  const rows=[
+   ...[...contextLabels.major,...contextLabels.micro].filter(r=>!schoolPlates[r.name]).map(r=>({
+    id:'plate:'+r.id,name:r.labels[langNow],rawName:r.labels.ru,
+    rawType:r.type==='microplate'?'Микроплита':'Литосферная плита',points:r.points,
+    zoom:Math.max(r.type==='microplate'?microMinZoom:1.55,Math.min(16,.95/Math.sqrt(r.steradians))),
+    record:r
+   })),
+   ...platformGeometry.map(r=>({
+    id:'platform:'+r.id,name:r.labels[langNow],rawName:r.labels.ru,rawType:platformType,
+    points:r.points,zoom:4.5,record:r
+   }))
+  ];
+  catalogByLanguage.set(langNow,rows);return rows;
+ }
+ function entryFocus(o){
+  if(o?.tectonicEntry){
+   const {zoom,points}=o.tectonicEntry, shape=entryGeometry(o.tectonicEntry);
+   const p=points.find(q=>shape&&geo.geoContains(shape,q))||points[0];
+   return {lon:p[0]*rad,lat:p[1]*rad,zoom};
+  }
+  if(category(o?.rawName,o?.rawType)=== 'platformLabels'&&referenceAnchors.has(o.rawName)){
+   const points=referenceAnchors.get(o.rawName);
+   const p=points.reduce((best,q)=>Math.hypot(q[0]-o.lon,q[1]-o.lat)<Math.hypot(best[0]-o.lon,best[1]-o.lat)?q:best);
+   return {lon:p[0]*rad,lat:p[1]*rad,zoom:2.6};
+  }
+  return null;
+ }
+ function entryGeometry(entry){
+  return entry?.record.geometry||plateGeometry[entry?.record.id];
+ }
+ function draw(ctx,w,h,zoom,lon,lat,selected,entry){
   if(!visible()||!data)return {n:0,level:'',selected:'',labels:[]};
   const level=levelFor(zoom),p=projection(w,h,zoom,lon,lat),path=geo.geoPath(p,ctx);
   const state=getState(),allowedFeatures=state.structures;
-  const items=Object.entries(level.objects).filter(([n])=>enabled[names[n].kind]&&(!allowedFeatures||allowedFeatures.has(n)));
+  const items=Object.entries(level.objects).filter(([n])=>active(names[n].kind)&&(!allowedFeatures||allowedFeatures.has(n)));
   const mappedSchoolNames=new Set(items.map(([n])=>n));
   ctx.save();
   for(const [name,shape] of items){
    const palette=names[name],current=name===selected;
-   ctx.beginPath();path(shape);ctx.fillStyle=palette.color;
-   ctx.globalAlpha=current ? .34 : palette.kind==='plates' ? .14 : .24;ctx.fill('evenodd');ctx.globalAlpha=1;
+   if(current){
+    ctx.beginPath();path(shape);ctx.fillStyle=selectedColor;
+    ctx.globalAlpha=selectedAlpha;ctx.fill('evenodd');ctx.globalAlpha=1;
+   }
    let edge=level.selectedBoundaries?.[name]||edgeCache.get(shape);if(!edge){edge=outline(shape);edgeCache.set(shape,edge);}
-   ctx.beginPath();path(edge);ctx.strokeStyle=palette.color;ctx.lineWidth=current?2.7:palette.kind==='plates'?1.25:1.55;
+   ctx.beginPath();path(edge);ctx.strokeStyle=current?selectedColor:palette.color;ctx.lineWidth=current?2.7:palette.kind==='plates'?1.25:1.55;
    ctx.globalAlpha=current?1:.76;ctx.stroke();ctx.globalAlpha=1;
   }
-  if(enabled.platformLabels)for(const {geometry} of platformGeometry){
-   ctx.beginPath();path(geometry);ctx.fillStyle=contextColors.platform;
-   ctx.globalAlpha=.22;ctx.fill('evenodd');ctx.globalAlpha=.88;
+  const selection=entryGeometry(entry),entryKind=entry&&category(entry.rawName,entry.rawType);
+  if(active('platformLabels'))for(const {geometry} of platformGeometry){
+   if(geometry===selection){
+    ctx.beginPath();path(geometry);ctx.fillStyle=selectedColor;
+    ctx.globalAlpha=selectedAlpha;ctx.fill('evenodd');ctx.globalAlpha=1;
+   }
+   ctx.globalAlpha=.88;
    let edge=edgeCache.get(geometry);if(!edge){edge=outline(geometry);edgeCache.set(geometry,edge);}
-   ctx.beginPath();path(edge);ctx.strokeStyle=contextColors.platform;ctx.lineWidth=1.6;ctx.stroke();ctx.globalAlpha=1;
+   ctx.beginPath();path(edge);ctx.strokeStyle=geometry===selection?selectedColor:contextColors.platform;ctx.lineWidth=geometry===selection?2.7:1.6;ctx.stroke();ctx.globalAlpha=1;
   }
-  if(enabled.boundaries){
+  if(selection&&entryKind==='plates'&&active(entryKind)){
+   ctx.beginPath();path(selection);ctx.fillStyle=selectedColor;ctx.globalAlpha=selectedAlpha;ctx.fill('evenodd');ctx.globalAlpha=1;
+   let edge=edgeCache.get(selection);
+   if(!edge){edge=outline(selection);edgeCache.set(selection,edge);}
+   ctx.beginPath();path(edge);ctx.strokeStyle=selectedColor;ctx.lineWidth=2.7;ctx.stroke();
+  }
+  if(active('boundaries')){
    ctx.beginPath();path(level.boundaries);
    ctx.strokeStyle='#11233b';ctx.lineWidth=2.4;ctx.stroke();
    ctx.strokeStyle='#f9c2a8';ctx.lineWidth=1.1;ctx.stroke();
@@ -291,23 +367,29 @@ function controls(root,getState,redraw,nameOf){
   }
   const platforms=state.platforms||[];
   if(names[selected])schoolLabel(selected);
-  if(enabled.platformLabels){
+  if(entry&&active(entryKind)){
+   const r=entry.record,isPlatform=entryKind==='platformLabels';
+   const kind=isPlatform?'platform-outline':entry.rawType==='Микроплита'?'micro':'major';
+   place(entry.id,entry.name,r.points,contextColors[isPlatform?'platform':kind],kind,selected);
+  }
+  if(active('platformLabels')){
    const active=platforms.find(o=>o.rawName===selected);
    if(active)platformLabel(active);
   }
-  if(enabled.plates)for(const record of contextLabels.major){
+  if(active('plates'))for(const record of contextLabels.major){
    const mapped=schoolPlates[record.name];
    place(record.id,mapped?nameOf(mapped,langNow):(record.labels[langNow]||record.labels.ru),record.points,
     mapped?names[mapped].color:contextColors.major,'major',mapped);
   }
   for(const [name] of items)if(names[name].kind==='belts'&&name!==selected)schoolLabel(name);
-  if(enabled.platformLabels)for(const record of platformGeometry)
+  if(active('platformLabels'))for(const record of platformGeometry)
    place('platform:'+record.id,record.labels[langNow]||record.labels.ru,record.points,contextColors.platform,'platform-outline');
-  if(enabled.plates&&zoom>=microMinZoom)for(const record of contextLabels.micro)
+  if(active('plates')&&zoom>=microMinZoom)for(const record of contextLabels.micro)
    place(record.id,record.labels[langNow]||record.labels.ru,record.points,contextColors.micro,'micro');
-  if(enabled.platformLabels)for(const o of platforms)platformLabel(o);
+  if(active('platformLabels'))for(const o of platforms)platformLabel(o);
   ctx.restore();
-  return {n:items.length,level:String(indexFor(zoom)),selected:items.some(([n])=>n===selected)?selected:'',
+  return {n:items.length,level:String(indexFor(zoom)),selected:items.some(([n])=>n===selected)||(selection&&active(entryKind))?selected:'',
+   fillAlpha:items.some(([n])=>n===selected)||(selection&&active(entryKind)) ? selectedAlpha : 0,
    labels:records.map(x=>x.text),records};
   }
   return {drawLabels};
@@ -316,11 +398,11 @@ function controls(root,getState,redraw,nameOf){
   if(!visible()||!data)return null;
   const point=atPoint(x,y,w,h,zoom,projection(w,h,zoom,lon,lat));if(!point)return null;
   const {objects}=levelFor(zoom), structures=getState().structures;
-  for(const kind of ['belts','plates'])if(enabled[kind])
+  for(const kind of ['belts','plates'])if(active(kind))
    for(const [name,g] of Object.entries(objects))if(names[name].kind===kind&&(!structures||structures.has(name))&&geo.geoContains(g,point))return name;
   return null;
  }
- return {sync,select,draw,hit};
+ return {sync,select,draw,hit,entries,entryFocus};
 }
-window.GLOBE_TECTONIC={controls,available,focus,has,wording,decode,decodeLabels,decodePlatforms,platformReferences,frontLabel,indexFor,projection,outline,atPoint,paperURL,microMinZoom};
+window.GLOBE_TECTONIC={controls,available,focus,has,wording,category,categoryTitles,platformOutline,decode,decodeLabels,decodeSelection,decodePlatforms,platformReferences,frontLabel,indexFor,projection,outline,atPoint,paperURL,microMinZoom};
 })();

@@ -10,7 +10,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,caches,
 async function event(name,extra={}){let job=Promise.resolve();let result;listeners[name]({waitUntil:p=>job=Promise.resolve(p),respondWith:p=>result=p,...extra});await job;return result?await result:null;}
 async function message(type){let reply;await event('message',{data:{type},ports:[{postMessage(x){reply=x}}]});return reply}
 (async()=>{await event('install');await event('activate');console.log('core cache', [...stores.keys()]);
-if(!stores.has('geo-core-2026-12-senior-classes-v4-shell'))throw Error('Senior-grade PWA core version missing');console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
+if(!stores.has('geo-core-2026-12-tectonic-navigation-v1-shell'))throw Error('Tectonic navigation PWA core version missing');console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
 const globeHtml=await globe.text();if(!globeHtml.includes('Учебный глобус'))throw Error('Offline globe was not served from PWA cache');
 for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json','belarus-layers.js','belarus-grade9-names.js','belarus-grade9-areas.js']){
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
@@ -29,6 +29,8 @@ const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'glo
 const offlinePlateLabels=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-labels.json',mode:'cors'}});
 if(!offlinePlateLabels?.ok||JSON.parse(await offlinePlateLabels.text()).labels.length!==70)
  throw Error('70 localized plate labels must be available offline');
+const offlineSelection=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-selection.json',mode:'cors'}});
+if(!offlineSelection?.ok||Object.keys(JSON.parse(await offlineSelection.text()).plates).length!==70)throw Error('70 selectable plate outlines must be available offline');
 const offlinePlatforms=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-platforms.json',mode:'cors'}});
 if(!offlinePlatforms?.ok||JSON.parse(await offlinePlatforms.text()).platforms.length!==2)
  throw Error('Geological platform outlines must be available offline');

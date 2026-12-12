@@ -222,6 +222,18 @@ assert.equal(new Set(allPlateLabels.map(x=>x.name)).size,70);
 assert(!allPlateLabels.some(x=>x.type==='deformation zone'));
 assert.equal(allPlateLabels.reduce((n,x)=>n+x.points.length,0),152,'Plate label audit expected 152 verified source-derived candidates');
 for(const lang of ['ru','be','en'])assert.equal(new Set(allPlateLabels.map(o=>o.labels[lang])).size,70);
+const selectionData=JSON.parse(fs.readFileSync(path.join(root,'tectonic-selection.json'),'utf8'));
+const selection=tect.decodeSelection(selectionData,modelLabels);
+assert.equal(Object.keys(selection).length,70);
+for(const label of allPlateLabels){
+ const shape=selection[label.id];
+ assert.equal(shape.type,'MultiPolygon');
+ assert(label.points.some(q=>geo.geoContains(shape,q)),'Camera anchor outside '+label.id);
+ for(const poly of shape.coordinates)for(const ring of poly)assert.deepEqual(ring[0],ring.at(-1));
+}
+assert.deepEqual(Object.keys(tect.categoryTitles.ru).sort(),['belts','plates','platformLabels']);
+assert.equal(tect.category('Западно-Сибирская плита','Платформа'),'platformLabels');
+assert.equal(tect.category('Пример','Микроплита'),'plates');
 const paCaption=modelLabels.major.find(o=>o.name==='Pacific'),axCaption=modelLabels.major.find(o=>o.name==='Antarctic');
 const angle=Math.PI/180;
 const front=tect.projection(420,420,1,-Math.PI,0),back=tect.projection(420,420,1,0,0);

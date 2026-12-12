@@ -119,6 +119,8 @@ export async function auditRelease(browser,base,dir){
     await page.waitForFunction(()=>document.querySelector('#factIcon img')?.naturalWidth>0);
     await close();
     await ready(7);
+    assert.equal(await section('stage').getAttribute('data-tectonic-context-labels'),'[]');
+    await page.locator('[data-tectonic-group] > summary').click();
     await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached'});
     await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
     await ready(10);
