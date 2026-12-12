@@ -474,6 +474,7 @@ try{
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
  await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#belarusTectonicControls .map-legend-note').isVisible(),false);
  assert.equal(await page.locator('#factFootnote').isVisible(),false);
  assert.match(await page.locator('#factExtra a').getAttribute('href'),/arcgis/);
  await page.locator('#factClose').click();
