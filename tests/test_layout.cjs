@@ -13,6 +13,7 @@ assert(styles.includes('prefers-reduced-motion'),'Grade animations need reduced-
 assert(styles.includes('animation-delay:calc(var(--scene-i)*-3s)'),'Animated grade-class frames must be visible immediately on desktop');
 assert(styles.includes('0%,2%,19%{opacity:1'),'Animated class frame needs a fully visible segment without long dark blanks');
 assert(globe.includes('#focusLayer{z-index:2;mix-blend-mode:normal}'),'Watercourse highlight canvas must overlay desktop political vectors');
+assert.match(globe,/\.selected\{[^}]*z-index:8;[^}]*pointer-events:none/,'Selected title card remains above globe layers without blocking gestures');
 assert(globe.includes('dataset.waterPulse'),'River and lake selection must update the animated pulse continuously');
 assert(sw.includes("'globus/urban-facts.js'")&&sw.includes("'globus/belarus-view.js'"),'Offline app must cache new geo study data');
 assert(styles.includes('.geography-class-grid'),'Responsive six-grade grid missing');
