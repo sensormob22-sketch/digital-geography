@@ -13,6 +13,15 @@ assert.doesNotMatch(globeHtml,/динамические рейтинги и те
 for(const note of ['это не официальный рейтинг ООН 2025 года','не з’яўляюцца афіцыйным рэйтынгам ААН за 2025 год','not the official UN 2025 ranking']){
  assert(globeHtml.includes(note),'Missing grade 11 methodology note: '+note);
 }
+const sourceHelpers=globeHtml.slice(globeHtml.indexOf('function referenceURL('),globeHtml.indexOf('function renderFact('));
+const sourceTests=vm.runInNewContext(sourceHelpers+'\n({referenceURL,programReferenceInfo});',{URL});
+assert.equal(sourceTests.referenceURL('no source','/relative','javascript:alert(1)','https://example.edu/data'),'https://example.edu/data');
+assert.equal(sourceTests.referenceURL('https://user@example.edu/data','https://','javascript:alert(1)'),'');
+assert.equal(sourceTests.programReferenceInfo({info:'Source: IOM, long bibliography'},{rawType:'Миграционный коридор'}),'');
+assert.equal(sourceTests.programReferenceInfo({info:'Source: UNHCR; excludes internal displacement'},{infoCode:'SRC:UNHCR:2026'}),'excludes internal displacement');
+assert.match(globeHtml,/link\.className='fact-source';link\.href=sourceURL;/);
+assert.match(globeHtml,/\$\('factDescription'\)\.append\(document\.createTextNode\(' '\),link\)/);
+
 const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;

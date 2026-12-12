@@ -63,6 +63,8 @@
 #factProgram[hidden]{display:none}
 .fact-meta dt{color:#6f6484;line-height:1.45}.fact-meta dd{font-weight:650;margin:0;line-height:1.45;overflow-wrap:anywhere}
 .fact-description{line-height:1.65;font-size:13px;margin:14px 0 0;overflow-wrap:anywhere}
+.fact-source{display:inline;color:#59358a;font-size:.92em;white-space:nowrap;text-decoration:underline;text-underline-offset:.14em}
+[data-theme="dark"] .fact-source{color:#d7baff}
 .fact-extra{font-size:12px;line-height:1.55;margin-top:12px;padding:11px 12px;border-radius:10px;background:#f6f1ff;overflow-wrap:anywhere}
 .fact-extra[hidden]{display:none}
 .fact-footnote{font-size:10.5px;color:#81758c;line-height:1.55;margin:12px 0 0}
@@ -322,6 +324,28 @@ ru:{urbanPeople:'Численность населения',urbanCenters:'Осн
 be:{urbanPeople:'Колькасць насельніцтва',urbanCenters:'Асноўныя гарады',urbanNote:'Названыя гарады — асноўныя цэнтры, не ўсе населеныя пункты. Дадзеныя розных гадоў і ахопу не варта непасрэдна параўноўваць.',oblast:'Вобласць',cityPopulation:'Насельніцтва горада',cityPopulationNote:'Насельніцтва — на 1 студзеня 2026 года (Белстат). Герб: Wikimedia Commons. Мінск адміністрацыйна не ўваходзіць у Мінскую вобласць.',territory:'Плошча тэрыторыі',capital:'Сталіца',population:'Насельніцтва',government:'Форма кіравання',structure:'Тып дзяржаўнага ўладкавання',countryDescription:'Дзяржава на палітычнай карце свету.',title:'Даведка пра аб’ект',legend:'Умоўныя абазначэнні',topic:'Тэматычная група',type:'Тып аб’екта',coordinate:'Кропка-арыенцір',schematic:'Прыблізны вучэбны контур',marker:'Толькі кропка-арыенцір',river:'Рэкі',lake:'Азёры і вадасховішчы',naturalContour:'Прыродныя аб’екты — умоўныя контуры',urbanContour:'Мегалаполісы / агламерацыі — умоўныя контуры',showNatural:'Паказваць прыродныя контуры',showUrban:'Паказваць гарадскія зоны',physical:'Фізічная',political:'Палітычная',default:'Аб’ект уваходзіць у вучэбную геаграфічную наменклатуру. На глобусе паказана прыблізнае становішча, а не поўны геаграфічны контур.',note:'Дзе контуру няма, паказаны маркер.',extra:'Дадатковая інфармацыя',close:'Закрыць даведку',height:'Вышыні сушы',depth:'Глыбіні акіяна',sea:'Узровень мора',country:'Дзяржавы адрозніваюцца колерам',bound:'Межы дзяржаў',pin:'Месцазнаходжанне аб’екта',active:'Выбраны аб’ект',colorNote:'Спадарожнікавая карта рэльефу і вектарныя воды. Колеры не азначаюць дакладных вышынь.',placeNote:'Межы дзяржаў — з абагульненай геаметрыі Natural Earth; вучэбныя контуры гарадскіх зон прыблізныя.'},
 en:{urbanPeople:'Population',urbanCenters:'Principal cities',urbanNote:'Principal centres, not all localities. Counts have different dates and geographic definitions, so are not directly comparable.',oblast:'Region',cityPopulation:'City population',cityPopulationNote:'Population as of 1 January 2026 (Belstat). Coat of arms: Wikimedia Commons. Minsk is separate from Minsk Region.',territory:'Territorial area',capital:'Capital',population:'Population',government:'Form of government',structure:'State structure',countryDescription:'A state on the political map of the world.',title:'About this location',legend:'Map legend',topic:'Topic group',type:'Object type',coordinate:'Reference point',schematic:'Approximate teaching outline',marker:'Reference point only',river:'Rivers',lake:'Lakes and reservoirs',naturalContour:'Natural features — schematic outlines',urbanContour:'Megaregions / agglomerations — schematic outlines',showNatural:'Show natural outlines',showUrban:'Show urban regions',physical:'Physical',political:'Political',default:'This is a location from the school geography catalogue. The globe shows an approximate reference position rather than the object’s geographic outline.',note:'Objects without outlines have markers.',extra:'Additional information',close:'Close information',height:'Land elevations',depth:'Ocean depths',sea:'Sea level',country:'Countries shown in different colors',bound:'Country boundaries',pin:'Location marker',active:'Selected location',colorNote:'Satellite landcover and relief with vector rivers and lakes; colors are not measured elevation values.',placeNote:'Country boundaries are generalized Natural Earth geometry; urban-region outlines are approximate teaching guides.'}
 };
+function referenceURL(...values){
+ for(const value of values){
+  if(typeof value!=='string')continue;
+  try{
+   const url=new URL(value);
+   if((url.protocol==='https:'||url.protocol==='http:')&&url.hostname&&!url.username&&!url.password)return url.href;
+  }catch{}
+ }
+ return '';
+}
+function migrationReference(o){return o?.rawType==='Миграционный коридор';}
+const methodCodes=new Set(['SRC:WPP:2024','SRC:UNHCR:2026','SRC:HYDRO:2025','SRC:KHNP:HANUL','SRC:ASEAN:2026','SRC:SOMALILAND:2026','SRC:SDG:2035','SRC:EEA:2005-2024','SRC:NBS:2024','SRC:JARA:2024','SRC:IFR:PRODUCTION:2024']);
+const sentenceCodes=new Set(['SRC:KHNP:KORI','SRC:PRIS:NET:2026','SRC:NUCLEAR:2026','SRC:WB:NATURAL:2024']);
+function programReferenceInfo(card,o){
+ if(migrationReference(o))return '';
+ const text=card?.info||'';
+ if(!/^(?:Источники?|Крыніцы?|Sources?):/i.test(text))return text;
+ // Retain meaningful methodological caveats separated from bibliographic labels.
+ if(methodCodes.has(o?.infoCode)&&text.includes(';'))return text.slice(text.indexOf(';')+1).trim();
+ if(sentenceCodes.has(o?.infoCode)&&text.includes('. '))return text.slice(text.indexOf('. ')+2).trim();
+ return '';
+}
 function renderFact(){
  const panel=$('factPanel');panel.hidden=!chosen;
  if(!chosen)return;
@@ -377,11 +401,12 @@ function renderFact(){
  $('factDescription').textContent=country8?d.countryDescription:
   (deposit?deposit.description[lang]:null)||(regionTect?BY_TECTONIC.localized(regionTect.description,lang):null)||tectonicFact||desc8||programCard?.description||(named9?BY_NAMES.description(chosen.rawName,lang):null)||(!programCard?.formatted?FACTS.get?.(chosen.rawName,lang):null)||(country?d.countryDescription:grade7Outline||d.default);
  const osmOutline=grade===9?AREAS.get?.(chosen.rawName):null;
- const extra=$('factExtra');extra.hidden=Boolean(country||city||urban)||!chosen.info;
+ const extra=$('factExtra'),programInfo=programReferenceInfo(programCard,chosen);
+ extra.hidden=Boolean(country||city||urban)||!chosen.info||migrationReference(chosen)||Boolean(programCard?.info&&!programInfo);
  extra.textContent='';
- if(programCard?.info){
+ if(programInfo){
   extra.hidden=false;
-  extra.textContent=programCard.info;
+  extra.textContent=programInfo;
  }else if(!extra.hidden)extra.textContent=d.extra+': '+chosen.info;
  function showLinks(list,heading){
   extra.hidden=false;extra.textContent='';
@@ -415,6 +440,30 @@ function renderFact(){
  }
  $('factFootnote').hidden=Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
  $('factFootnote').textContent=osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
+ const sourceMineral=grade===8?window.GLOBE_GRADE8_MINERAL_FACTS?.get(chosen.rawName,lang):null;
+ const sourceProfile=(country8||country)?window.GLOBE_COUNTRY_PROFILES?.get((country8||country).iso,lang):null;
+ const sourceTerritory=window.GLOBE_TERRITORIAL_PROFILES?.get(chosen.rawName,chosen.rawType);
+ const depositFacts=deposit?BY_DEPOSIT_FACTS.get?.(chosen.rawName):null;
+ const entries=(key)=>(depositFacts?.[key]||[]).filter(item=>item.scope==='field').sort((a,b)=>b.asOf.localeCompare(a.asOf)).map(item=>item.source);
+ const migrationURL=migrationReference(chosen)?'https://www.un.org/development/desa/pd/content/international-migrant-stock':null;
+ const sourceURL=referenceURL(programCard?.url,
+  ...(sourceMineral?.stats?.length?(sourceMineral.links||[]).slice(-1).map(item=>item.url):[]),
+  ...entries('output'),...entries('reserves'),
+  ...(sourceMineral?.links||[]).map(item=>item.url),migrationURL,
+  sourceTerritory?.population?.source,...(sourceTerritory?.sources||[]).map(item=>item.url),
+  urban?.source,...(sourceProfile?.sources||[]).map(item=>item.url),
+  country&&country.complete!==false?COUNTRIES.source:null,
+  city?BY_NAMES.populationLink?.(chosen.rawName):null,named9?.source,
+  regionTect?BY_TECTONIC.source:null,tectonicFact?TECTONIC.paperURL:null,
+  osmOutline?.quality==='osm'?osmOutline.source:null,deposit?.source,
+  grade===8&&chosen.rawName===G8.railway?G8.sourceLink:null);
+ if(sourceURL){
+  const link=document.createElement('a');
+  link.className='fact-source';link.href=sourceURL;
+  link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent=({ru:'Источник',be:'Крыніца',en:'Source'})[lang];
+  $('factDescription').append(document.createTextNode(' '),link);
+ }
 }
 function compileGroups(){
  const catalog=PROGRAM[grade]||RAW[grade]||[];
@@ -478,7 +527,8 @@ function labels(){
 function selectedLabel(){
  $('selected').hidden=!chosen;$('hint').classList.toggle('up',!!chosen);
  if(!chosen)return;
- $('selectedDetail').hidden=!chosen.info;$('selectedDetail').textContent=chosen.info;
+ const conciseInfo=grade>=10?programReferenceInfo({info:chosen.info},chosen):chosen.info;
+ $('selectedDetail').hidden=!conciseInfo;$('selectedDetail').textContent=conciseInfo;
  $('selectedKind').textContent=chosen.type;$('selectedName').textContent=chosen.name;
  $('selectedCoords').textContent=Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
 }

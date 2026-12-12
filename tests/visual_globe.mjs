@@ -468,7 +468,10 @@ try{
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
  await page.locator('#stage[data-belarus-tectonic-outlines="8"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#factFootnote').isVisible(),false);
- assert.equal(await page.locator('#factPanel a[href]').count(),0);
+ assert.equal(await page.locator('#factPanel a[href]').count(),1);
+ const tectonicSource=page.locator('#factDescription a.fact-source');
+ assert.equal(await tectonicSource.innerText(),'Крыніца');
+ assert.match(await tectonicSource.getAttribute('href'),/arcgis\.com/);
  await page.locator('#factClose').click();
  await belarusTectonicToggle.uncheck();
  await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
@@ -487,7 +490,11 @@ try{
  const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
  assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
  assert(minerals.every(row=>row[1]==='potash'),'Non-potash markers must not appear through the filter');
- assert.equal(await page.locator('#factPanel a[href]').count(),0);
+ assert.equal(await page.locator('#factPanel a[href]').count(),1);
+ const mineralSource=page.locator('#factDescription a.fact-source');
+ assert.equal(await mineralSource.innerText(),'Крыніца');
+ assert.match(await mineralSource.getAttribute('href'),/mineral-map\.belgeocentr\.by.*form_id=object_view_production/);
+ assert.doesNotMatch(await page.locator('#factPanel').innerText(),/https?:\/\//);
  assert.equal(await page.locator('[data-deposit-fact="output"] .deposit-trend > div').count(),5);
  assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/42[\s ]720,9/);
  assert.doesNotMatch(await page.locator('#factPanel').innerText(),/Источники проверены|Крыніцы правераны|Sources checked|2026-12-11/);
