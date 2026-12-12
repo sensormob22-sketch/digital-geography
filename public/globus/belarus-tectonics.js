@@ -2,7 +2,13 @@
 (function(){
 'use strict';
 const source='https://www.arcgis.com/home/item.html?id=91a4c886df2b4f5b9b692a1c03e3da44';
-const palette={positive:'#ffc484',negative:'#a9c5ff',transition:'#e3b1fa'};
+// Use the same class colors for area fill, outline, reference marker and legend.
+const palette=Object.freeze({positive:'#df393b',negative:'#2672cf',transition:'#78818d'});
+const colorNames={
+ ru:{positive:'красный',negative:'синий',transition:'серый'},
+ be:{positive:'чырвоны',negative:'сіні',transition:'шэры'},
+ en:{positive:'red',negative:'blue',transition:'grey'}
+};
 const language={
  ru:{title:'Тектоническое строение Беларуси',positive:'Положительные структуры',negative:'Отрицательные структуры',transition:'Переходные структуры',level:'Геологический уровень',basement:'Кристаллический фундамент',point:'Точка привязки',note:'Границы структур недоступны.',source:'Источник: электронный атлас'},
  be:{title:'Тэктанічная будова Беларусі',positive:'Дадатныя структуры',negative:'Адмоўныя структуры',transition:'Пераходныя структуры',level:'Геалагічны ўзровень',basement:'Крышталічны фундамент',point:'Кропка прывязкі',note:'Межы структур недаступныя.',source:'Крыніца: электронны атлас'},
@@ -26,6 +32,10 @@ const entries=[
   'На северо-востоке страны кристаллический фундамент погружён под осадочный чехол.',
   'На паўночным усходзе краіны крышталічны фундамент апушчаны пад асадкавы чахол.',
   'In northeastern Belarus the crystalline basement lies deeper beneath the sedimentary cover.'],
+ ['Подлясско-Брестская впадина','Падляска-Брэсцкая ўпадзіна','Podlasie–Brest Depression','negative',52.30,24.00,
+  'На крайнем юго-западе Беларуси кристаллический фундамент погружён под осадочный чехол. Впадина продолжается на территорию Польши. На глобусе показан её фрагмент на юго-западе Беларуси.',
+  'На крайнім паўднёвым захадзе Беларусі крышталічны фундамент апушчаны пад асадкавы чахол. Упадзіна працягваецца на тэрыторыю Польшчы. На глобусе паказаны яе фрагмент на паўднёвым захадзе Беларусі.',
+  'In the far southwest of Belarus the crystalline basement lies beneath a sedimentary cover. The depression extends into Poland. The globe shows the portion in southwestern Belarus.'],
  ['Припятский прогиб','Прыпяцкі прагін','Pripyat Trough','negative',52.32,29.90,
   'Разломами ограничена глубокая структура юга Беларуси. Она развивалась в девоне; прогиб не совпадает с долиной реки Припять.',
   'Разломамі абмежавана глыбокая структура поўдня Беларусі. Яна развівалася ў дэвоне; прагін не супадае з далінай ракі Прыпяць.',
@@ -36,7 +46,7 @@ const entries=[
   'A transitional structure between the Orsha Depression and the Pripyat Trough.'],
  ['Полесская седловина','Палеская седлавіна','Polesie Saddle','transition',52.35,25.91,
   'На юго-западе Беларуси седловина разделяет Подлясско-Брестскую впадину и Припятский прогиб и соединяет Белорусскую антеклизу с Украинским щитом.',
-  'На паўднёвым захадзе Беларусі седлавіна падзяляе Падляшска-Брэсцкую ўпадзіну і Прыпяцкі прагін і злучае Беларускую антэклізу з Украінскім шчытом.',
+  'На паўднёвым захадзе Беларусі седлавіна падзяляе Падляска-Брэсцкую ўпадзіну і Прыпяцкі прагін і злучае Беларускую антэклізу з Украінскім шчытом.',
   'It separates the Podlasie–Brest Depression from the Pripyat Trough and links the Belarusian Anteclise to the Ukrainian Shield.'],
  ['Микашевичско-Житковичский выступ','Мікашэвіцка-Жыткавіцкі выступ','Mikashevichi–Zhitkovichi Basement Uplift','positive',52.28,27.68,
   'Локальное поднятие у восточного края Полесской седловины: кристаллический фундамент залегает близко к поверхности.',
@@ -97,11 +107,11 @@ function controls(root,getState,redraw,onGeometry){
   if(root.hidden){root.replaceChildren();return;}
   if(!root.childNodes.length)root.append(label,key,note,link);
   if(wording!==lang){
-   wording=lang;const d=text(lang);title.textContent=d.title;note.textContent=d.note;link.textContent=d.source;
+   wording=lang;const d=text(lang),colors=colorNames[lang]||colorNames.ru;title.textContent=d.title;note.textContent=d.note;link.textContent=d.source;
    key.replaceChildren(...Object.entries(palette).map(([kind,color])=>{
     const row=document.createElement('div'),dot=document.createElement('i'),caption=document.createElement('span');
-    row.className='legend-row';dot.className='legend-mark tectonic-dot';dot.style.background=color;
-    dot.setAttribute('aria-hidden','true');caption.textContent=d[kind];row.append(dot,caption);return row;
+    row.className='legend-row';row.dataset.tectonicKind=kind;dot.className='legend-mark tectonic-dot';dot.style.background=color;
+    dot.setAttribute('aria-hidden','true');caption.textContent=d[kind]+' ('+colors[kind]+')';row.append(dot,caption);return row;
    }));
   }
   input.checked=enabled;key.hidden=note.hidden=link.hidden=!enabled;
@@ -135,7 +145,7 @@ function controls(root,getState,redraw,onGeometry){
   ctx.save();
   for(const [name,r] of items){
    const current=name===selected,color=palette[get(name).kind];
-   ctx.beginPath();path(r.geometry);ctx.fillStyle=color;ctx.globalAlpha=current ? .42 : .23;ctx.fill('evenodd');
+   ctx.beginPath();path(r.geometry);ctx.fillStyle=color;ctx.globalAlpha=current ? .48 : .30;ctx.fill('evenodd');
    ctx.globalAlpha=current?1:.86;ctx.strokeStyle=color;ctx.lineWidth=current?3:1.55;ctx.stroke();
   }
   ctx.restore();return items.length;
@@ -178,5 +188,5 @@ function controls(root,getState,redraw,onGeometry){
  }
  return {sync,active,select,draw,hit,areas,focus,hasOutline:name=>shapes.has(name)};
 }
-window.GLOBE_BELARUS_TECTONICS={get,entries,text,localized,source,visible,marker,decode,note,controls};
+window.GLOBE_BELARUS_TECTONICS={get,entries,text,localized,source,palette,visible,marker,decode,note,controls};
 })();

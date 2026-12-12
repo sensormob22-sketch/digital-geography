@@ -451,7 +451,7 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
- assert.equal(await page.locator('#groups button.place').count(),71);
+ assert.equal(await page.locator('#groups button.place').count(),72);
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
  const waterLayer=page.locator('#byLayer-water');
@@ -463,12 +463,31 @@ try{
  assert(!await belarusTectonicToggle.isChecked());
  await belarusTectonicToggle.check();
  await page.locator('#belarusTectonicControls[data-active="true"]').waitFor({timeout:15000});
+ const belarusTectonicKey=await page.locator('#belarusTectonicControls [data-tectonic-kind]').evaluateAll(rows=>
+  rows.map(row=>[row.dataset.tectonicKind,getComputedStyle(row.querySelector('i')).backgroundColor,row.textContent]));
+ assert.deepEqual(belarusTectonicKey,[
+  ['positive','rgb(223, 57, 59)','Дадатныя структуры (чырвоны)'],
+  ['negative','rgb(38, 114, 207)','Адмоўныя структуры (сіні)'],
+  ['transition','rgb(120, 129, 141)','Пераходныя структуры (шэры)']
+ ]);
  await choose('Жлобінская седлавіна');
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
- await page.locator('#stage[data-belarus-tectonic-outlines="8"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#factFootnote').isVisible(),false);
  assert.match(await page.locator('#factExtra a').getAttribute('href'),/arcgis/);
+ await page.locator('#factClose').click();
+ await choose('Падляска-Брэсцкая ўпадзіна');
+ assert.match(await page.locator('#factMeta').innerText(),/Адмоўныя структуры/);
+ assert.match(await page.locator('#factDescription').innerText(),/Польшчы/);
+ await page.locator('#stage[data-flight="done"]').waitFor({state:'attached'});
+ const blueContour=await page.locator('#points').evaluate(cv=>{
+  const px=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+  for(let i=0;i<px.length;i+=4)
+   if(px[i]===38&&px[i+1]===114&&px[i+2]===207&&px[i+3]===255)return true;
+  return false;
+ });
+ assert(blueContour,'The selected depression must be rendered in the same blue as its legend swatch');
  await page.locator('#factClose').click();
  await belarusTectonicToggle.uncheck();
  await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});

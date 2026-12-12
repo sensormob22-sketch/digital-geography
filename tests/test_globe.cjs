@@ -287,11 +287,15 @@ const localFile='belarus-tectonics.js';
 vm.runInContext(fs.readFileSync(path.join(root,localFile),'utf8'),tectCtx,{filename:localFile});
 const local=tectCtx.window.GLOBE_BELARUS_TECTONICS;
 const rows9=catalog[9].flatMap(([,rows])=>rows.split(';'));
-assert.equal(rows9.length,71);
-assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,71,'No grade 9 duplicates');
+assert.equal(rows9.length,72);
+assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,72,'No grade 9 duplicates');
 for(const row of require('./fixtures/grade9-base.json').legacy)assert(rows9.includes(row),'Legacy grade 9 row changed: '+row);
-const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
-assert.equal(local.entries.length,8);
+const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Подлясско-Брестская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
+assert.equal(local.entries.length,9);
+assert.deepEqual(structureNames.map(n=>local.get(n).kind),
+ ['positive','positive','positive','negative','negative','negative','transition','transition','positive']);
+assert.deepEqual(Object.entries(local.palette),
+ [['positive','#df393b'],['negative','#2672cf'],['transition','#78818d']]);
 assert(local.visible(9,'physical')&&!local.visible(9,'political'));
 for(const grade of [6,7,8,10,11])assert(!local.visible(grade,'physical'),'Regional Belarus layer leaked to grade '+grade);
 for(const name of structureNames){
@@ -307,14 +311,19 @@ for(const name of structureNames){
 }
 const localGeometry=JSON.parse(fs.readFileSync(path.join(root,'belarus-tectonic-geometry.json'),'utf8'));
 const regionalPolygons=local.decode(localGeometry,geo);
-assert.equal(regionalPolygons.size,8,'Eight source atlas outlines required');
+assert.equal(regionalPolygons.size,9,'Nine source atlas outlines required');
 for(const [name,rec] of regionalPolygons){
  const a=local.get(name);
  assert(geo.geoContains(rec.geometry,[a.lon,a.lat]));
  assert(rec.metadata.source.startsWith('https://www.arcgis.com/')&&rec.metadata.sourceObjectId>0);
  assert.equal(geo.geoPath(tect.projection(420,420,1,-152*angle,-53*angle))(rec.geometry),null,'No backside outline');
 }
-assert.equal(localGeometry.features.reduce((n,f)=>n+f.geometry.coordinates.flat().length,0),1983);
+assert.equal(localGeometry.features.reduce((n,f)=>n+f.geometry.coordinates.flat().length,0),2140);
+const podlasie=regionalPolygons.get('Подлясско-Брестская впадина');
+assert.equal(podlasie.metadata.sourceLayer,'1989ae57341-layer-146');
+assert.equal(podlasie.metadata.sourceObjectId,2);
+assert.equal(podlasie.metadata.classification,'negative');
+assert.equal(podlasie.metadata.level,'crystalline basement');
 const demo={type:'Feature',properties:{name:'Украинский щит',classification:'positive',level:'crystalline basement',source:'TEST',year:2026,scale:'TEST',license:'TEST',dateRetrieved:'2026-12-11'},
  geometry:{type:'Polygon',coordinates:[[[28,51],[29,51],[29,52],[28,52],[28,51]]]}};
 const withFeature=features=>({type:'FeatureCollection',features});

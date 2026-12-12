@@ -94,7 +94,7 @@ export async function auditRelease(browser,base,dir){
     const controls=section('legendPanel');
     if(await controls.getAttribute('open')===null)await controls.locator('summary').click();
     await section('belarusTectonicToggle').check();
-    await page.locator('#stage[data-belarus-tectonic-outlines="8"]').waitFor({state:'attached'});
+    await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({state:'attached'});
     await section('belarusTectonicToggle').uncheck();
     await section('belarusDepositsToggle').check();
     await section('belarusDepositsFilter').selectOption('potash');

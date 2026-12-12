@@ -1,4 +1,4 @@
-"""Convert the 8 user-selected features from the embedded Atlas §5 Web Map.
+"""Convert the user-selected features from the embedded Atlas §5 Web Map.
 
 Usage: python scripts/prepare-belarus-tectonics.py webmap-data.json output.geojson
 Web map: https://www.arcgis.com/home/item.html?id=91a4c886df2b4f5b9b692a1c03e3da44
@@ -10,7 +10,7 @@ data=json.loads(Path(sys.argv[1]).read_text())
 k=6378137
 entries = {
  (2,3): ('Украинский щит','positive'), (2,1): ('Белорусская антеклиза','positive'), (2,2): ('Воронежская антеклиза','positive'),
- (0,1): ('Оршанская впадина','negative'), (0,4): ('Припятский прогиб','negative'),
+ (0,1): ('Оршанская впадина','negative'), (0,2): ('Подлясско-Брестская впадина','negative'), (0,4): ('Припятский прогиб','negative'),
  (1,2): ('Жлобинская седловина','transition'), (1,4): ('Полесская седловина','transition'),
  (1,5): ('Микашевичско-Житковичский выступ','positive')
 }
@@ -36,6 +36,6 @@ for layer in data['operationalLayers']:
    'level':'crystalline basement','source':'https://www.arcgis.com/home/item.html?id=91a4c886df2b4f5b9b692a1c03e3da44',
    'year':2025,'scale':'Not specified in the atlas web map metadata','license':'Not assessed at the project owner’s direction',
    'sourceLayer':layer['id'],'sourceObjectId':f['attributes']['OBJECTID'],
-   'dateRetrieved':'2026-12-11','scope':'Belarus teaching map, not a survey-grade boundary'},'geometry':{'type':'Polygon','coordinates':rings}})
-assert len(features)==8 and len({f['properties']['name'] for f in features})==len(entries)
+   'dateRetrieved':'2026-12-12' if (idx,f['attributes']['OBJECTID'])==(0,2) else '2026-12-11','scope':'Belarus teaching map, not a survey-grade boundary'},'geometry':{'type':'Polygon','coordinates':rings}})
+assert len(features)==len(entries) and len({f['properties']['name'] for f in features})==len(entries)
 Path(sys.argv[2]).write_text(json.dumps({'type':'FeatureCollection','features':features},ensure_ascii=False,separators=(',',':'))+'\n')
