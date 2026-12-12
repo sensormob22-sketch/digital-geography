@@ -75,7 +75,10 @@ assert.equal(program.mapMetric.call({card:()=>({value:-0.00087123,unit:'growth',
 assert.equal(program.mapMetric.call({card:()=>({value:0,unit:'growth',unitLabel:'%'})},hypothetical,'ru'),'0 %');
 const cattleCard=program.card('Бразилия','SRC:FAO:CATTLE:2024','ru');
 assert.equal(cattleCard.value,238180757,'Keep exact original count in card data');
-assert.match(cattleCard.formatted,/238,18 млн голов \(2024\)/,'Card formatting must remain unchanged');
+assert.equal(cattleCard.formatted,'238\u202f180\u202f757 голов (2024)','Detailed card uses exact head count');
+assert.match(program.card('Бразилия','SRC:FAO:CATTLE:2024','be').formatted,/^238\s180\s757 галоў \(2024\)$/);
+assert.equal(program.card('Бразилия','SRC:FAO:CATTLE:2024','en').formatted,'238,180,757 head (2024)');
+assert.equal(program.card('Бразилия','SRC:FAO:MEAT:2024','en').formatted,'29.64 million tonnes (2024)','Other card units/format are unchanged');
 
 assert.equal(program.card('Германия','SRC:IFR:PRODUCTION:2024','ru').value,31200);
 assert.equal(program.card('Япония','SRC:IFR:2024','en').unit,'install');

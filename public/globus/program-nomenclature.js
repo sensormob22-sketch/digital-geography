@@ -604,7 +604,7 @@ const units={
  exports:[['Экспорт текстиля без одежды','млрд долл. США'],['Экспарт тэкстылю без адзення','млрд дол. ЗША'],['Textile exports excluding apparel','billion USD']],
  harvest:[['Объём производства','млн т'],['Аб’ём вытворчасці','млн т'],['Production volume','million tonnes']],
  rice:[['Производство риса-сырца','млн т'],['Вытворчасць неабчышчанага рысу','млн т'],['Paddy rice production','million tonnes']],
- herd:[['Поголовье','млн голов'],['Пагалоўе','млн галоў'],['Livestock population','million head']],
+ herd:[['Поголовье','голов'],['Пагалоўе','галоў'],['Livestock population','head']],
  tonnes:[['Общий грузооборот','млн т'],['Агульны грузаабарот','млн т'],['Total cargo throughput','million tonnes']],
  teu:[['Контейнерооборот','млн TEU'],['Кантэйнерны абарот','млн TEU'],['Container throughput','million TEU']],
  install:[['Установлено промышленных роботов','ед.'],['Усталявана прамысловых робатаў','адз.'],['Industrial robot installations','units']],
@@ -835,7 +835,8 @@ Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(n
  if(entry){
   const [value,unit,url]=entry, [label,unitLabel]=units[unit][i];
   const year=unit==='fibre'?2023:Number(code.split(':').at(-1));
-  const format=v=>new Intl.NumberFormat(locales[lang],{maximumFractionDigits:2}).format(unit==='herd'?v/1e6:v);
+  const formatter=new Intl.NumberFormat(locales[lang],{maximumFractionDigits:unit==='herd'?0:2});
+  const format=v=>unit==='herd'?formatter.format(v).replace(/\u00a0/g,'\u202f'):formatter.format(v);
   const formatted=Array.isArray(value)?format(value[0])+' (2005) → '+format(value[1])+' (2024) '+unitLabel:format(value)+(unitLabel?' '+unitLabel:'')+' ('+(unit==='fibre'?'2019–2023':year)+')';
   Object.assign(result,{url,year:Array.isArray(value)?2024:year,value,unit,label,unitLabel,formatted});
  }

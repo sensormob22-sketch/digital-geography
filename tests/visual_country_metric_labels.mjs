@@ -81,6 +81,8 @@ export async function auditCountryMetricLabels(browser,base){
     return values.map(v=>new Intl.NumberFormat(locale,{maximumFractionDigits:1}).format(v));
    },[238.2,29.6,1005.1]);
    await current('Бразилия','SRC:FAO:CATTLE:2024',numbers[0]+({ru:' млн. гол.',be:' млн галоў',en:'m head'}[lang]));
+   const detailed=({ru:/238\s180\s757 голов \(2024\)/,be:/238\s180\s757 галоў \(2024\)/,en:/238,180,757 head \(2024\)/})[lang];
+   assert.match(await frame.locator('#factProgram').textContent(),detailed,'Detailed herd card must keep the original whole count');
    await current('Бразилия','SRC:FAO:MEAT:2024',numbers[1]+' '+(lang==='en'?'million tonnes':'млн т'));
    await current('Китай','SRC:WORLDSTEEL:CRUDE:2024',numbers[2]+' '+(lang==='en'?'million tonnes':'млн т'));
    await current('ОАЭ','SRC:WB:DEATH:2024',({ru:'0,972 на 1000 жителей',be:'0,972 на 1000 жыхароў',en:'0.972 per 1,000 residents'})[lang]);
