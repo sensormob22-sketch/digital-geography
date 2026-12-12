@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
 import { auditRelease } from './visual_release_audit.mjs';
+import { auditBelarusProvinces } from './visual_belarus_provinces.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -456,7 +457,7 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
- assert.equal(await page.locator('#groups button.place').count(),71);
+ assert.equal(await page.locator('#groups button.place').count(),76,'Preserve 71 current Grade 9 records and add five provinces');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
  const waterLayer=page.locator('#byLayer-water');
@@ -615,6 +616,7 @@ try{
  assert.equal(errors.length,0,'JavaScript page errors:\n'+errors.join('\n'));
  await page.close();
  page=null;
+ await auditBelarusProvinces(browser,BASE);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
