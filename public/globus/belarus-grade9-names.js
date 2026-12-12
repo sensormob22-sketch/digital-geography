@@ -31,9 +31,9 @@ const descriptions={
  'Августовский канал':['Точка у шлюза Домбровка на белорусском участке канала.',
   'Кропка каля шлюза Дамброўка на беларускім участку канала.',
   'The point marks Dambrouka Lock on the Belarusian section of the canal.'],
- 'Ельня':['Республиканский заказник и Рамсарское угодье в Витебской области. Контур RSIS согласован с границей заказника в 2016 г.',
-  'Рэспубліканскі заказнік і Рамсарскае ўгоддзе ў Віцебскай вобласці. Контур RSIS узгоднены з мяжой заказніка ў 2016 г.',
-  'A national nature reserve and Ramsar wetland in Vitebsk Region. The RSIS outline was aligned with the reserve boundary in 2016.'],
+ 'Ельня':['Республиканский заказник и Рамсарское водно-болотное угодье в Витебской области.',
+  'Рэспубліканскі заказнік і Рамсарскае водна-балотнае ўгоддзе ў Віцебскай вобласці.',
+  'A national nature reserve and Ramsar wetland in Vitebsk Region.'],
  'Минская агломерация':['Минск и связанные с ним пригородные населённые пункты. Точка показывает ядро. Список официальных городов-спутников не определяет границы агломерации.',
   'Мінск і звязаныя з ім прыгарадныя населеныя пункты. Кропка паказвае ядро. Спіс афіцыйных гарадоў-спадарожнікаў не вызначае межы агламерацыі.',
   'Minsk and the surrounding settlements linked to it. The point marks the core. The list of officially designated satellite towns does not define the metropolitan boundary.']
