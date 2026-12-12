@@ -324,7 +324,7 @@ try{
 // Grade 10: BosWash is a required megalopolis in the settlement section.
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
- assert.equal(await page.locator('#groups button.place').count(),219,'Grade 10 must expose all 219 catalogue records');
+ assert.equal(await page.locator('#groups button.place').count(),221,'Grade 10 must expose all 221 catalogue records');
  assert.equal(await page.locator('#groups details').count(),62,'Grade 10 must expose 62 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
@@ -405,7 +405,7 @@ try{
   const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
    stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
   assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
-  assert.equal(metrics.groups,grade===10?219:66,'Grade '+grade+' mobile catalogue count');
+  assert.equal(metrics.groups,grade===10?221:66,'Grade '+grade+' mobile catalogue count');
   await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
   const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
   await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});

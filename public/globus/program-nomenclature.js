@@ -84,7 +84,7 @@ site('Афганистан — Иран',35.00,60.00,'Миграционный �
 site('Сирия — Турция',36.50,34.50,'Миграционный коридор','SRC:UNMIG:2024'),
 site('Россия — Украина',53.00,35.00,'Миграционный коридор','SRC:UNMIG:2024'),
 site('Индия — ОАЭ',26.00,63.00,'Миграционный коридор','SRC:UNMIG:2024')]),
-group('Международная миграция — страны происхождения беженцев','Міжнародная міграцыя — краіны паходжання бежанцаў','International migration — countries of origin of refugees',[
+group('Международная миграция — страны происхождения беженцев и других лиц, нуждающихся в международной защите (середина 2026 года)','Міжнародная міграцыя — краіны паходжання бежанцаў і іншых асоб, якім патрэбна міжнародная абарона (сярэдзіна 2026 года)','International migration — origins of refugees and others in need of international protection (mid-2026)',[
 country('Венесуэла','SRC:UNHCR:2026'),country('Украина','SRC:UNHCR:2026'),country('Сирия','SRC:UNHCR:2026'),
 country('Афганистан','SRC:UNHCR:2026'),country('Судан','SRC:UNHCR:2026'),country('Южный Судан','SRC:UNHCR:2026')]),
 group('География расселения — плотность и урбанизация','Геаграфія рассялення — шчыльнасць і ўрбанізацыя','Settlement geography — density and urbanisation',[
@@ -161,8 +161,11 @@ group('Энергетика — крупнейшие ГЭС по установ�
 site('ГЭС «Три ущелья»',30.82,111.00,'Гидроэлектростанция','SRC:HYDRO:2025'),
 site('ГЭС «Байхэтань»',27.10,102.90,'Гидроэлектростанция','SRC:HYDRO:2025'),
 site('ГЭС «Итайпу»',-25.41,-54.59,'Гидроэлектростанция','SRC:HYDRO:2025')]),
-group('Энергетика — крупные АЭС: примеры','Энергетыка — буйныя АЭС: прыклады','Energy — examples of large nuclear power plants',[
-site('АЭС «Касивадзаки-Карива»',37.43,138.60,'Атомная электростанция','SRC:NUCLEAR:2026'),
+group('Энергетика — крупнейшие АЭС: подключённая нетто-мощность (2026)','Энергетыка — найбуйнейшыя АЭС: падлучаная нета-магутнасць (2026)','Energy — largest nuclear stations by grid-connected net capacity (2026)',[
+site('АЭС «Касивадзаки-Карива»',37.428333,138.601667,'Атомная электростанция','SRC:PRIS:NET:2026'),
+site('АЭС «Тяньвань»',34.686944,119.459722,'Атомная электростанция','SRC:PRIS:NET:2026'),
+site('АЭС «Брюс»',44.325278,-81.599444,'Атомная электростанция','SRC:PRIS:NET:2026')]),
+group('Дополнительная номенклатура — АЭС Республики Корея','Дадатковая наменклатура — АЭС Рэспублікі Карэя','Supplementary catalogue — nuclear plants in the Republic of Korea',[
 site('АЭС «Кори»',35.32,129.30,'Атомная электростанция','SRC:KHNP:KORI'),
 site('АЭС «Хануль»',37.10,129.38,'Атомная электростанция','SRC:KHNP:HANUL')]),
 group('Металлургия — производство чугуна (2024)','Металургія — вытворчасць чыгуну (2024)','Metallurgy — pig iron production (2024)',[
@@ -328,6 +331,8 @@ const names={
 'Toyota Motor':['Toyota Motor','Toyota Motor'],'Volkswagen Group':['Volkswagen Group','Volkswagen Group'],'Daimler':['Daimler','Daimler'],
 'Европейский союз (ЕС)':['Еўрапейскі саюз (ЕС)','European Union (EU)'],'Североамериканское соглашение (ЮСМКА / USMCA)':['Паўночнаамерыканскае пагадненне (ЮСМКА / USMCA)','North American Trade Agreement (USMCA)'],'Южноамериканский общий рынок (МЕРКОСУР)':['Паўднёваамерыканскі агульны рынак (МЕРКАСУР)','Southern Common Market (MERCOSUR)'],
 'ГЭС «Три ущелья»':['ГЭС «Тры цясніны»','Three Gorges Dam'],'ГЭС «Байхэтань»':['ГЭС «Байхэтань»','Baihetan Dam'],'ГЭС «Итайпу»':['ГЭС «Ітайпу»','Itaipu Dam'],
+'АЭС «Тяньвань»':['АЭС «Цяньвань»','Tianwan Nuclear Power Plant'],
+'АЭС «Брюс»':['АЭС «Брус»','Bruce Nuclear Generating Station'],
 'АЭС «Хануль»':['АЭС «Хануль»','Hanul Nuclear Power Plant'],'АЭС «Касивадзаки-Карива»':['АЭС «Касівадзакі-Карыва»','Kashiwazaki-Kariwa Nuclear Power Plant'],'АЭС «Кори»':['АЭС «Коры»','Kori Nuclear Power Plant'],
 'Порт Таншань (Цаофэйдянь)':['Порт Таншань (Цаафэйдзянь)','Port of Tangshan (Caofeidian)'],
 'Порт Шанхай':['Порт Шанхай','Port of Shanghai'],'Порт Сингапур':['Порт Сінгапур','Port of Singapore'],'Порт Нинбо-Чжоушань':['Порт Нінбо-Чжоушань','Port of Ningbo-Zhoushan'],
@@ -400,16 +405,17 @@ const detail={
 'SRC:WB:2025':["Источник: Всемирный банк, оценки 2025 года",'Крыніца: Сусветны банк, ацэнкі 2025 года','Source: World Bank, 2025 estimates'],
 'SRC:WB:2024':["Источник: Всемирный банк, показатель за 2024 год",'Крыніца: Сусветны банк, паказчык за 2024 год','Source: World Bank, 2024 indicator'],
 'SRC:WPP:2024':["Источник: ООН, World Population Prospects 2024; доля населения в возрасте 60 лет и старше",'Крыніца: ААН, World Population Prospects 2024; доля насельніцтва ва ўзросце 60+','Source: UN, World Population Prospects 2024; population aged 60+'],
-'SRC:UNHCR:2026':["Источник: УВКБ ООН, июнь 2026 года",'Крыніца: УВКБ ААН, чэрвень 2026 года','Source: UNHCR, June 2026'],
+'SRC:UNHCR:2026':['Источник: УВКБ ООН, Mid-Year Trends 2026, рис. 4; не включает внутреннее перемещение','Крыніца: УВКБ ААН, Mid-Year Trends 2026, мал. 4; не ўключае ўнутранае перамяшчэнне','Source: UNHCR Mid-Year Trends 2026, Figure 4; excludes internal displacement'],
 'SRC:UNMIG:2024':["Источник: МОМ, World Migration Report 2026, коридоры 2024 года. Линия соединяет центры стран и не показывает точный маршрут",'Крыніца: IOM World Migration Report 2026, калідоры 2024 года. Лінія на глобусе — схема паміж цэнтрамі краін, не дакладны шлях перамяшчэння','Source: IOM World Migration Report 2026, 2024 corridors. Globe line is a schematic link between country centres, not an exact travel path'],
 'SRC:FAO:2024':["Источник: FAOSTAT, данные за 2024 год",'Крыніца: FAOSTAT, 2024 год','Source: FAOSTAT, 2024'],
 'SRC:EIA:2024':["Источник: Управление энергетической информации США, данные за 2024 год",'Крыніца: U.S. Energy Information Administration, 2024 год','Source: U.S. Energy Information Administration, 2024'],
 'SRC:EI:2024':["Источник: Energy Institute, данные за 2024 год",'Крыніца: Energy Institute, 2024 год','Source: Energy Institute, 2024'],
 'SRC:IEA:2024':["Источник: Международное энергетическое агентство, данные за 2024 год",'Крыніца: International Energy Agency, 2024 год','Source: International Energy Agency, 2024'],
 'SRC:EMBER:2024':["Источник: Ember, данные за 2024 год",'Крыніца: Ember, 2024 год','Source: Ember, 2024'],
-'SRC:HYDRO:2025':["Источник: Международная комиссия по большим плотинам; установленная мощность в МВт",'Крыніца: International Commission on Large Dams; магутнасць у МВт','Source: International Commission on Large Dams; capacity in MW'],
+'SRC:HYDRO:2025':['Источник: Itaipu Binacional, сопоставление установленной мощности; не выработка','Крыніца: Itaipu Binacional, параўнанне ўсталяванай магутнасці; не выпрацоўка','Source: Itaipu Binacional, installed capacity; not electricity generation'],
 'SRC:KHNP:KORI':['Источник: Korea Hydro & Nuclear Power. Кори и Сэуль показаны оператором как отдельные площадки.','Крыніца: Korea Hydro & Nuclear Power. Коры і Сэўль паказаны аператарам як асобныя пляцоўкі.','Source: Korea Hydro & Nuclear Power. The operator lists Kori and Saeul as separate sites.'],
 'SRC:KHNP:HANUL':['Источник: Korea Hydro & Nuclear Power; Хануль и Син-Хануль перечислены оператором отдельно.','Крыніца: Korea Hydro & Nuclear Power; Хануль і Сін-Хануль пададзены аператарам асобна.','Source: Korea Hydro & Nuclear Power; Hanul and Shin Hanul are listed separately by the operator.'],
+'SRC:PRIS:NET:2026':['Источник: МАГАТЭ PRIS, станции по серии названий реакторов. Учтены подключённые блоки, включая временно остановленные; исключены окончательно закрытые и неподключённые.','Крыніца: МАГАТЭ PRIS, станцыі паводле серыі назваў рэактараў. Улічаны падлучаныя блокі, у тым ліку часова спыненыя; выключаны канчаткова закрытыя і непадлучаныя.','Source: IAEA PRIS, stations grouped by reactor name series. Grid-connected units are counted, including temporary suspension; permanently shut and unconnected units are excluded.'],
 'SRC:NUCLEAR:2026':["Источник: МАГАТЭ PRIS и данные регуляторов на 16.11.2026. Блок 6 АЭС Касивадзаки-Карива возобновил коммерческую эксплуатацию в апреле 2026 года; блоки 1–5 и 7 были остановлены.",'Крыніца: IAEA PRIS і рэгулятарныя звесткі за 2026 год. Касівадзакі-Карыва: блок 6 аднавіў камерцыйную працу ў красавіку 2026 года; блокі 1–5 і 7 заставаліся спыненымі на 16.11.2026','Source: IAEA PRIS and 2026 regulator data. Kashiwazaki-Kariwa Unit 6 returned to commercial operation in April 2026; Units 1–5 and 7 remained suspended as of 16 Nov 2026'],
 'SRC:USGS:2024':["Источник: Геологическая служба США, Mineral Commodity Summaries 2026, данные за 2024 год",'Крыніца: USGS Mineral Commodity Summaries 2026, даныя за 2024 год','Source: USGS Mineral Commodity Summaries 2026, 2024 data'],
 'SRC:WORLDSTEEL:2024':["Источник: Всемирная ассоциация стали, данные за 2024 год",'Крыніца: World Steel Association, 2024 год','Source: World Steel Association, 2024'],
@@ -476,7 +482,16 @@ const tepco='https://www.tepco.co.jp/en/corpinfo/illustrated/electricity-supply/
 const ember='https://ember-energy.org/data/yearly-electricity-data/';
 const bgs='https://nora.nerc.ac.uk/id/eprint/541620/1/WMP_2020%20to%202024.pdf';
 const iea='https://www.iea.org/files/113a8274-500c-4684-951f-947d25bef3c9/Coal2025.pdf#page=110';
+const ctg='https://www.itaipu.gov.br/contatos/perguntas-frequentes';
+const unctad='https://unctadstat.unctad.org/datacentre/dataviewer/US.ShipBuilding';
+const refugees='https://www.unhcr.org/sites/default/files/docs/default/2026-11/mid-year-trends-report-2026.pdf#page=14';
+const pris='https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/IAEA_World_Nuclear_Reactors/FeatureServer/0';
 const measurements={
+ 'SRC:PRIS:NET:2026':{'АЭС «Касивадзаки-Карива»':[7965,'netMW',pris],'АЭС «Тяньвань»':[7411,'netMW',pris],'АЭС «Брюс»':[6433,'netMW',pris]},
+ 'SRC:HYDRO:2025':{'ГЭС «Три ущелья»':[22500,'hydroMW',ctg],'ГЭС «Байхэтань»':[16000,'hydroMW',ctg],'ГЭС «Итайпу»':[14000,'hydroMW',ctg]},
+ 'SRC:UNCTAD:2024':{'Китай':[54.57,'ships',unctad],'Южная Корея':[28,'ships',unctad],'Япония':[12.6,'ships',unctad]},
+ 'SRC:UNHCR:2026':{'Венесуэла':[6.6,'refugees',refugees],'Украина':[5.2,'refugees',refugees],'Сирия':[5,'refugees',refugees],'Афганистан':[3.3,'refugees',refugees],'Судан':[2.9,'refugees',refugees],'Южный Судан':[2.4,'refugees',refugees]},
+
  'SRC:EMBER:TOTAL:2024':{'Китай':[10025.008,'generation',ember],'США':[4391.02,'generation',ember],'Индия':[2052.667,'generation',ember]},
  'SRC:EMBER:SOLAR:2024':{'Китай':[839.04,'generation',ember],'США':[303.75,'generation',ember],'Индия':[153.167,'generation',ember]},
  'SRC:EMBER:WIND:2024':{'Китай':[997.04,'generation',ember],'США':[451.9,'generation',ember],'Германия':[137.429,'generation',ember]},
@@ -552,6 +567,11 @@ for(const [family,variants] of Object.entries({EMBER:['TOTAL','SOLAR','WIND'],BG
 }
 detail['SRC:WORLDSTEEL:PIGIRON:2024']=detail['SRC:WORLDSTEEL:2024'];
 const units={
+ netMW:[['Суммарная нетто-мощность подключённых блоков','МВт'],['Сумарная нета-магутнасць падлучаных блокаў','МВт'],['Combined net capacity of grid-connected units','MW']],
+ hydroMW:[['Установленная мощность','МВт'],['Усталяваная магутнасць','МВт'],['Installed capacity','MW']],
+ ships:[['Доля валовой вместимости сданных судов','%'],['Доля валавой умяшчальнасці здадзеных суднаў','%'],['Share of delivered vessels by gross tonnage','%']],
+ refugees:[['Беженцы и другие нуждающиеся в международной защите','млн чел.'],['Бежанцы і іншыя асобы, якім патрэбна міжнародная абарона','млн чал.'],['Refugees and others in need of international protection','million people']],
+
  generation:[['Выработка электроэнергии','ТВт·ч'],['Выпрацоўка электраэнергіі','ТВт·г'],['Electricity generation','TWh']],
 
  installed:[['Суммарная проектная мощность','МВт'],['Сумарная праектная магутнасць','МВт'],['Total nameplate capacity','MW']],
@@ -738,7 +758,7 @@ const ecoFacts={
 };
 const contextFacts={
  "Косово": [
-  "Косово провозгласило независимость в 2008 году. Его статус остаётся предметом разногласий; позиция по декларации не равнозначна признанию государства.",
+  "Косово провозгласило независимость в 2008 году. Признание Косова не является всеобщим. Позиция по декларации не равнозначна признанию государства.",
   "Косава абвясціла незалежнасць у 2008 годзе. Яго статус застаецца спрэчным; пазіцыя адносна дэкларацыі не раўназначная прызнанню дзяржавы.",
   "Kosovo declared independence in 2008. Its status remains disputed; a position on the declaration is not the same as recognition of statehood.",
   "https://www.icj-cij.org/case/141"
@@ -756,7 +776,7 @@ const contextFacts={
   "https://moldova.osce.org/mission-to-moldova/105897"
  ],
  "Сомалиленд": [
-  "Сомалиленд провозгласил независимость в 1991 году. Израиль объявил о признании в декабре 2025 года; Африканский союз подтвердил поддержку территориальной целостности Сомали.",
+  "Сомалиленд провозгласил независимость в 1991 году. Израиль объявил о признании 26 декабря 2025 года; Африканский союз подтвердил поддержку территориальной целостности Сомали.",
   "Самаліленд абвясціў незалежнасць у 1991 годзе. Ізраіль абвясціў пра прызнанне ў снежні 2025 года; Афрыканскі саюз пацвердзіў падтрымку тэрытарыяльнай цэласнасці Самалі.",
   "Somaliland declared independence in 1991. Israel announced recognition in December 2025; the African Union reaffirmed its support for Somalia’s territorial integrity.",
   "https://au.int/sw/node/45828"
@@ -792,6 +812,18 @@ Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(n
  const result={info:detail[code]?.[i]||''};
  const context=code.startsWith('ECO:')?ecoFacts[name]:contextFacts[name];
  if(context)Object.assign(result,{description:context[i],url:context[3]});
+ if(code==='SRC:PRIS:NET:2026'){
+  if(name==='АЭС «Касивадзаки-Карива»')result.description=[
+   'Это нетто-мощность всех семи подключённых блоков, а не работающая мощность. Блок 6 вернулся к коммерческой эксплуатации в апреле 2026 года.',
+   'Гэта нета-магутнасць усіх сямі падлучаных блокаў, а не магутнасць у працы. Блок 6 вярнуўся да камерцыйнай эксплуатацыі ў красавіку 2026 года.',
+   'This is the net capacity of all seven grid-connected units, not operating output. Unit 6 resumed commercial operation in April 2026.'
+  ][i];
+  if(name==='АЭС «Тяньвань»')result.description=[
+   'Блок 7 подключён к сети 8 октября 2026 года по сообщению CNNC; ещё не подключённый блок 8 не учтён.',
+   'Блок 7 падлучаны да сеткі 8 кастрычніка 2026 года, паводле CNNC; яшчэ не падлучаны блок 8 не ўлічаны.',
+   'CNNC reports that unit 7 was connected to the grid on 8 October 2026; unconnected unit 8 is not counted.'
+  ][i];
+ }
  if(code.startsWith('SRC:KHNP:'))result.url='https://www.khnp.co.kr/eng/contents.do?key=414';
  if(code==='SRC:SDG:2035')result.url='https://economy.gov.by/uploads/files/NSUR/natsionalnaja-strategija-ustojchivogo-razvitija-respubliki-belarus-na-period-do-2040-goda.pdf';
  if(code==='SRC:PORTS:CARGO:2024'&&name==='Порт Таншань (Цаофэйдянь)')result.description=[

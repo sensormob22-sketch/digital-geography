@@ -115,10 +115,10 @@ export async function auditRelease(browser,base,dir){
     await pick('Минск');
     await page.waitForFunction(()=>document.querySelector('#factIcon img')?.naturalWidth>0);
     await close();
-    await page.locator('[data-grade="7"]').click();
+    await ready(7);
     await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached'});
     await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
-    await page.locator('[data-grade="10"]').click();
+    await ready(10);
     await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
     await metric(ship[i],/789[,.]59.*2024/);
    }

@@ -6,10 +6,10 @@ const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
-assert.equal(program[10].length,62,'Grade 10 must register 62 thematic groups');
+assert.equal(program[10].length,63,'Grade 10 must register 63 thematic groups');
 assert.equal(program[11].length,17,'Grade 11 must register 17 thematic groups');
 const programCount=grade=>program[grade].reduce((n,g)=>n+g[1].split(';').filter(Boolean).length,0);
-assert.equal(programCount(10),219,'Grade 10 must register 219 catalogue records');
+assert.equal(programCount(10),221,'Grade 10 must register 221 catalogue records');
 assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
 const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
 assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
@@ -42,12 +42,14 @@ for(const grade of [10,11]){
   }
  }
 }
-assert.equal(auditedProgramme,285);
+assert.equal(auditedProgramme,287);
 assert.equal(program.card('Германия','SRC:IFR:PRODUCTION:2024','ru').value,31200);
 assert.equal(program.card('Япония','SRC:IFR:2024','en').unit,'install');
 assert.equal(program.card('Япония','SRC:JARA:2024','en').unit,'production');
 assert.equal(program.card('Порт Шанхай','SRC:PORTS:2024','en').unit,'teu');
 assert.equal(program.card('Порт Шанхай','SRC:PORTS:CARGO:2024','en').value,789.59);
+assert.equal(program.card('АЭС «Тяньвань»','SRC:PRIS:NET:2026','en').value,7411);
+assert.deepEqual(grade10Groups.get('Энергетика — крупнейшие АЭС: подключённая нетто-мощность (2026)'),['АЭС «Касивадзаки-Карива»','АЭС «Тяньвань»','АЭС «Брюс»']);
 assert.equal(program.card('Гаити','SRC:WB:HUNGER:2024','en').value,51.4);
 assert.notEqual(programmeTranslations.detail('SRC:WPP:2024','ru'),programmeTranslations.detail('SRC:WB:2024','ru'));
 assert.equal(window.GLOBE_TRANSLATIONS.name('Сомалиленд','en'),'Somaliland');
