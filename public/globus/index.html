@@ -441,7 +441,7 @@ function compileGroups(){
 function all(){return groups.flatMap(g=>g.objects)}
 function visible(){
  if(grade!==8){
-  const search=filter.toLocaleLowerCase(),routeSearch=v=>v.replace(/(?:[-–—→]+|\s+)/g,' ').trim();
+  const search=filter.toLocaleLowerCase(),routeSearch=v=>v.replace(/[-–—→\s]+/g,' ').trim();
   return all().filter(o=>o.name.toLocaleLowerCase().includes(search)||(o.rawType==='Миграционный коридор'&&routeSearch(o.name.toLocaleLowerCase()).includes(routeSearch(search))));
  }
  const normalize=v=>v.normalize('NFKD').toLocaleLowerCase().replace(/\p{M}/gu,'');
