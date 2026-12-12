@@ -310,9 +310,13 @@ try{
  await page.waitForFunction(previous=>Number(document.getElementById('stage').dataset.waterPulse)>previous,firstPulse,{timeout:5000});
  console.log('DESKTOP_RIVER_PULSE_OK',JSON.stringify({firstPulse,desktopWaterLayer}));
  await choose('Байкал');
- await page.waitForFunction(()=>document.getElementById('stage').dataset.activeWater.length>0,{timeout:8000});
+ // The canvas may still report the last painted animation frame when flight first says done.
+ await page.waitForFunction(()=>{
+  const {activeWater,flight,flightZoom,zoom}=document.getElementById('stage').dataset;
+  return /baik|bayk/i.test(activeWater||'')&&flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
+ },null,{timeout:12000});
  const waterZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
- assert(waterZoom>11,'Large selected lake must zoom in based on its outline');
+ assert(waterZoom>11,'Large selected lake must zoom in based on its outline; rendered zoom: '+waterZoom);
  await choose('Гималаи');
  const physical=path.join(dir,'physical_himalayas_ru.jpg');
  await page.screenshot({path:physical,quality:70,type:'jpeg',fullPage:true});
