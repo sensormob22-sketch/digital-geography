@@ -76,7 +76,7 @@ function activeArea(selected,areas,mode){
  return shape;
 }
 function draw(ctx,items,selected,areas,project,zoom,mode='physical'){
- const shape=activeArea(selected,areas,mode);if(!shape)return;
+ const shape=activeArea(selected,areas,mode);if(!shape)return false;
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
  const done=buildPath(ctx,shape,project,zoom);
  if(done.valid){
@@ -90,7 +90,7 @@ function draw(ctx,items,selected,areas,project,zoom,mode='physical'){
   ctx.strokeStyle=color;ctx.lineWidth=3.4;ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.9;ctx.stroke();
  }
- ctx.restore();
+ ctx.restore();return done.valid;
 }
 function distanceToSegment(x,y,a,b){
  const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;
