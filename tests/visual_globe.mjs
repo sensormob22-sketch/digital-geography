@@ -9,6 +9,7 @@ import http from 'node:http';
 import { chromium } from 'playwright';
 import { auditRelease } from './visual_release_audit.mjs';
 import { auditDependentTerritories } from './visual_dependent_territories.mjs';
+import { auditTerritorialProfiles } from './visual_territorial_profiles.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -604,6 +605,7 @@ try{
  page=null;
  await auditRelease(browser,BASE,dir);
  await auditDependentTerritories(browser,BASE);
+ await auditTerritorialProfiles(browser,BASE);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','program-nomenclature.js','territorial-profile-data.js','territorial-profiles.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
 assert.equal(program[10].length,63,'Grade 10 must register 63 thematic groups');
@@ -40,6 +40,29 @@ assert.equal(program.territory('Гибралтарский пролив','Про
 assert.equal(program.territory('Гонконг','Финансовый центр','en'),null);
 assert.equal(program.territory('Неизвестная территория','Зависимая территория','ru'),null);
 assert.equal(program.territory('Гибралтар','Зависимая территория','en').searchAlias,'United Kingdom');
+const territorial=window.GLOBE_TERRITORIAL_PROFILES;
+const handledTypes=new Set(['Зависимая территория','Самопровозглашённое государственное образование']);
+const handledNames=new Set();
+for(const grade of [6,7,8,9,10,11])for(const [,rows] of program[grade]||window.GLOBE_CATALOG[grade]){
+ for(const row of rows.split(';')){
+  const [name,,,type]=row.split('|');
+  const actual=territorial.get(name,type);
+  if(!handledTypes.has(type)){assert.equal(actual,null);continue;}
+  handledNames.add(name);
+  assert(actual&&actual.sources.length>=2,name+' must have a sourced profile');
+  assert(Number.isFinite(actual.center.lat)&&Math.abs(actual.center.lat)<=90&&Number.isFinite(actual.center.lon)&&Math.abs(actual.center.lon)<=180);
+  assert(Number.isFinite(actual.population.value)&&/^\d{4}(?:-\d{2}){0,2}$/.test(actual.population.asOf));
+  for(const lang of ['ru','be','en']){
+   for(const field of ['center','government','structure','currency'])assert(actual[field][lang],name+' '+field+' '+lang);
+   assert(territorial.population(actual,lang).includes(actual.population.asOf.slice(0,4)));
+  }
+  for(const flag of actual.flags)assert(fs.existsSync(path.join(root,'../assets/flags',flag+'.svg')),name+' missing local flag');
+ }
+}
+assert.equal(handledNames.size,11);
+assert.equal(Object.keys(territorial.data).length,11);
+assert.equal(territorial.data['Новая Каледония'].flags.join(','),'fr,nc');
+
 const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
 assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
 assert.deepEqual(grade10Groups.get('Машиностроение — производство промышленных роботов: примеры (2024)'),['Китай','Япония','Германия'],'Grade 10 must include robot-producing countries, not only installation markets');

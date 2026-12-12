@@ -12,3 +12,28 @@ The active catalogue (programme catalogue for grades 10–11, standard catalogue
 | Gibraltar | Administered by the UK; UK and Spanish positions on sovereignty and jurisdiction are not resolved by the 2026 agreement | [UN Treaty Collection](https://treaties-prod.un.org/pages/ViewDetails.aspx?chapter=27&clang=_en&mtdsg_no=XXVII-8&src=TREATY), [UK statement at the UN Fourth Committee](https://www.gov.uk/government/speeches/the-uk-is-committed-to-respecting-and-defending-the-right-of-the-people-of-its-overseas-territories-to-determine-their-own-future-uk-statement-at-the-) |
 
 The physical entry “Остров Гренландия”, the Gibraltar Strait and economic entries such as Hong Kong as a financial centre are not entries of that type. No status is inferred from coordinates or from a similar name. The cards carry no new source links.
+
+## Справки и административные центры
+
+Для семи зависимых территорий и четырёх де-факто образований из каталога
+показаны местный флаг, административный центр, численность населения
+с датой и методом учёта, местное правление, административное деление и
+валюта. Типы учебных записей не менялись. Для Новой Каледонии показаны
+французский и канакский флаги; о практике совместного использования,
+лицензиях и происхождении остальных ассетов см. [TERRITORIAL_FLAGS.md](TERRITORIAL_FLAGS.md).
+
+Центр на карте — отдельный пунсон и подпись, а не изменённая координата
+исходной записи. Камера кадрирует и центр, и исходную точку. Координаты
+центров зависят от картографического источника и не обозначают границы
+муниципалитета или точный адрес учреждения.
+
+Дата и покрытие каждого показателя вынесены в справку. Значения из
+переписей, регистров и административных оценок не сведены к единому
+году. В частности, опубликованные переписи Фолклендских островов и
+Гибралтара старше данных ряда других территорий. Оценка Сомалиленда —
+административный прогноз с территориальными оговорками; данные
+Приднестровья не объединены со статистикой Республики Молдова.
+Флаги и сведения о фактических институтах не выражают позиции о
+международном признании. В карточках нет ссылок на источники; адреса
+переписей, нормативных актов и картографических источников сохранены
+у каждого объекта в `public/globus/territorial-profile-data.js`.
