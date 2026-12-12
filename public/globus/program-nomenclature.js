@@ -847,9 +847,27 @@ Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'mapMetric',{value:funct
  const card=this.card(o.rawName,o.infoCode,lang);
  const values=Array.isArray(card.value)?card.value:[card.value];
  if(!values.length||!values.every(Number.isFinite))return '';
- const fmt=new Intl.NumberFormat(locales[lang]||locales.ru,{maximumFractionDigits:12});
- const unit=card.unit==='herd'?({ru:'голов',be:'галоў',en:'head'}[lang]||'голов'):card.unitLabel;
- return values.map(v=>fmt.format(v)).join(' → ')+(unit?' '+unit:'');
+ // Only raw counts need a multiplier. Other units (e.g. million tonnes
+ // or GWh) already carry their own scale and must keep it.
+ const locale=locales[lang]||locales.ru;
+ const rawCount=['herd','install','production'].includes(card.unit);
+ const rate=['ships','birth','death','natural','machineTools','fibre','index','growth','hunger'].includes(card.unit);
+ const magnitude=Math.max(...values.map(Math.abs));
+ const [divisor,prefix]=rawCount?([
+  [1e9,{ru:' млрд',be:' млрд',en:'bn'}],
+  [1e6,{ru:' млн.',be:' млн',en:'m'}],
+  [1e3,{ru:' тыс.',be:' тыс.',en:'k'}]
+ ].find(([scale])=>magnitude>=scale*.99995)||[1,{}]):[1,{}];
+ const suffix=prefix[lang]||prefix.ru||'';
+ const unit=card.unit==='herd'?({ru:'гол.',be:'галоў',en:'head'}[lang]||'гол.'):card.unitLabel;
+ const format=value=>{
+  const scaled=value/divisor;
+  // Relative rates keep useful precision; no nonzero small value becomes 0.
+  const options=scaled!==0&&Math.abs(scaled)<1
+   ?{maximumSignificantDigits:3}:{maximumFractionDigits:rate?2:1};
+  return new Intl.NumberFormat(locale,options).format(scaled);
+ };
+ return values.map(format).join(' → ')+suffix+(unit?' '+unit:'');
 }});
 
 const T=window.GLOBE_TRANSLATIONS;

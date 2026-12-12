@@ -496,7 +496,7 @@ function labels(){
 }
 const markerMetricCache=new WeakMap();
 function metricForMarker(o){
- if(!o||grade<10)return '';
+ if(!o)return '';
  if(!markerMetricCache.has(o))markerMetricCache.set(o,PROGRAM.mapMetric?.(o,lang)||'');
  return markerMetricCache.get(o);
 }

@@ -56,6 +56,7 @@ export async function auditCountryMetricLabels(browser,base){
     const name=await pick(rawName,code),expected=metric?name+' ('+metric+')':name;
     assert.equal(await frame.locator('#selectedName').textContent(),expected);
     const stage=frame.locator('#stage');
+    await stage.scrollIntoViewIfNeeded();
     const measured=await stage.evaluate((el,target)=>new Promise((resolve,reject)=>{
      const view=el.ownerDocument.defaultView,start=performance.now();
      const done=()=>{
@@ -77,13 +78,14 @@ export async function auditCountryMetricLabels(browser,base){
    }
    const numbers=await frame.locator('html').evaluate((el,values)=>{
     const locale=el.lang==='be'?['be-BY','ru-RU']:el.lang==='en'?'en-GB':'ru-RU';
-    return values.map(v=>new Intl.NumberFormat(locale,{maximumFractionDigits:12}).format(v));
-   },[238180757,29.643,1005.1]);
-   await current('Бразилия','SRC:FAO:CATTLE:2024',numbers[0]+' '+({ru:'голов',be:'галоў',en:'head'}[lang]));
+    return values.map(v=>new Intl.NumberFormat(locale,{maximumFractionDigits:1}).format(v));
+   },[238.2,29.6,1005.1]);
+   await current('Бразилия','SRC:FAO:CATTLE:2024',numbers[0]+({ru:' млн. гол.',be:' млн галоў',en:'m head'}[lang]));
    await current('Бразилия','SRC:FAO:MEAT:2024',numbers[1]+' '+(lang==='en'?'million tonnes':'млн т'));
    await current('Китай','SRC:WORLDSTEEL:CRUDE:2024',numbers[2]+' '+(lang==='en'?'million tonnes':'млн т'));
+   await current('ОАЭ','SRC:WB:DEATH:2024',({ru:'0,972 на 1000 жителей',be:'0,972 на 1000 жыхароў',en:'0.972 per 1,000 residents'})[lang]);
    if(width===320){
-    const reading=await current('Демократическая Республика Конго','SRC:BGS:CU:2024','2.55803 million tonnes');
+    const reading=await current('Демократическая Республика Конго','SRC:BGS:CU:2024','2.6 million tonnes');
     assert(reading.length>1,'Long phone label must wrap rather than shrink');
    }
    await current('Лесото','SRC:CURRICULUM','');
