@@ -41,9 +41,7 @@ export async function auditCountryProfiles(browser,base){
    assert.match(await rows.nth(2).textContent(),/2025/);
    assert.match(await rows.nth(5).textContent(),new RegExp(currency));
    assert(await frame.locator('#factExtra [data-g8-linked="Токио"]').count(),'Grade 8 capital link must remain');
-   const sources=frame.locator('#factExtra .country-profile-sources');
-   await sources.locator('summary').click();
-   assert((await sources.locator('a').count())>=4);
+   assert.equal(await frame.locator('#factPanel a[href]').count(),0);
    await titleOnTop();
    if(lang==='en'){
     await page.goto(base+'/#nomenclature/10');
