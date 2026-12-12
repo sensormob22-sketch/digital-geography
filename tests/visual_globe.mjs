@@ -487,6 +487,8 @@ try{
  assert.match(await page.locator('#factExtra a').first().getAttribute('href'),/belgeocentr/);
  assert.equal(await page.locator('[data-deposit-fact="output"] .deposit-trend > div').count(),5);
  assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/42[\s ]720,9/);
+ assert.doesNotMatch(await page.locator('#factPanel').innerText(),/Источники проверены|Крыніцы правераны|Sources checked|2026-12-11/);
+ assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/Справаздачны год: 2025/);
  assert.match(await page.locator('[data-deposit-fact="reserves"]').innerText(),/не апублікаваны/);
  await page.locator('#factClose').click();
  await depositsToggle.uncheck();

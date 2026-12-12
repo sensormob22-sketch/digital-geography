@@ -168,7 +168,6 @@ function render(root,name,lang){
  }
  metrics('reserves',record.reserves);
  metrics('output',record.output);
- add(root,'p',d.checked+': '+checked).className='map-legend-note';
 }
 window.GLOBE_BELARUS_DEPOSIT_FACTS={get,text,checked,render};
 })();
