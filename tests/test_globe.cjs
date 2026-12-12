@@ -8,6 +8,11 @@ assert.doesNotMatch(globeHtml,/для учебной ориентировки|д
 for(const note of ['Там, где контура нет, показан маркер.','Дзе контуру няма, паказаны маркер.','Objects without outlines have markers.']){
  assert(globeHtml.includes(note),'Missing localized marker guidance: '+note);
 }
+// Removing the generic update reminder must not hide specific methodology notes.
+assert.doesNotMatch(globeHtml,/динамические рейтинги и тематические территории|рэйтынгі трэба абнаўляць|changing rankings need to be kept up to date/i);
+for(const note of ['это не официальный рейтинг ООН 2025 года','не з’яўляюцца афіцыйным рэйтынгам ААН за 2025 год','not the official UN 2025 ranking']){
+ assert(globeHtml.includes(note),'Missing grade 11 methodology note: '+note);
+}
 const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
