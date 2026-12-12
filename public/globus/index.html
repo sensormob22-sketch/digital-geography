@@ -67,7 +67,6 @@
 [data-theme="dark"] .fact-source{color:#d7baff}
 .fact-extra{font-size:12px;line-height:1.55;margin-top:12px;padding:11px 12px;border-radius:10px;background:#f6f1ff;overflow-wrap:anywhere}
 .fact-extra[hidden]{display:none}
-.fact-footnote{font-size:10.5px;color:#81758c;line-height:1.55;margin:12px 0 0}
 .feature-legend summary{font-size:14px;font-weight:800;cursor:pointer;padding:12px 15px}
 .feature-legend .map-legend{position:static;max-width:none;background:transparent;border:0;border-radius:0;color:#302c4c;padding:0 15px 15px;font-size:11px;pointer-events:auto}
 .feature-legend .map-legend-title{font-size:12px}
@@ -88,7 +87,7 @@
 .place.natural-contour .dot{background:#18b1c3;box-shadow:0 0 0 3px #18b1c324}
 
 [data-theme="dark"] .fact-card,[data-theme="dark"] .feature-legend{background:#221a35;color:#f8f2ff;border-color:#4b3e62}
-[data-theme="dark"] .fact-title p,[data-theme="dark"] .fact-meta dt,[data-theme="dark"] .fact-footnote{color:#c9bcd9}
+[data-theme="dark"] .fact-title p,[data-theme="dark"] .fact-meta dt{color:#c9bcd9}
 [data-theme="dark"] .fact-title small{color:#c8afff}
 [data-theme="dark"] .fact-avatar,[data-theme="dark"] .fact-close,[data-theme="dark"] .fact-extra{background:#382b54;color:#f5edff}
 [data-theme="dark"] .fact-meta{border-color:#4b3e62}
@@ -184,7 +183,7 @@ body.geo-no-scroll{overflow:hidden}
 <section class="fact-card" id="factPanel" aria-label="Справка по объекту" hidden>
 <div class="fact-top"><span class="fact-avatar" id="factIcon" aria-hidden="true">🌍</span>
 <div class="fact-title"><small id="factHeading">Справка по объекту</small><h2 id="factName"></h2><p id="factKind"></p></div><button type="button" class="fact-close" id="factClose" aria-label="Закрыть справку">×</button></div>
-<dl class="fact-meta" id="factMeta"></dl><dl class="fact-meta" id="factProgram" hidden></dl><p class="fact-description" id="factDescription"></p><div class="fact-extra" id="factExtra" hidden></div><p class="fact-footnote" id="factFootnote"></p>
+<dl class="fact-meta" id="factMeta"></dl><dl class="fact-meta" id="factProgram" hidden></dl><p class="fact-description" id="factDescription" hidden></p><div class="fact-extra" id="factExtra" hidden></div>
 </section>
 <details class="feature-legend geo-disclosure" id="legendPanel"><summary id="legendTitle">Условные обозначения</summary><div class="map-legend" id="mapLegend" aria-live="polite"></div><div class="map-legend" id="climateBeltsControls" hidden></div><div class="map-legend" id="tectonicControls" hidden></div><div class="map-legend" id="belarusTectonicControls" hidden></div><div class="map-legend" id="belarusLayersControls" hidden></div></details>
 <div class="map-legend deposit-panel" id="belarusDepositsControls" hidden></div>
@@ -303,10 +302,12 @@ function updateLegend(){
   else symbols.push(['g8-dot',words.resource,G8.colors('resource')]);
  }
  symbols.push(['river',labels.river],['lake',labels.lake],['pin',labels.pin],['active',labels.active]);
+ const markerGuide={ru:'Там, где контура нет, показан маркер.',be:'Дзе контуру няма, паказаны маркер.',en:'Objects without outlines have markers.'}[lang];
  const legendNote=mapMode==='physical'?
   (grade===9?'':labels.colorNote+' '+(reliefImage?credit:offline)):
   labels.placeNote+(grade===9?' '+oblastCredit:'');
- $('mapLegend').innerHTML='<div class="map-legend-title">'+escape(mapMode==='physical'&&grade===9?({ru:'Рельеф Беларуси • высоты',be:'Рэльеф Беларусі • вышыні',en:'Belarus elevation zones'}[lang]):mapMode==='physical'?physicalTitle:politicalTitle)+'</div><div class="map-legend-scale">'+palette.map(c=>'<b style="background:'+c+'"></b>').join('')+'</div><div class="map-legend-axis">'+axis.map(z=>'<span>'+escape(z)+'</span>').join('')+'</div><div class="legend-key">'+symbols.map(([kind,label,color])=>'<div class="legend-row"><i class="legend-mark '+kind+'"'+(color?' style="background:'+color+'"':'')+'></i><span>'+escape(label)+'</span></div>').join('')+'</div>'+(legendNote?'<span class="map-legend-note">'+escape(legendNote)+'</span>':'');
+ const legendCaption=[legendNote,markerGuide].filter(Boolean).join(' ');
+ $('mapLegend').innerHTML='<div class="map-legend-title">'+escape(mapMode==='physical'&&grade===9?({ru:'Рельеф Беларуси • высоты',be:'Рэльеф Беларусі • вышыні',en:'Belarus elevation zones'}[lang]):mapMode==='physical'?physicalTitle:politicalTitle)+'</div><div class="map-legend-scale">'+palette.map(c=>'<b style="background:'+c+'"></b>').join('')+'</div><div class="map-legend-axis">'+axis.map(z=>'<span>'+escape(z)+'</span>').join('')+'</div><div class="legend-key">'+symbols.map(([kind,label,color])=>'<div class="legend-row"><i class="legend-mark '+kind+'"'+(color?' style="background:'+color+'"':'')+'></i><span>'+escape(label)+'</span></div>').join('')+'</div>'+(legendCaption?'<span class="map-legend-note">'+escape(legendCaption)+'</span>':'');
  if(activeIntegration) $('mapLegend').insertAdjacentHTML('beforeend',INTEGRATION_MAP.legendHTML(activeIntegration,lang));
  if(chosen?.rawType==='Миграционный коридор'){
   const routeLabel={ru:'Миграционный коридор — схематическая линия',be:'Міграцыйны калідор — схематычная лінія',en:'Migration corridor — schematic line'}[lang];
@@ -320,9 +321,9 @@ function updateLegend(){
  belarusDeposits?.sync();
 }
 const refStrings={
-ru:{urbanPeople:'Численность населения',urbanCenters:'Основные города',urbanNote:'Указанные города — главные центры, а не все населённые пункты. Данные разного года и охвата нельзя напрямую сравнивать.',oblast:'Область',cityPopulation:'Население города',cityPopulationNote:'Население — на 1 января 2026 года (Белстат). Герб: Wikimedia Commons. Минск административно не входит в Минскую область.',territory:'Площадь территории',capital:'Столица',population:'Население',government:'Форма правления',structure:'Тип государственного устройства',countryDescription:'Государство на политической карте мира.',title:'Справка по объекту',legend:'Условные обозначения',topic:'Тематическая группа',type:'Тип объекта',coordinate:'Точка-ориентир',schematic:'Приблизительный учебный контур',marker:'Только точка-ориентир',river:'Реки',lake:'Озёра и водохранилища',naturalContour:'Природные объекты — условные контуры',urbanContour:'Мегалополисы / агломерации — условные контуры',showNatural:'Показывать природные контуры',showUrban:'Показывать городские зоны',physical:'Физическая',political:'Политическая',default:'Объект входит в учебную географическую номенклатуру. На глобусе обозначено примерное положение, а не полный географический контур.',note:'Там, где контура нет, показан маркер.',extra:'Дополнительная информация',close:'Закрыть справку',height:'Высоты суши',depth:'Глубины океана',sea:'Уровень моря',country:'Страны различаются цветом',bound:'Границы государств',pin:'Местоположение объекта',active:'Выбранный объект',colorNote:'Спутниковая карта рельефа и векторные воды. Цвета не обозначают точные отметки высот.',placeNote:'Границы стран взяты из обобщённой геометрии Natural Earth, учебные контуры городских зон — приблизительные.'},
-be:{urbanPeople:'Колькасць насельніцтва',urbanCenters:'Асноўныя гарады',urbanNote:'Названыя гарады — асноўныя цэнтры, не ўсе населеныя пункты. Дадзеныя розных гадоў і ахопу не варта непасрэдна параўноўваць.',oblast:'Вобласць',cityPopulation:'Насельніцтва горада',cityPopulationNote:'Насельніцтва — на 1 студзеня 2026 года (Белстат). Герб: Wikimedia Commons. Мінск адміністрацыйна не ўваходзіць у Мінскую вобласць.',territory:'Плошча тэрыторыі',capital:'Сталіца',population:'Насельніцтва',government:'Форма кіравання',structure:'Тып дзяржаўнага ўладкавання',countryDescription:'Дзяржава на палітычнай карце свету.',title:'Даведка пра аб’ект',legend:'Умоўныя абазначэнні',topic:'Тэматычная група',type:'Тып аб’екта',coordinate:'Кропка-арыенцір',schematic:'Прыблізны вучэбны контур',marker:'Толькі кропка-арыенцір',river:'Рэкі',lake:'Азёры і вадасховішчы',naturalContour:'Прыродныя аб’екты — умоўныя контуры',urbanContour:'Мегалаполісы / агламерацыі — умоўныя контуры',showNatural:'Паказваць прыродныя контуры',showUrban:'Паказваць гарадскія зоны',physical:'Фізічная',political:'Палітычная',default:'Аб’ект уваходзіць у вучэбную геаграфічную наменклатуру. На глобусе паказана прыблізнае становішча, а не поўны геаграфічны контур.',note:'Дзе контуру няма, паказаны маркер.',extra:'Дадатковая інфармацыя',close:'Закрыць даведку',height:'Вышыні сушы',depth:'Глыбіні акіяна',sea:'Узровень мора',country:'Дзяржавы адрозніваюцца колерам',bound:'Межы дзяржаў',pin:'Месцазнаходжанне аб’екта',active:'Выбраны аб’ект',colorNote:'Спадарожнікавая карта рэльефу і вектарныя воды. Колеры не азначаюць дакладных вышынь.',placeNote:'Межы дзяржаў — з абагульненай геаметрыі Natural Earth; вучэбныя контуры гарадскіх зон прыблізныя.'},
-en:{urbanPeople:'Population',urbanCenters:'Principal cities',urbanNote:'Principal centres, not all localities. Counts have different dates and geographic definitions, so are not directly comparable.',oblast:'Region',cityPopulation:'City population',cityPopulationNote:'Population as of 1 January 2026 (Belstat). Coat of arms: Wikimedia Commons. Minsk is separate from Minsk Region.',territory:'Territorial area',capital:'Capital',population:'Population',government:'Form of government',structure:'State structure',countryDescription:'A state on the political map of the world.',title:'About this location',legend:'Map legend',topic:'Topic group',type:'Object type',coordinate:'Reference point',schematic:'Approximate teaching outline',marker:'Reference point only',river:'Rivers',lake:'Lakes and reservoirs',naturalContour:'Natural features — schematic outlines',urbanContour:'Megaregions / agglomerations — schematic outlines',showNatural:'Show natural outlines',showUrban:'Show urban regions',physical:'Physical',political:'Political',default:'This is a location from the school geography catalogue. The globe shows an approximate reference position rather than the object’s geographic outline.',note:'Objects without outlines have markers.',extra:'Additional information',close:'Close information',height:'Land elevations',depth:'Ocean depths',sea:'Sea level',country:'Countries shown in different colors',bound:'Country boundaries',pin:'Location marker',active:'Selected location',colorNote:'Satellite landcover and relief with vector rivers and lakes; colors are not measured elevation values.',placeNote:'Country boundaries are generalized Natural Earth geometry; urban-region outlines are approximate teaching guides.'}
+ru:{urbanPeople:'Численность населения',urbanCenters:'Основные города',oblast:'Область',cityPopulation:'Население города',territory:'Площадь территории',capital:'Столица',population:'Население',government:'Форма правления',structure:'Тип государственного устройства',title:'Справка по объекту',legend:'Условные обозначения',topic:'Тематическая группа',type:'Тип объекта',coordinate:'Точка-ориентир',schematic:'Приблизительный учебный контур',marker:'Только точка-ориентир',river:'Реки',lake:'Озёра и водохранилища',naturalContour:'Природные объекты — условные контуры',urbanContour:'Мегалополисы / агломерации — условные контуры',showNatural:'Показывать природные контуры',showUrban:'Показывать городские зоны',physical:'Физическая',political:'Политическая',extra:'Дополнительная информация',close:'Закрыть справку',height:'Высоты суши',depth:'Глубины океана',sea:'Уровень моря',country:'Страны различаются цветом',bound:'Границы государств',pin:'Местоположение объекта',active:'Выбранный объект',colorNote:'Спутниковая карта рельефа и векторные воды. Цвета не обозначают точные отметки высот.',placeNote:'Границы стран взяты из обобщённой геометрии Natural Earth, учебные контуры городских зон — приблизительные.'},
+be:{urbanPeople:'Колькасць насельніцтва',urbanCenters:'Асноўныя гарады',oblast:'Вобласць',cityPopulation:'Насельніцтва горада',territory:'Плошча тэрыторыі',capital:'Сталіца',population:'Насельніцтва',government:'Форма кіравання',structure:'Тып дзяржаўнага ўладкавання',title:'Даведка пра аб’ект',legend:'Умоўныя абазначэнні',topic:'Тэматычная група',type:'Тып аб’екта',coordinate:'Кропка-арыенцір',schematic:'Прыблізны вучэбны контур',marker:'Толькі кропка-арыенцір',river:'Рэкі',lake:'Азёры і вадасховішчы',naturalContour:'Прыродныя аб’екты — умоўныя контуры',urbanContour:'Мегалаполісы / агламерацыі — умоўныя контуры',showNatural:'Паказваць прыродныя контуры',showUrban:'Паказваць гарадскія зоны',physical:'Фізічная',political:'Палітычная',extra:'Дадатковая інфармацыя',close:'Закрыць даведку',height:'Вышыні сушы',depth:'Глыбіні акіяна',sea:'Узровень мора',country:'Дзяржавы адрозніваюцца колерам',bound:'Межы дзяржаў',pin:'Месцазнаходжанне аб’екта',active:'Выбраны аб’ект',colorNote:'Спадарожнікавая карта рэльефу і вектарныя воды. Колеры не азначаюць дакладных вышынь.',placeNote:'Межы дзяржаў — з абагульненай геаметрыі Natural Earth; вучэбныя контуры гарадскіх зон прыблізныя.'},
+en:{urbanPeople:'Population',urbanCenters:'Principal cities',oblast:'Region',cityPopulation:'City population',territory:'Territorial area',capital:'Capital',population:'Population',government:'Form of government',structure:'State structure',title:'About this location',legend:'Map legend',topic:'Topic group',type:'Object type',coordinate:'Reference point',schematic:'Approximate teaching outline',marker:'Reference point only',river:'Rivers',lake:'Lakes and reservoirs',naturalContour:'Natural features — schematic outlines',urbanContour:'Megaregions / agglomerations — schematic outlines',showNatural:'Show natural outlines',showUrban:'Show urban regions',physical:'Physical',political:'Political',extra:'Additional information',close:'Close information',height:'Land elevations',depth:'Ocean depths',sea:'Sea level',country:'Countries shown in different colors',bound:'Country boundaries',pin:'Location marker',active:'Selected location',colorNote:'Satellite landcover and relief with vector rivers and lakes; colors are not measured elevation values.',placeNote:'Country boundaries are generalized Natural Earth geometry; urban-region outlines are approximate teaching guides.'}
 };
 function referenceURL(...values){
  for(const value of values){
@@ -335,17 +336,6 @@ function referenceURL(...values){
  return '';
 }
 function migrationReference(o){return o?.rawType==='Миграционный коридор';}
-const methodCodes=new Set(['SRC:WPP:2024','SRC:UNHCR:2026','SRC:HYDRO:2025','SRC:KHNP:HANUL','SRC:ASEAN:2026','SRC:SOMALILAND:2026','SRC:SDG:2035','SRC:EEA:2005-2024','SRC:NBS:2024','SRC:JARA:2024','SRC:IFR:PRODUCTION:2024']);
-const sentenceCodes=new Set(['SRC:KHNP:KORI','SRC:PRIS:NET:2026','SRC:NUCLEAR:2026','SRC:WB:NATURAL:2024']);
-function programReferenceInfo(card,o){
- if(migrationReference(o))return '';
- const text=card?.info||'';
- if(!/^(?:Источники?|Крыніцы?|Sources?):/i.test(text))return text;
- // Retain meaningful methodological caveats separated from bibliographic labels.
- if(methodCodes.has(o?.infoCode)&&text.includes(';'))return text.slice(text.indexOf(';')+1).trim();
- if(sentenceCodes.has(o?.infoCode)&&text.includes('. '))return text.slice(text.indexOf('. ')+2).trim();
- return '';
-}
 function renderFact(){
  const panel=$('factPanel');panel.hidden=!chosen;
  if(!chosen)return;
@@ -379,7 +369,7 @@ function renderFact(){
   :country
   ?(country.complete===false?[[d.type,country.kind]]:[[d.territory,country.area],[d.capital,country.capital],[d.population,country.population],[d.government,country.government],[d.structure,country.structure]])
   :city?[[d.type,chosen.type],[d.oblast,city.region],[d.cityPopulation,city.population+' ('+city.populationYear+')']]
-  :urban?[[d.type,chosen.type],[d.urbanPeople,urban.population],[d.urbanCenters,urban.centers]]
+  :urban?[[d.type,chosen.type],[urban.scopeLabel||d.urbanPeople,urban.population],[d.urbanCenters,urban.centers]]
   :deposit?[[d.type,depositWords[deposit.kind]],[depositWords.region,deposit.region[lang]],[depositWords.reference,coords]]
   :regionTect?[[d.type,chosen.type],[d.topic,regionWords[regionTect.kind]],[regionWords.level,regionWords.basement],[regionWords.point,coords]]
   :[[d.type,chosen.type],[d.topic,group],[d.coordinate,coords]];
@@ -388,26 +378,14 @@ function renderFact(){
  const metric=$('factProgram');
  metric.hidden=!programCard?.formatted;
  metric.innerHTML=metric.hidden?'':factRows([[programCard.label,programCard.formatted]]);
- const grade7Outline=grade===7&&AREAS.get?.(chosen.rawName)
-  ?({ru:'На глобусе показаны точка-ориентир и упрощённый учебный контур, а не точные границы.',
-    be:'На глобусе паказаны кропка-арыенцір і спрошчаны вучэбны контур, а не дакладныя межы.',
-    en:'The globe shows a reference point and a simplified classroom outline, not exact boundaries.'}[lang])
-  :null;
  const desc8=grade===8?G8.description?.(chosen,lang):'';
- const tectonicText=grade===7?TECTONIC.wording?.(lang):null;
- const tectonicFact=tectonicText&&(tectonicShape(chosen)
-  ? (chosen.rawType==='Литосферная плита'?tectonicText.plateFact:tectonicText.beltFact)
-  : (chosen.rawType==='Платформа'?tectonicText.platform:null));
- $('factDescription').textContent=country8?d.countryDescription:
-  (deposit?deposit.description[lang]:null)||(regionTect?BY_TECTONIC.localized(regionTect.description,lang):null)||tectonicFact||desc8||programCard?.description||(named9?BY_NAMES.description(chosen.rawName,lang):null)||(!programCard?.formatted?FACTS.get?.(chosen.rawName,lang):null)||(country?d.countryDescription:grade7Outline||d.default);
+ const description=(deposit?deposit.description[lang]:null)||(regionTect?BY_TECTONIC.localized(regionTect.description,lang):null)||desc8||programCard?.description||(named9?BY_NAMES.description(chosen.rawName,lang):null)||(!programCard?.formatted&&!country8?FACTS.get?.(chosen.rawName,lang):null)||'';
+ const descriptionNode=$('factDescription');
+ descriptionNode.textContent=description;
+ descriptionNode.hidden=!description;
  const osmOutline=grade===9?AREAS.get?.(chosen.rawName):null;
- const extra=$('factExtra'),programInfo=programReferenceInfo(programCard,chosen);
- extra.hidden=Boolean(country||city||urban)||!chosen.info||migrationReference(chosen)||Boolean(programCard?.info&&!programInfo);
- extra.textContent='';
- if(programInfo){
-  extra.hidden=false;
-  extra.textContent=programInfo;
- }else if(!extra.hidden)extra.textContent=d.extra+': '+chosen.info;
+ const extra=$('factExtra');extra.hidden=Boolean(country||city||urban||programCard)||!chosen.info;
+ extra.textContent=extra.hidden?'':d.extra+': '+chosen.info;
  function showLinks(list,heading){
   extra.hidden=false;extra.textContent='';
   const title=document.createElement('strong');title.textContent=heading;extra.append(title);
@@ -425,7 +403,6 @@ function renderFact(){
   extra.textContent=osmOutline.attribution;
  }
  if(country8&&country8.cities.length)showLinks(country8.cities,words.related);
- else if(country8){extra.hidden=false;extra.textContent=words.noCities;}
  if(city8)showLinks([{name:city8.country}],words.cityCountry);
  if(deposit){
   const stats=document.createElement('div');stats.className='deposit-fact-details';
@@ -438,8 +415,6 @@ function renderFact(){
   extra.hidden=!outline;
   extra.textContent=outline?'© OpenStreetMap contributors · ODbL':'';
  }
- $('factFootnote').hidden=Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
- $('factFootnote').textContent=osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
  const sourceMineral=grade===8?window.GLOBE_GRADE8_MINERAL_FACTS?.get(chosen.rawName,lang):null;
  const sourceProfile=(country8||country)?window.GLOBE_COUNTRY_PROFILES?.get((country8||country).iso,lang):null;
  const sourceTerritory=window.GLOBE_TERRITORIAL_PROFILES?.get(chosen.rawName,chosen.rawType);
@@ -454,7 +429,7 @@ function renderFact(){
   urban?.source,...(sourceProfile?.sources||[]).map(item=>item.url),
   country&&country.complete!==false?COUNTRIES.source:null,
   city?BY_NAMES.populationLink?.(chosen.rawName):null,named9?.source,
-  regionTect?BY_TECTONIC.source:null,tectonicFact?TECTONIC.paperURL:null,
+  regionTect?BY_TECTONIC.source:null,(tectonicShape(chosen)||grade===7&&chosen.rawType==='Платформа')?TECTONIC.paperURL:null,
   osmOutline?.quality==='osm'?osmOutline.source:null,deposit?.source,
   grade===8&&chosen.rawName===G8.railway?G8.sourceLink:null);
  if(sourceURL){
@@ -462,7 +437,9 @@ function renderFact(){
   link.className='fact-source';link.href=sourceURL;
   link.target='_blank';link.rel='noopener noreferrer';
   link.textContent=({ru:'Источник',be:'Крыніца',en:'Source'})[lang];
-  $('factDescription').append(document.createTextNode(' '),link);
+  const destination=description?descriptionNode:
+   ((!metric.hidden&&metric.querySelector('dd:last-child'))||$('factMeta').querySelector('dd:last-child'));
+  destination?.append(document.createTextNode(' '),link);
  }
 }
 function compileGroups(){
@@ -527,8 +504,8 @@ function labels(){
 function selectedLabel(){
  $('selected').hidden=!chosen;$('hint').classList.toggle('up',!!chosen);
  if(!chosen)return;
- const conciseInfo=grade>=10?programReferenceInfo({info:chosen.info},chosen):chosen.info;
- $('selectedDetail').hidden=!conciseInfo;$('selectedDetail').textContent=conciseInfo;
+ const detail=grade>=10?'':chosen.info;
+ $('selectedDetail').hidden=!detail;$('selectedDetail').textContent=detail;
  $('selectedKind').textContent=chosen.type;$('selectedName').textContent=chosen.name;
  $('selectedCoords').textContent=Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
 }

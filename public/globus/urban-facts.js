@@ -45,6 +45,12 @@ const text={
  be:{people:'млн чал.',noYear:'год ацэнкі не пазначаны',metro:'Вучэбная ацэнка з наменклатуры 11 класа; не параўноўваць з абноўленымі рэйтынгамі ААН.',unMetro:'ААН, World Urbanization Prospects 2025, табліца A4; метадалогія Degree of Urbanization. Паказчык адносіцца да бесперапыннай гарадской зоны, а не да адміністрацыйных межаў муніцыпалітэта.',historical:'Гістарычная ацэнка пазначанага года; сучасныя межы і насельніцтва могуць адрознівацца.',informal:'Прыблізная ацэнка; адзінай афіцыйнай мяжы мегалопаліса няма.',regional:'Ахоп: увесь рэгіён дэльты Янцзы (41 горад), не толькі суцэльная гарадская забудова.',greaterBay:'Ахоп: афіцыйная тэрыторыя Вялікага заліва Гуандун–Ганконг–Макаа, а не толькі суцэльная забудова дэльты.',sumThree:'Сума трох буйных агламерацый (Сан-Паўлу, Рыа, Кампінас), ніжні арыенцір, НЕ ўсё насельніцтва Сан-Рыа.'},
  en:{people:'million people',noYear:'estimate year unspecified',metro:'Teaching estimate from the grade 11 catalogue; not comparable with updated UN rankings.',unMetro:'UN World Urbanization Prospects 2025, table A4; Degree of Urbanization method. The figure refers to the contiguous urban area, not the municipality’s administrative boundary.',historical:'Historical figure for the stated year; current population and boundaries may differ.',informal:'Indicative estimate; this megalopolis has no single official boundary.',regional:'Scope: the full 41-city Yangtze River Delta region, not just contiguous urban fabric.',greaterBay:'Scope: the official Guangdong–Hong Kong–Macao Greater Bay Area, not only the contiguous delta.',sumThree:'Sum of three major metros (São Paulo, Rio, Campinas), a lower-bound indicator, NOT the full San-Rio corridor.'}
 };
+// Object-specific qualifiers belong to the value label, not a generic note.
+const scopeLabels={
+ ru:{un:'Население непрерывной городской зоны',regional:'Население региона дельты Янцзы (41 город)',greaterBay:'Население района Большого залива',sumThree:'Население трёх агломераций'},
+ be:{un:'Насельніцтва бесперапыннай гарадской зоны',regional:'Насельніцтва рэгіёна дэльты Янцзы (41 горад)',greaterBay:'Насельніцтва раёна Вялікага заліва',sumThree:'Насельніцтва трох агламерацый'},
+ en:{un:'Population of the contiguous urban area',regional:'Population of the Yangtze Delta region (41 cities)',greaterBay:'Population of the Greater Bay Area',sumThree:'Combined population of three metro areas'}
+};
 function get(name,lang,rawType=''){
  const r=indexed.get(name);if(!r)return null;
  lang=['ru','be','en'].includes(lang)?lang:'ru';
@@ -58,12 +64,12 @@ function get(name,lang,rawType=''){
   const n=r[8]==='un'?r[5]:(match?.[1]||row?.[3]?.match(/≈\s*(\d+(?:[.,]\d+)?)\s*млн/i)?.[1]||r[5]);
   if(!n)return null;
   const un=r[8]==='un';
-  return {population:'≈ '+n+' '+t.people,centers:r[i],note:un?t.unMetro:t.metro,kind:'metro',source:un?r[7]:'Educational grade 11 catalogue',year:un?r[6]:null};
+  return {population:'≈ '+n+' '+t.people+(un?' ('+r[6]+')':''),centers:r[i],scopeLabel:scopeLabels[lang][r[8]],note:un?t.unMetro:t.metro,kind:'metro',source:un?r[7]:'Educational grade 11 catalogue',year:un?r[6]:null};
  }
  const value=new Intl.NumberFormat(lang==='be'?'be-BY':lang==='en'?'en-US':'ru-RU',{maximumFractionDigits:2}).format(r[5]);
  const prefix=r[8]==='greaterBay'?(lang==='ru'?'более ':lang==='be'?'больш за ':'over '):'≈ ';
  return {population:prefix+value+' '+t.people+(r[6]?' ('+r[6]+')':''),
-  centers:r[i],kind:'mega',year:r[6],source:r[7],note:t[r[8]]};
+  centers:r[i],scopeLabel:scopeLabels[lang][r[8]],kind:'mega',year:r[6],source:r[7],note:t[r[8]]};
 }
 window.GLOBE_URBAN_FACTS={get,names:()=>rows.map(r=>r[0]),sources:rows.filter(r=>r[1]==='mega').map(r=>r[7])};
 })();

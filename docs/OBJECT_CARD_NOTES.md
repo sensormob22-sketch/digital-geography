@@ -1,0 +1,7 @@
+# Object-card editorial policy
+Cards retain facts, dates, numeric values and units, the actual population/production scope, and navigation to linked objects. They do not repeat catalogue workflow, map generalisation, data-source methodology, or a general comparability warning. A missing description does not produce a placeholder.
+
+- The active programme and standard catalogues share a renderer for grades 6–11. The source and methodology fields still exist in the relevant data modules. The long source captions are not displayed in either the card or the selected-object overlay. Map legends are unchanged.
+- The UN World Urbanization Prospects 2025 Table A4 source and Degree of Urbanization definition remain as metadata in `urban-facts.js`. For Jakarta, Tokyo and Delhi the cards now name the contiguous urban area and show 2025 on the value itself. The Yangtze Delta, Greater Bay Area and San–Rio numbers also retain their actual scope in the metric label.
+- Country statistics, city data, the grade 8 linked-place buttons, and the grade 9 deposit chronology and metrics are retained. The register does not give a usable oil-only total or date-confirmed present reserve balance for certain deposits. No new figures are inferred.
+- Object-specific political status, actual geographic context and qualifications essential to understand a statistic are retained. Explicit OpenStreetMap attribution and map legends are not generic methodology blocks.

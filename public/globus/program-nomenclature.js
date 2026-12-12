@@ -636,9 +636,9 @@ const ecoFacts={
   "https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/how-volcanoes-form-2/"
  ],
  "Гималайский горный пояс": [
-  "Столкновение Индийской и Евразийской плит поднимает горы и вызывает землетрясения. Маркер показывает часть горного пояса.",
-  "Сутыкненне Індыйскай і Еўразійскай пліт узнімае горы і выклікае землетрасенні. Маркер паказвае частку горнага пояса.",
-  "Collision between the Indian and Eurasian plates uplifts mountains and causes earthquakes. The marker indicates part of the range.",
+  "Столкновение Индийской и Евразийской плит поднимает горы и вызывает землетрясения.",
+  "Сутыкненне Індыйскай і Еўразійскай пліт узнімае горы і выклікае землетрасенні.",
+  "Collision between the Indian and Eurasian plates uplifts mountains and causes earthquakes.",
   "https://www.bgs.ac.uk/discovering-geology/plate-tectonics/"
  ],
  "Арктика": [
@@ -668,7 +668,7 @@ const ecoFacts={
  "Антарктида — озоновая дыра": [
   "Разрушение озона в стратосфере усиливается весной Южного полушария. Размер и форма озоновой дыры меняются; точка не обозначает её границу.",
   "Разбурэнне азону ў стратасферы ўзмацняецца вясной Паўднёвага паўшар’я. Памер і форма азонавай дзіркі змяняюцца; кропка не паказвае яе мяжу.",
-  "Stratospheric ozone depletion intensifies in Southern Hemisphere spring. The ozone hole varies in size and shape; the marker is not a boundary.",
+  "Stratospheric ozone depletion intensifies in Southern Hemisphere spring. The ozone hole varies in size and shape.",
   "https://science.nasa.gov/earth/climate-change/ozone-layer/2026-ozone-hole/"
  ],
  "Аральское море": [
@@ -746,7 +746,7 @@ const ecoFacts={
  "Амазония — обезлесение и изменение землепользования": [
   "Преобразование лесов в пастбища и пашню — один из главных факторов обезлесения Амазонии. Маркер указывает на регион, а не участок свежей вырубки.",
   "Пераўтварэнне лясоў у пашы і раллю — адзін з галоўных фактараў абязлесення Амазоніі. Маркер паказвае рэгіён, а не ўчастак свежай высечкі.",
-  "Conversion of forest to pasture and cropland is a major driver of Amazon deforestation. The marker represents the region, not a particular clearing.",
+  "Conversion of forest to pasture and cropland is a major driver of Amazon deforestation.",
   "https://digitallibrary.un.org/record/3972346/files/GLO_Full_Report_low_res.pdf"
  ],
  "Центральная Азия — деградация почв": [
@@ -772,7 +772,7 @@ const contextFacts={
  "Приднестровье": [
   "В переговорах ОБСЕ предполагается особый статус Приднестровья в международно признанных границах Республики Молдова. Маркер показывает регион, а не государственную границу.",
   "На перамовах АБСЕ прадугледжваецца асаблівы статус Прыднястроўя ў міжнародна прызнаных межах Рэспублікі Малдова. Маркер паказвае рэгіён, а не дзяржаўную мяжу.",
-  "The OSCE settlement framework envisages special status for Transnistria within Moldova’s internationally recognised borders. The marker denotes the region, not a state border.",
+  "The OSCE settlement framework envisages special status for Transnistria within Moldova’s internationally recognised borders.",
   "https://moldova.osce.org/mission-to-moldova/105897"
  ],
  "Сомалиленд": [
@@ -788,9 +788,9 @@ const contextFacts={
   "https://www.consilium.europa.eu/en/press/press-releases/2023/06/30/european-council-conclusions-on-china-30-june-2023/"
  ],
  "Корейский конфликт": [
-  "Соглашение 1953 года — перемирие, а не мирный договор. Точка условно показывает район разделения полуострова.",
-  "Пагадненне 1953 года — перамір’е, а не мірны дагавор. Кропка ўмоўна паказвае раён падзелу паўвострава.",
-  "The 1953 agreement was an armistice, not a peace treaty. The marker shows the approximate area of the peninsula’s division.",
+  "Соглашение 1953 года — перемирие, а не мирный договор.",
+  "Пагадненне 1953 года — перамір’е, а не мірны дагавор.",
+  "The 1953 agreement was an armistice, not a peace treaty.",
   "https://peacemaker.un.org/en/node/9209"
  ],
  "Индо-пакистанский конфликт": [

@@ -14,13 +14,11 @@ for(const note of ['это не официальный рейтинг ООН 202
  assert(globeHtml.includes(note),'Missing grade 11 methodology note: '+note);
 }
 const sourceHelpers=globeHtml.slice(globeHtml.indexOf('function referenceURL('),globeHtml.indexOf('function renderFact('));
-const sourceTests=vm.runInNewContext(sourceHelpers+'\n({referenceURL,programReferenceInfo});',{URL});
+const sourceTests=vm.runInNewContext(sourceHelpers+'\n({referenceURL});',{URL});
 assert.equal(sourceTests.referenceURL('no source','/relative','javascript:alert(1)','https://example.edu/data'),'https://example.edu/data');
 assert.equal(sourceTests.referenceURL('https://user@example.edu/data','https://','javascript:alert(1)'),'');
-assert.equal(sourceTests.programReferenceInfo({info:'Source: IOM, long bibliography'},{rawType:'Миграционный коридор'}),'');
-assert.equal(sourceTests.programReferenceInfo({info:'Source: UNHCR; excludes internal displacement'},{infoCode:'SRC:UNHCR:2026'}),'excludes internal displacement');
 assert.match(globeHtml,/link\.className='fact-source';link\.href=sourceURL;/);
-assert.match(globeHtml,/\$\('factDescription'\)\.append\(document\.createTextNode\(' '\),link\)/);
+assert.match(globeHtml,/destination\?\.append\(document\.createTextNode\(' '\),link\)/);
 
 const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
@@ -119,7 +117,7 @@ assert(html.includes('country-facts.js'),'Country profiles need script import');
 assert(html.includes('belarus-cities.js')&&html.includes('belarus-regions.js'),'Belarus city and region layers must load');
 assert(html.includes('belarus-view.js')&&html.includes('urban-facts.js'),'Belarus camera and urban settlement assets must load');
 assert(html.includes('const city9=grade===9&&Boolean(BELARUS_CITIES'),'Cities must use gentle school atlas framing');
-assert(html.includes('const rows=country')&&html.includes('[d.urbanPeople,urban.population]')&&html.includes('[d.urbanCenters,urban.centers]'),'Agglomerations and megalopolises must show population and constituent cities');
+assert(html.includes('const rows=country')&&html.includes('[urban.scopeLabel||d.urbanPeople,urban.population]')&&html.includes('[d.urbanCenters,urban.centers]'),'Agglomerations and megalopolises must show population and constituent cities');
 
 assert(html.includes('const helpText={')&&html.includes('updateHelp()'),'RU/BE/EN user guidance required');
 assert(html.includes('function mapFor(o)')&&html.includes('visibleMap()'),'Map-specific object separation required');
@@ -524,6 +522,16 @@ assert(view.fit(960,800,null,.75).zoom>9,'Fallback Belarus view must work offlin
 const allUrban=new Set();
 for(const [heading,entries] of catalog[11])if(/агломераци|мегалополис|Москва/i.test(heading)){
  for(const row of entries.split(';'))allUrban.add(row.split('|')[0]);
+}
+assert(!html.includes('id="factFootnote"')&&!html.includes('programCard?.info'),'Generic note and source-method paragraph must not render in cards');
+assert(html.includes('descriptionNode.hidden=!description'),'Empty cards must not use a generic prose placeholder');
+for(const name of ['Джакарта','Токио','Дели']){
+ for(const lang of ['ru','be','en']){
+  const info=urban.get(name,lang);
+  assert.match(info.population,/2025/);
+  assert.ok(info.scopeLabel,name+' must retain the statistical coverage in the metric label');
+  assert.doesNotMatch(facts.get(name,lang),/Degree of Urbanization/);
+ }
 }
 // Grade 10 adds Jakarta as the current UN WUP 2025 largest agglomeration.
 allUrban.add('Джакарта');

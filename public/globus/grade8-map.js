@@ -12,7 +12,6 @@ const names={
  be:{all:'Усе аб’екты',filter:'Катэгорыя аб’ектаў',country:'Дзяржавы',city:'Сталіцы і эканамічныя цэнтры',resource:'Мінеральныя рэсурсы',industry:'Прамысловасць і транспарт',related:'Сталіца і эканамічныя цэнтры',capital:'Сталіца',economic:'Эканамічны цэнтр',noCities:'У зыходным спісе гарады не пазначаны.',cityCountry:'Дзяржава',point:'Вучэбны арыенцір, не мяжа раёна.',rail:'Лінія паказвае рэальны маршрут Масква — Уладзівасток. Контур спрошчаны для вучэбнага глобуса.',delhi:'У пераліку пазначаны Дэлі. Месцазнаходжанне сталіцы адносіцца да Нью-Дэлі.',pretoria:'У школьным пераліку асноўны сталічны арыенцір ПАР — Прэторыя.',cape:'У пераліку горад паказаны як эканамічны цэнтр; Кейптаўн таксама з’яўляецца заканадаўчай сталіцай ПАР.',industryNote:'Горад уключаны ў агульную групу цэнтраў хімічнай і лясной прамысловасці; асобная спецыялізацыя не пазначана.',westSiberia:'Аб’ект адносіцца да сусветнай і расійскай тэматыкі; у каталогу паказаны адзін раз.',countryNote:'Вучэбная даведка: пазначаны толькі гарады з пераліку. Плошча, насельніцтва і дзяржаўны лад не прыводзяцца.'},
  en:{all:'All locations',filter:'Location category',country:'Countries',city:'Capitals and economic centres',resource:'Mineral resources',industry:'Industry and transport',related:'Capital and economic centres',capital:'Capital',economic:'Economic centre',noCities:'The source list does not specify any cities.',cityCountry:'Country',point:'Classroom reference point, not the regional boundary.',rail:'The line follows the actual Moscow–Vladivostok route, simplified for the classroom globe.',delhi:'The list gives Delhi. The national-capital marker is at New Delhi.',pretoria:'The school list uses Pretoria as South Africa’s primary capital reference.',cape:'The list includes Cape Town as an economic centre; it is also South Africa’s legislative capital.',industryNote:'The city belongs to the combined chemical and forest industries group; individual specialisation is not specified in the list.',westSiberia:'This location belongs to both world and Russia themes and is listed only once.',countryNote:'Classroom reference: only cities named in the school list are shown. Area, population and system of government are not included.'},
 };
-const sharedIndustryGroup=new Set(['Соликамск','Березники','Омск','Архангельск','Братск']);
 const railAnchors=[{lon:37.65679,lat:55.77754},{lon:104.2598,lat:52.283},{lon:131.88171,lat:43.11172}];
 const capitalOverride={name:'Нью-Дели',be:'Нью-Дэлі',en:'New Delhi',lat:28.600023,lon:77.19998};
 const wording=lang=>names[lang]||names.ru;
@@ -31,15 +30,18 @@ function groupFilter(o,filter){
  const t=type(o.rawType||'');
  return filter==='city'?(t==='capital'||t==='economic'):filter==='industry'?['rail','port','industry'].includes(t):t===filter;
 }
+const cardFacts={
+ ru:{rail:'Железнодорожная магистраль Москва — Владивосток.',delhi:'Столица Индии — Нью-Дели.',pretoria:'Претория — административная столица ЮАР.',cape:'Кейптаун — законодательная столица ЮАР.'},
+ be:{rail:'Чыгуначная магістраль Масква — Уладзівасток.',delhi:'Сталіца Індыі — Нью-Дэлі.',pretoria:'Прэторыя — адміністрацыйная сталіца ПАР.',cape:'Кейптаўн — заканадаўчая сталіца ПАР.'},
+ en:{rail:'Railway from Moscow to Vladivostok.',delhi:'New Delhi is the capital of India.',pretoria:'Pretoria is South Africa’s administrative capital.',cape:'Cape Town is South Africa’s legislative capital.'}
+};
 function description(o,lang){
- const d=wording(lang),n=o.rawName;
+ const d=cardFacts[lang]||cardFacts.ru,n=o.rawName;
  if(n===railway)return d.rail;
  if(n==='Дели')return d.delhi;
  if(n==='Претория')return d.pretoria;
  if(n==='Кейптаун')return d.cape;
- if(n==='Западно-Сибирская нефтегазоносная провинция')return d.westSiberia;
- if(sharedIndustryGroup.has(n))return d.industryNote;
- return regionalTypes.has(o.rawType)?d.point:'';
+ return '';
 }
 let route=null,pending=null;
 function loadRoute(){

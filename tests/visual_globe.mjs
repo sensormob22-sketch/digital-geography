@@ -365,7 +365,10 @@ try{
  assert.equal(await page.locator('html').getAttribute('lang'),'ru','Grade 10 test must use Russian labels');
  await choose('Джакарта');
  assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
- assert.match(await page.locator('#factFootnote').innerText(),/World Urbanization Prospects 2025/);
+ assert.equal(await page.locator('#factFootnote').count(),0);
+ assert.match(await page.locator('#factMeta').innerText(),/41[.,]914.*2025/);
+ assert.match(await page.locator('#factMeta').innerText(),/Население непрерывной городской зоны/);
+ assert.doesNotMatch(await page.locator('#factPanel').innerText(),/Degree of Urbanization|Данные разного года/);
  await choose('Токио');
  assert.match(await page.locator('#factMeta').innerText(),/33[.,]413/);
  await choose('Дели');
@@ -484,7 +487,7 @@ try{
  await page.locator('#stage[data-belarus-deposit-areas="1"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#belarusDepositsControls .deposit-key img').count(),4);
  assert.equal(await page.locator('#belarusDepositsControls a').count(),0,'Mineral-symbol source link belongs in documentation');
- assert.equal(await page.locator('#mapLegend .map-legend-note').count(),0,'Belarus relief legend should not show the technical note');
+ assert.doesNotMatch(await page.locator('#mapLegend').innerText(),/Mapzen|Natural Earth|Спадарожнікавая карта/,'Belarus relief legend should not show the technical note');
  assert.deepEqual(await page.locator('#mapLegend .map-legend-axis span').allTextContents(),['~80 м','~200 м','~350 м']);
  await choose('Старобінскае');
  const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));

@@ -25,18 +25,18 @@ const catalogue=[
 ];
 const place=new Map(catalogue.map(row=>[row[0],{lat:row[1],lon:row[2],type:row[3],source:row[5]}]));
 const descriptions={
- 'Долгое':['Озеро Глубокского района, не одноимённая деревня. Точка находится в акватории.',
-  'Возера Глыбоцкага раёна, а не аднайменная вёска. Кропка знаходзіцца ў акваторыі.',
-  'The lake in Hlybokaye District, not the village of the same name. The point lies within the lake.'],
+ 'Долгое':['Озеро Глубокского района, не одноимённая деревня.',
+  'Возера Глыбоцкага раёна, а не аднайменная вёска.',
+  'The lake in Hlybokaye District, not the village of the same name.'],
  'Августовский канал':['Точка у шлюза Домбровка на белорусском участке канала.',
   'Кропка каля шлюза Дамброўка на беларускім участку канала.',
   'The point marks Dambrouka Lock on the Belarusian section of the canal.'],
  'Ельня':['Республиканский заказник и Рамсарское водно-болотное угодье в Витебской области.',
   'Рэспубліканскі заказнік і Рамсарскае водна-балотнае ўгоддзе ў Віцебскай вобласці.',
   'A national nature reserve and Ramsar wetland in Vitebsk Region.'],
- 'Минская агломерация':['Минск и связанные с ним пригородные населённые пункты. Точка показывает ядро. Список официальных городов-спутников не определяет границы агломерации.',
-  'Мінск і звязаныя з ім прыгарадныя населеныя пункты. Кропка паказвае ядро. Спіс афіцыйных гарадоў-спадарожнікаў не вызначае межы агламерацыі.',
-  'Minsk and the surrounding settlements linked to it. The point marks the core. The list of officially designated satellite towns does not define the metropolitan boundary.']
+ 'Минская агломерация':['Минск и связанные с ним пригородные населённые пункты.',
+  'Мінск і звязаныя з ім прыгарадныя населеныя пункты.',
+  'Minsk and the surrounding settlements linked to it.']
 };
 const labels={
  ru:['Источник местоположения','Численность: Белстат на 1 января 2026 года'],

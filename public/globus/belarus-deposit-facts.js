@@ -10,9 +10,9 @@ const outputURL=id=>'https://mineral-map.belgeocentr.by/ajax/form.php?form_id=ob
 const thousand=triple('тыс. т','тыс. т','thousand t');
 const series=(id,measure,values)=>values.map((value,i)=>({asOf:String(2021+i),value,
  unit:thousand,measure,type:null,scope:'field',source:outputURL(id)}));
-const potash=triple('Калийные соли','Калійныя солі','Potash salts');
-const salt=triple('Каменная соль','Каменная соль','Rock salt');
-const dolomite=triple('Доломит','Даламіт','Dolomite');
+const potash=triple('Добыча калийных солей','Здабыча калійных солей','Potash salts extracted');
+const salt=triple('Добыча каменной соли','Здабыча каменнай солі','Rock salt extracted');
+const dolomite=triple('Добыча доломита','Здабыча даламіту','Dolomite extracted');
 const oilHistory='https://vunivere.ru/work35089';
 const ostashHistory='https://ru.scribd.com/document/499597036/inzhenernaya-praktika-2013-08';
 const kaliHistory='https://belaruskali.by/company/history/';
@@ -142,7 +142,6 @@ function render(root,name,lang){
   const eligible=entries.filter(e=>e.scope==='field').sort((a,b)=>b.asOf.localeCompare(a.asOf));
   if(!eligible.length){
    add(section,'p',key==='reserves'?localized(missingReserves):d.missing);
-   add(section,'p',localized(key==='reserves'?registerCaveat:oilCaveat));
    if(key==='reserves'&&archive[name]){
     const a=archive[name];
     row(add(section,'ul'),localized(archiveLabel)+':',
@@ -158,10 +157,7 @@ function render(root,name,lang){
     (key==='reserves'?d.asOf:d.year)+': '+entry.asOf,d.field].filter(Boolean).join(' · ');
    row(values,localized(entry.measure)+':',fields);
   }
-  if(key==='output'&&['Старобинское','Петриковское','Мозырское','Руба'].includes(name)){
-   const hint=['Старобинское','Петриковское'].includes(name)?unitCaveat:name==='Руба'?dolomiteCaveat:saltCaveat;
-   add(section,'p',localized(hint));
-  }
+
  }
  metrics('reserves',record.reserves);
  metrics('output',record.output);
