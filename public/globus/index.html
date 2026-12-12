@@ -144,7 +144,7 @@ body.geo-no-scroll{overflow:hidden}
 .legend-mark.tectonic-dot{width:12px;height:12px;border:1px solid #273247;margin:0 6px}
 #globeSidebar:has(#legendPanel[open] #tectonicControls:not([hidden])){overflow-y:auto;scrollbar-width:thin}
 /* Keep the extended legend reachable within the fixed-height globe sidebar. */
-#globeSidebar:has(#legendPanel[open] #climateBeltsControls:not([hidden])){overflow-y:auto;scrollbar-width:thin}
+#clobeSidebar:has(#climateBeltsPanel:not([hidden])){overflow-y:auto;scrollbar-width:thin}
 #belarusLayersControls[hidden]{display:none!important}
 #globeSidebar:has(#legendPanel[open] #belarusLayersControls:not([hidden])){overflow-y:auto;scrollbar-width:thin}
 .deposit-panel[hidden],.deposit-panel [hidden]{display:none!important}
@@ -184,7 +184,8 @@ body.geo-no-scroll{overflow:hidden}
 <div class="fact-title"><small id="factHeading">Справка по объекту</small><h2 id="factName"></h2><p id="factKind"></p></div><button type="button" class="fact-close" id="factClose" aria-label="Закрыть справку">×</button></div>
 <dl class="fact-meta" id="factMeta"></dl><dl class="fact-meta" id="factProgram" hidden></dl><p class="fact-description" id="factDescription"></p><div class="fact-extra" id="factExtra" hidden></div><p class="fact-footnote" id="factFootnote"></p>
 </section>
-<details class="feature-legend geo-disclosure" id="legendPanel"><summary id="legendTitle">Условные обозначения</summary><div class="map-legend" id="mapLegend" aria-live="polite"></div><div class="map-legend" id="climateBeltsControls" hidden></div><div class="map-legend" id="tectonicControls" hidden></div><div class="map-legend" id="belarusTectonicControls" hidden></div><div class="map-legend" id="belarusLayersControls" hidden></div></details>
+<details class="feature-legend geo-disclosure" id="legendPanel"><summary id="legendTitle">Условные обозначения</summary><div class="map-legend" id="mapLegend" aria-live="polite"></div><div class="map-legend" id="tectonicControls" hidden></div><div class="map-legend" id="belarusTectonicControls" hidden></div><div class="map-legend" id="belarusLayersControls" hidden></div></details>
+<details class="feature-legend geo-disclosure" id="climateBeltsPanel" hidden><summary id="climateBeltsTitle">Климатические пояса</summary><div class="map-legend" id="climateBeltsControls" hidden></div></details>
 <div class="map-legend deposit-panel" id="belarusDepositsControls" hidden></div>
 </aside>
 </main>
@@ -1067,6 +1068,7 @@ document.addEventListener('fullscreenchange',syncFullscreen);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('globeLayout').classList.contains('is-fullscreen')){$('globeLayout').classList.remove('is-fullscreen');syncFullscreen()}});
 new ResizeObserver(resize).observe($('stage'));
 $('legendPanel').addEventListener('toggle',()=>requestAnimationFrame(resize));
+$('climateBeltsPanel').addEventListener('toggle',()=>requestAnimationFrame(resize));
 window.addEventListener('resize',resize);
 const climateBelts=window.GLOBE_CLIMATE_BELTS?.controls($('climateBeltsControls'),()=>({grade,mode:mapMode,lang}),redraw);
 const tectonic=TECTONIC.controls?.($('tectonicControls'),()=>{

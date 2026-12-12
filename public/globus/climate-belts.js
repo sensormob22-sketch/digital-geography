@@ -60,11 +60,12 @@ function draw(ctx,data,w,h,zoom,lon,lat){
 }
 const source='https://tsamsonov.github.io/arcgis-course/map-design-climates.html';
 const labels={
- ru:['Климатические пояса (по Алисову)','Границы обобщены для учебной карты (шаг сетки 1°).','Источник: Т. Самсонов, упражнение 3 (CC0)','Не удалось загрузить климатический слой.','Экваториальный','Субэкваториальный','Тропический','Субтропический','Умеренный','Субарктический / субантарктический','Арктический / антарктический'],
- be:['Кліматычныя паясы (паводле Алісава)','Межы абагульнены для вучэбнай карты (крок сеткі 1°).','Крыніца: Т. Самсонаў, практыкаванне 3 (CC0)','Не ўдалося загрузіць кліматычны слой.','Экватарыяльны','Субэкватарыяльны','Трапічны','Субтрапічны','Умераны','Субарктычны / субантарктычны','Арктычны / антарктычны'],
- en:['Climate belts (Alisov)','Boundaries are generalized for the classroom (1° grid).','Source: T. Samsonov, exercise 3 (CC0)','Could not load the climate layer.','Equatorial','Subequatorial','Tropical','Subtropical','Temperate','Subarctic / subantarctic','Arctic / Antarctic']
+ ru:['Показывать на глобусе','Границы обобщены для учебной карты (шаг сетки 1°).','Источник: Т. Самсонов, упражнение 3 (CC0)','Не удалось загрузить климатический слой.','Экваториальный','Субэкваториальный','Тропический','Субтропический','Умеренный','Субарктический / субантарктический','Арктический / антарктический'],
+ be:['Паказваць на глобусе','Межы абагульнены для вучэбнай карты (крок сеткі 1°).','Крыніца: Т. Самсонаў, практыкаванне 3 (CC0)','Не ўдалося загрузіць кліматычны слой.','Экватарыяльны','Субэкватарыяльны','Трапічны','Субтрапічны','Умераны','Субарктычны / субантарктычны','Арктычны / антарктычны'],
+ en:['Show on globe','Boundaries are generalized for the classroom (1° grid).','Source: T. Samsonov, exercise 3 (CC0)','Could not load the climate layer.','Equatorial','Subequatorial','Tropical','Subtropical','Temperate','Subarctic / subantarctic','Arctic / Antarctic']
 };
 function controls(root,state,redraw){
+ const section=root.closest('#climateBeltsPanel');
  const el=(name,cls)=>Object.assign(document.createElement(name),cls?{className:cls}:{});
  const box=el('input');box.type='checkbox';box.id='climateBeltsToggle';
  const title=el('span'),label=el('label','legend-row');label.append(box,title);
@@ -78,6 +79,7 @@ function controls(root,state,redraw){
  const visible=()=>{const {grade,mode}=state();return grade===7&&mode==='physical';};
  function sync(){
   const activeHere=visible();
+  if(section)section.hidden=!activeHere;
   root.hidden=!activeHere;
   if(activeHere&&!label.isConnected)root.append(label,info,status);
   else if(!activeHere&&root.childNodes.length)root.replaceChildren();
