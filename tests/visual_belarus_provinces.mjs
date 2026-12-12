@@ -89,7 +89,7 @@ export async function auditBelarusProvinces(browser,base,only=null){
     const gesture=globe.locator('#gesture'),pos={position:{x:candidate.x,y:candidate.y}};
     if(mobile)await gesture.tap(pos);else await gesture.click(pos);
     await globe.locator('#stage[data-selected-province="'+code+'"]').waitFor();
-    assert.equal(await globe.locator('#factName').textContent(),name);
+    assert.equal(await globe.locator('#factName').textContent(),provinceName,'Map click must open the selected province: '+code);
     console.log('BELARUS_PROVINCE_SELECTION_OK',code,lang,width,offline?'offline':'online');
    }
 
