@@ -2,6 +2,12 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
+// Remove only the generic outline warning; leave the practical marker guidance intact.
+const globeHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.doesNotMatch(globeHtml,/для учебной ориентировки|для вымярэння плошчаў|не вымярэння плошчаў|must not be used for measuring areas/i);
+for(const note of ['Там, где контура нет, показан маркер.','Дзе контуру няма, паказаны маркер.','Objects without outlines have markers.']){
+ assert(globeHtml.includes(note),'Missing localized marker guidance: '+note);
+}
 const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
