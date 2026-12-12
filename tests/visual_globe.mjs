@@ -103,13 +103,18 @@ try{
  await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
  assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);
 
- if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ const climatePanel=page.locator('#climateBeltsPanel');
+ await climatePanel.waitFor({state:'visible'});
+ assert.equal(await climatePanel.evaluate(el=>el.open),false,'Climate belts disclosure should start closed');
+ await climatePanel.locator('summary').click();
  const climateToggle=page.locator('#climateBeltsToggle');
  assert(!await climateToggle.isChecked(),'Climate belts should start off');
  await climateToggle.check();
  await page.locator('#climateBeltsControls[data-active="true"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
  await climateToggle.uncheck();
+ await page.locator('#climateBeltsControls[data-active="false"]').waitFor();
+ assert.equal(await page.locator('#climateBeltsKey').isVisible(),false,'Turning climate belts off must hide their key');
  await open('/globus/index.html?grade=8&lang=ru');
  assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
  assert.equal(await page.locator('#groups button.place').count(),161);
