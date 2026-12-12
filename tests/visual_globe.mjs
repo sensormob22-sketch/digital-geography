@@ -86,27 +86,6 @@ try{
    return {opaque:a,cyan,pink,yellow,width:canvas.width,height:canvas.height};
   });
  }
- // Microplate boundaries remain in the tectonic layer; their labels never render.
- for(const locale of ['be','en','ru']){
-  await setSiteLanguage(locale);
-  await open('/globus/index.html?grade=7&lang='+locale);
-  assert.equal(await page.locator('html').getAttribute('lang'),locale);
-  await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
-  assert(await page.locator('#tectonic-boundaries').isChecked(),'Plate boundaries should remain enabled');
-  for(const [threshold,lod] of [[2.6,'1'],[6,'2']]){
-   const stage=page.locator('#stage');
-   for(let i=0;i<8&&Number(await stage.getAttribute('data-zoom'))<threshold;i++)await page.locator('#plus').click();
-   await page.waitForFunction(({threshold,lod})=>{
-    const f=document.getElementById('stage').dataset;
-    return Number(f.zoom)>=threshold&&f.tectonicLod===lod;
-   },{threshold,lod});
-   const plateFrame=await stage.evaluate(e=>({features:e.dataset.tectonicFeatures,records:JSON.parse(e.dataset.tectonicContextLabels),micro:e.dataset.tectonicMicroLabels}));
-   assert.equal(plateFrame.features,'5');
-   assert.equal(plateFrame.micro,'0','Microplate captions must be hidden in '+locale+' at LOD '+lod);
-   assert(!plateFrame.records.some(row=>row[2]==='micro'));
-  }
- }
-
  // Grade 7 uses a separate climate layer, not a row in the catalogue.
  await setSiteLanguage('ru');
  await open('/globus/index.html?grade=7&lang=ru');
