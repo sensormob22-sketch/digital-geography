@@ -196,6 +196,12 @@ for(const [name,group] of Object.entries(grade7.required))
  assert.equal(rows7.get(name)?.group,group,'Supplied grade 7 feature missing or misgrouped: '+name);
 const scope7=new Set([...grade7.legacy.map(row=>row.split('|')[0]),...Object.keys(grade7.required)]);
 assert.equal(rows7.size,scope7.size,'Grade 7 must not introduce placeholder or unnamed features');
+assert.equal(rows7.get('Мыс Бен-Секка')?.group,'Африка');
+assert.equal(mapFor({rawName:'Мыс Бен-Секка',rawType:'Мыс'}),'physical');
+assert.equal(translations.name('Мыс Бен-Секка','be'),'Мыс Бен-Сека');
+assert.equal(translations.name('Мыс Бен-Секка','en'),'Ras Ben Sakka');
+assert(!rows7.has('Мыс Зелёный'),'Cap-Vert must no longer appear in Grade 7');
+assert(catalog[8].some(([,rows])=>rows.split(';').includes('Мыс Зелёный|14.73|-17.5|Мыс')),'Grade 8 Cap-Vert must stay unchanged');
 const tectCtx=vm.createContext({window:{}});
 for(const f of ['vendor/globe-geodesy.js','tectonic-layer.js'])
  vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),tectCtx,{filename:f});

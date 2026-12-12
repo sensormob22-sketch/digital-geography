@@ -11,6 +11,9 @@
 
 ## Картография и источники
 
+- В группе «Африка» мыс Зелёный заменён мысом Бен-Секка (Тунис): [школьная номенклатура, § 8](https://pedskarbonka.by/geography/7/8), [описание мыса](https://snl.no/Ras_ben_Sakka), [точка-ориентир 37.34698° с. ш., 9.75461° в. д.](https://en.wikipedia.org/wiki/Ras_ben_Sakka). Использована точка именованного объекта, а не отдельная отметка [Рас-Энгела](https://www.tap.info.tn/en/Focus-Regions/19200034-ras-angela). В 8-м классе мыс Зелёный сохранён.
+
+
 - [Natural Earth 1:10m Physical Vectors](https://www.naturalearthdata.com/downloads/10m-physical-vectors/), общественное достояние: регионы суши, морские регионы, озёра и речные оси. Файл grade7-areas.js добавляет 64 упрощённых контура только для 7-го класса. Сохранены имеющиеся контуры. Для Японских и Больших Зондских островов показаны основные острова, а не условная внешняя оболочка архипелага. Контуры пригодны для учебного ориентирования, не для измерения площади, навигации или указания юридических границ.
 - [GEBCO Gazetteer](https://www.gebco.net/data-products/undersea-feature-names) для наименований и ориентиров дна (Sunda Trench 3017, Chile Trench 592, Canada Basin 471); [NOAA JetStream](https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents) для направлений и ориентиров основных течений. Мозамбикское течение здесь традиционное учебное название: в проливе меняются потоки и вихри, [см. наблюдения](https://doi.org/10.1029/2009JC005875).
 - Тектонические ориентиры: [USGS и Smithsonian, карта мира](https://pubs.usgs.gov/imap/2800/); [USGS, континентальные корни](https://escweb.wr.usgs.gov/share/mooney/2003_EPSL_ContinentalRoots.pdf). Для платформ, поясов, течений и других объектов без подходящего контура показаны точки-ориентиры. Границы не реконструировались по одной координате.
