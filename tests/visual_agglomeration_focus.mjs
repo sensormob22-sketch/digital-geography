@@ -1,17 +1,11 @@
 /* Run against the locally served Astro build: node tests/visual_agglomeration_focus.mjs http://127.0.0.1:4189 */
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { pathToFileURL } from 'node:url';
 
-const base = process.argv[2];
-assert(base, 'A local Astro build URL is required');
 const mins = 'Минская агломерация', delhi = 'Дели', jakarta = 'Джакарта';
-const browser = await chromium.launch({
-  ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader'],
-});
-try {
+export async function auditAgglomerationFocus(browser, base, filter = null) {
   const variants = [['desktop', 1365, false], ['mobile-offline', 390, false], ['desktop-fixture', 1365, true], ['mobile-offline-fixture', 390, true]];
-  const filter = process.env.AGGLOMERATION_FOCUS_VARIANT;
+  assert(!filter || variants.some(([mode]) => mode === filter), 'Unknown browser audit variant: ' + filter);
   for (const [mode, width, suppliedMinskGeometry] of variants.filter(([mode]) => !filter || filter === mode)) {
     const mobile = width === 390;
     const context = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
@@ -130,6 +124,19 @@ try {
       await context.close();
     }
   }
-} finally {
-  await browser.close();
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const base = process.argv[2];
+  assert(base, 'A local Astro build URL is required');
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({
+    ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader'],
+  });
+  try {
+    await auditAgglomerationFocus(browser, base, process.env.AGGLOMERATION_FOCUS_VARIANT);
+  } finally {
+    await browser.close();
+  }
 }
