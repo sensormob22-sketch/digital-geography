@@ -9,6 +9,7 @@ import http from 'node:http';
 import { chromium } from 'playwright';
 import { auditCountryFlags } from './visual_country_flags.mjs';
 import { auditCountryProfiles } from './visual_country_profiles.mjs';
+import { auditSelectedOverlay } from './visual_selected_overlay.mjs';
 import { auditRelease } from './visual_release_audit.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
@@ -605,6 +606,7 @@ try{
  page=null;
  await auditCountryProfiles(browser,BASE);
  await auditCountryFlags(browser,BASE,dir);
+ await auditSelectedOverlay(browser,BASE);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
