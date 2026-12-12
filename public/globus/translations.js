@@ -3,6 +3,38 @@
 (function(){
 'use strict';
 const source=`
+Браславские гряды|Браслаўскія грады|Braslaw Ridges
+Витебская возвышенность|Віцебскае ўзвышша|Vitebsk Upland
+Мозырская гряда|Мазырская града|Mazyr Ridge
+Нарочано-Вилейская равнина|Нарачана-Вілейская раўніна|Narach–Vileyka Plain
+Лидская равнина|Лідская раўніна|Lida Plain
+Полоцкая низменность|Полацкая нізіна|Polatsk Lowland
+Дривяты|Дрывяты|Dryviaty
+Долгое|Доўгае|Douhaje
+Заславское водохранилище|Заслаўскае вадасховішча|Zaslawye Reservoir
+Днепровско-Бугский канал|Дняпроўска-Бугскі канал|Dnieper–Bug Canal
+Августовский канал|Аўгустоўскі канал|Augustów Canal
+Налибокский|Налібоцкі|Naliboki Reserve
+Ельня|Ельня|Yelnya Reserve
+Новополоцк|Наваполацк|Navapolatsk
+Лида|Ліда|Lida
+Молодечно|Маладзечна|Maladzechna
+Жодино|Жодзіна|Zhodzina
+Минская агломерация|Мінская агламерацыя|Minsk Agglomeration
+Речицкое|Рэчыцкае|Rechytsa
+Осташковичское|Асташкавіцкае|Astashkavichy
+Старобинское|Старобінскае|Starobin
+Петриковское|Петрыкаўскае|Petrykaw
+Мозырское|Мазырскае|Mazyr
+Руба|Руба|Ruba
+Украинский щит|Украінскі шчыт|Ukrainian Shield
+Белорусская антеклиза|Беларуская антэкліза|Belarusian Anteclise
+Воронежская антеклиза|Варонежская антэкліза|Voronezh Anteclise
+Оршанская впадина|Аршанская ўпадзіна|Orsha Depression
+Припятский прогиб|Прыпяцкі прагін|Pripyat Trough
+Жлобинская седловина|Жлобінская седлавіна|Zhlobin Saddle
+Полесская седловина|Палеская седлавіна|Polesie Saddle
+Микашевичско-Житковичский выступ|Мікашэвіцка-Жыткавіцкі выступ|Mikashevichi–Zhitkovichi Basement Uplift
 Евразия|Еўразія|Eurasia
 Африка|Афрыка|Africa
 Северная Америка|Паўночная Амерыка|North America
@@ -43,7 +75,7 @@ const source=`
 Волга|Волга|Volga River
 Енисей|Енісей|Yenisei River
 Байкал|Байкал|Lake Baikal
-Каспийское море-озеро|Каспійскае мора-возера|Caspian Sea
+Каспийское море|Каспійскае мора|Caspian Sea
 Виктория|Вікторыя|Lake Victoria
 Впадина Конго|Упадзіна Конга|Congo Basin
 Пустыня Сахара|Пустыня Сахара|Sahara Desert
@@ -184,10 +216,265 @@ const source=`
 Бангладеш|Бангладэш|Bangladesh
 Нигерия|Нігерыя|Nigeria
 Норвегия|Нарвегія|Norway
+Атлас|Атлас|Atlas Mountains
+Массив Винсон|Масіў Вінсан|Vinson Massif
+Везувий|Везувій|Mount Vesuvius
+Гекла|Гекла|Hekla
+Ключевская Сопка|Ключэўская Сопка|Klyuchevskaya Sopka
+Лаврентийская возвышенность|Лаўрэнційскае ўзвышша|Laurentian Upland
+Впадина Гхор|Упадзіна Гхор|Ghor Depression
+Срединно-Атлантический хребет|Сярэдзінна-Атлантычны хрыбет|Mid-Atlantic Ridge
+Марианский желоб|Марыянскі жолаб|Mariana Trench
+Северо-Восточная котловина|Паўночна-Усходняя катлавіна|Northeast Pacific Basin
+Тихоокеанское вулканическое (огненное) кольцо|Ціхаакіянскае вулканічнае (вогненнае) кальцо|Pacific Ring of Fire
+Гвинейский залив|Гвінейскі заліў|Gulf of Guinea
+Гольфстрим|Гальфстрым|Gulf Stream
+Течение Западных ветров|Цячэнне Заходніх вятроў|West Wind Drift
+Западно-Сибирский артезианский бассейн|Заходне-Сібірскі артэзіянскі басейн|West Siberian Artesian Basin
+Конго|Конга|Congo River
+Муррей|Мурэй|Murray River
+Мертвое море|Мёртвае мора|Dead Sea
+Водопад Анхель|Вадаспад Анхель|Angel Falls
+Ледник Федченко|Ледавік Федчанкі|Fedchenko Glacier
+Васюганские болота|Васюганскія балоты|Vasyugan Swamps
+
+Австралийская платформа|Аўстралійская платформа|Australian Platform
+Аденский залив|Адэнскі заліў|Gulf of Aden
+Альпийско-Гималайский складчатый пояс|Альпійска-Гімалайскі складкавы пояс|Alpine–Himalayan Orogenic Belt
+Аляскинское течение|Аляскінскае цячэнне|Alaska Current
+Амур|Амур|Amur River
+Антарктическая платформа|Антарктычная платформа|East Antarctic Platform
+Антарктические Анды|Антарктычныя Анды|Antarctic Andes
+Антарктический полуостров|Антарктычны паўвостраў|Antarctic Peninsula
+Аппалачи|Апалачы|Appalachian Mountains
+Аравийская платформа|Аравійская платформа|Arabian Platform
+Аравийское море|Аравійскае мора|Arabian Sea
+Бенгельское течение|Бенгельскае цячэнне|Benguela Current
+Берингово море|Берынгава мора|Bering Sea
+Бискайский залив|Біскайскі заліў|Bay of Biscay
+Большая пустыня Виктория|Вялікая пустыня Вікторыя|Great Victoria Desert
+Большие Зондские острова|Вялікія Зондскія астравы|Greater Sunda Islands
+Большое Медвежье озеро|Вялікае Мядзведжае возера|Great Bear Lake
+Большое Солёное озеро|Вялікае Салёнае возера|Great Salt Lake
+Большой Австралийский залив|Вялікі Аўстралійскі заліў|Great Australian Bight
+Большой Бассейн|Вялікі Басейн|Great Basin
+Бразильское плоскогорье|Бразільскае пласкагор’е|Brazilian Highlands
+Бразильское течение|Бразільскае цячэнне|Brazil Current
+Великая Китайская равнина|Вялікая Кітайская раўніна|North China Plain
+Великие равнины|Вялікія раўніны|Great Plains
+Водопад Игуасу|Вадаспад Ігуасу|Iguazú Falls
+Восточно-Африканское плоскогорье|Усходне-Афрыканскае пласкагор’е|East African Plateau
+Восточно-Европейская платформа|Усходне-Еўрапейская платформа|East European Platform
+Впадина Бентли|Упадзіна Бентлі|Bentley Subglacial Trench
+Впадина Долина Смерти|Упадзіна Даліна Смерці|Death Valley
+Впадина озера Ассаль|Упадзіна возера Асаль|Lake Assal Depression
+Вулкан Камерун|Вулкан Камерун|Mount Cameroon
+Вулкан Килауэа|Вулкан Кілаўэа|Kīlauea
+Вулкан Котопахи|Вулкан Катапахі|Cotopaxi
+Вулкан Орисаба|Вулкан Арысаба|Pico de Orizaba
+Вулкан Фудзияма|Вулкан Фудзіяма|Mount Fuji
+Гавайские острова|Гавайскія астравы|Hawaiian Islands
+Гвианское плоскогорье|Гвіянскае пласкагор’е|Guiana Highlands
+Гора Косцюшко|Гара Касцюшкі|Mount Kosciuszko
+Гудзонов залив|Гудзонаў заліў|Hudson Bay
+Девисов пролив|Дэвісавы праліў|Davis Strait
+Драконовы горы|Драконавы горы|Drakensberg
+Дунай|Дунай|Danube
+Евразийская литосферная плита|Еўразійская літасферная пліта|Eurasian Plate
+Залив Аляска|Заліў Аляска|Gulf of Alaska
+Залив Карпентария|Заліў Карпентарыя|Gulf of Carpentaria
+Залив Ла-Плата|Заліў Ла-Плата|Río de la Plata
+Западно-Австралийское плоскогорье|Заходне-Аўстралійскае пласкагор’е|Western Plateau
+Западно-Сибирская плита|Заходне-Сібірская пліта|West Siberian Plate (platform)
+Зондский жёлоб|Зондскі жолаб|Sunda Trench
+Индо-Гангская низменность|Інда-Гангская нізіна|Indo-Gangetic Plain
+Индостанская платформа|Індастанская платформа|Indian Platform
+Калифорнийское течение|Каліфарнійскае цячэнне|California Current
+Канадская котловина|Канадская катлавіна|Canada Basin
+Канадский Арктический архипелаг|Канадскі Арктычны архіпелаг|Canadian Arctic Archipelago
+Капские горы|Капскія горы|Cape Fold Mountains
+Карибское море|Карыбскае мора|Caribbean Sea
+Карпаты|Карпаты|Carpathian Mountains
+Лабрадорское течение|Лабрадорскае цячэнне|Labrador Current
+Лаплатская низменность|Лаплацкая нізіна|La Plata Lowlands
+Лена|Лена|Lena River
+Мексиканское нагорье|Мексіканскае нагор’е|Mexican Plateau
+Мозамбикский пролив|Мазамбікскі праліў|Mozambique Channel
+Мозамбикское течение|Мазамбікскае цячэнне|Mozambique Current
+Море Росса|Мора Роса|Ross Sea
+Море Уэдделла|Мора Уэдэла|Weddell Sea
+Ниагарский водопад|Ніягарскі вадаспад|Niagara Falls
+Новая Гвинея|Новая Гвінея|New Guinea
+Новая Зеландия|Новая Зеландыя|New Zealand
+Озеро Восток|Возера Усход|Lake Vostok
+Озеро Танганьика|Возера Танганьіка|Lake Tanganyika
+Остров Великобритания|Востраў Вялікабрытанія|Great Britain
+Остров Гренландия|Востраў Грэнландыя|Greenland
+Остров Исландия|Востраў Ісландыя|Iceland
+Остров Огненная Земля|Востраў Вогненная Зямля|Isla Grande de Tierra del Fuego
+Охотское море|Ахоцкае мора|Sea of Okhotsk
+Памир|Памір|Pamir Mountains
+Персидский залив|Персідскі заліў|Persian Gulf
+Перуанское течение|Перуанскае цячэнне|Humboldt Current
+Пиренеи|Пірэнеі|Pyrenees
+Пиренейский полуостров|Пірэнейскі паўвостраў|Iberian Peninsula
+Плоскогорье Декан|Пласкагор'е Дэкан|Deccan Plateau
+Полуостров Арнем-Ленд|Паўвостраў Арнем-Ленд|Arnhem Land Peninsula
+Полуостров Индокитай|Паўвостраў Індакітай|Indochinese Peninsula
+Полуостров Индостан|Паўвостраў Індастан|Indian Peninsula
+Полуостров Кейп-Йорк|Паўвостраў Кейп-Ёрк|Cape York Peninsula
+Полуостров Лабрадор|Паўвостраў Лабрадор|Labrador Peninsula
+Полуостров Сомали|Паўвостраў Самалі|Somali Peninsula
+Прикаспийская низменность|Прыкаспійская нізіна|Caspian Depression
+Пролив Босфор|Праліў Басфор|Bosporus Strait
+Пролив Дрейка|Праліў Дрэйка|Drake Passage
+Пустыня Атакама|Пустыня Атакама|Atacama Desert
+Пустыня Гоби|Пустыня Гобі|Gobi Desert
+Пустыня Намиб|Пустыня Наміб|Namib Desert
+Пустыня Руб-эль-Хали|Пустыня Руб-эль-Халі|Rub’ al Khali
+Река Дарлинг|Рака Дарлінг|Darling River
+Река Колорадо|Рака Каларада|Colorado River
+Река Купер-Крик|Рака Купер-Крык|Cooper Creek
+Река Нигер|Рака Нігер|Niger River
+Река Ориноко|Рака Арынока|Orinoco River
+Река Святого Лаврентия|Рака Святога Лаўрэнція|St. Lawrence River
+Река Юкон|Рака Юкан|Yukon River
+Северное Пассатное течение|Паўночнае Пасатнае цячэнне|North Equatorial Current
+Северо-Американская платформа|Паўночна-Амерыканская платформа|North American Platform
+Северо-Атлантическое течение|Паўночна-Атлантычнае цячэнне|North Atlantic Current
+Скалистые горы|Скалістыя горы|Rocky Mountains
+Скандинавский полуостров|Скандынаўскі паўвостраў|Scandinavian Peninsula
+Суэцкий канал|Суэцкі канал|Suez Canal
+Тасмания|Тасманія|Tasmania
+Течение Куросио|Цячэнне Курасіа|Kuroshio Current
+Тихоокеанская литосферная плита|Ціхаакіянская літасферная пліта|Pacific Plate
+Тихоокеанский складчатый пояс|Ціхаакіянскі складкавы пояс|Circum-Pacific Orogenic Belt
+Трансантарктические горы|Трансантарктычныя горы|Transantarctic Mountains
+Тянь-Шань|Цянь-Шань|Tian Shan
+Урало-Монгольский складчатый пояс|Урала-Мангольскі складкавы пояс|Ural–Mongol Fold Belt
+Центральные равнины|Цэнтральныя раўніны|Central Lowland
+Чилийский жёлоб|Чылійскі жолаб|Chile Trench
+Шельфовый ледник Росса|Шэльфавы ледавік Роса|Ross Ice Shelf
+Эфиопское нагорье|Эфіопскае нагор’е|Ethiopian Highlands
+Южно-Американская платформа|Паўднёва-Амерыканская платформа|South American Platform
+Южно-Китайское море|Паўднёва-Кітайскае мора|South China Sea
+Южное Пассатное течение|Паўднёвае Пасатнае цячэнне|South Equatorial Current
+Японские острова|Японскія астравы|Japanese Archipelago
+Австралийский Союз|Аўстралійскі Саюз|Commonwealth of Australia
+Азербайджан|Азербайджан|Azerbaijan
+Александрия|Александрыя|Alexandria
+Алжир|Алжыр|Algeria
+Аппалачский угольный бассейн|Апалачскі вугальны басейн|Appalachian Coal Basin
+Аргентина|Аргенціна|Argentina
+Армения|Арменія|Armenia
+Архангельск|Архангельск|Arkhangelsk
+Астана|Астана|Astana
+Афины|Афіны|Athens
+Ашхабад|Ашхабад|Ashgabat
+Баку|Баку|Baku
+Березники|Беразнікі|Berezniki
+Берлин|Берлін|Berlin
+Бишкек|Бішкек|Bishkek
+Богота|Багата|Bogotá
+Бразилиа|Бразіліа|Brasília
+Братск|Братск|Bratsk
+Буэнос-Айрес|Буэнас-Айрэс|Buenos Aires
+Варшава|Варшава|Warsaw
+Вашингтон|Вашынгтон|Washington, D.C.
+Великобритания|Вялікабрытанія|United Kingdom
+Веллингтон|Велінгтан|Wellington
+Вильнюс|Вільнюс|Vilnius
+Волго-Уральская нефтегазоносная провинция|Волга-Уральская нафтагазаносная правінцыя|Volga–Ural Petroleum Province
+Греция|Грэцыя|Greece
+Грузия|Грузія|Georgia
+Дания|Данія|Denmark
+Душанбе|Душанбэ|Dushanbe
+Египет|Егіпет|Egypt
+Ереван|Ерэван|Yerevan
+Западно-Африканская нефтегазоносная провинция|Заходне-Афрыканская нафтагазаносная правінцыя|West African Petroleum Province
+Западно-Сибирская нефтегазоносная провинция|Заходне-Сібірская нафтагазаносная правінцыя|West Siberian Petroleum Province
+Испания|Іспанія|Spain
+Италия|Італія|Italy
+Йоханнесбург|Ёханэсбург|Johannesburg
+Казань|Казань|Kazan
+Казахстан|Казахстан|Kazakhstan
+Калининград|Калінінград|Kaliningrad
+Канберра|Канбера|Canberra
+Канско-Ачинский буроугольный бассейн|Канска-Ачынскі буравугальны басейн|Kansk–Achinsk Lignite Basin
+Каражас|Каражас|Carajás
+Кейптаун|Кейптаўн|Cape Town
+Киев|Кіеў|Kyiv
+Колумбия|Калумбія|Colombia
+Копенгаген|Капенгаген|Copenhagen
+Кыргызстан|Кыргызстан|Kyrgyzstan
+Латвия|Латвія|Latvia
+Лима|Ліма|Lima
+Лиссабон|Лісабон|Lisbon
+Литва|Літва|Lithuania
+Лондон|Лондан|London
+Лос-Анджелес|Лос-Анджэлес|Los Angeles
+Мадрид|Мадрыд|Madrid
+Мексика|Мексіка|Mexico
+Мексиканская нефтегазоносная провинция|Мексіканская нафтагазаносная правінцыя|Gulf of Mexico Petroleum Province
+Мельбурн|Мельбурн|Melbourne
+Монреаль|Манрэаль|Montreal
+Мумбаи|Мумбаі|Mumbai
+Мурманск|Мурманск|Murmansk
+Набережные Челны|Набярэжныя Чаўны|Naberezhnye Chelny
+Нефтегазоносная провинция Персидского залива|Нафтагазаносная правінцыя Персідскага заліва|Persian Gulf Petroleum Province
+Нефтегазоносная провинция Северного моря|Нафтагазаносная правінцыя Паўночнага мора|North Sea Petroleum Province
+Нижний Новгород|Ніжні Ноўгарад|Nizhny Novgorod
+Новороссийск|Наварасійск|Novorossiysk
+Норильск|Нарыльск|Norilsk
+Омск|Омск|Omsk
+Осло|Осла|Oslo
+Оттава|Атава|Ottawa
+Париж|Парыж|Paris
+Перу|Перу|Peru
+Печорский угольный бассейн|Пячорскі вугальны басейн|Pechora Coal Basin
+Польша|Польшча|Poland
+Португалия|Партугалія|Portugal
+Претория|Прэторыя|Pretoria
+Рига|Рыга|Riga
+Рим|Рым|Rome
+Рио-де-Жанейро|Рыа-дэ-Жанейра|Rio de Janeiro
+Сан-Франциско|Сан-Францыска|San Francisco
+Сантьяго|Сант’яга|Santiago
+Сибирская металлургическая база|Сібірская металургічная база|Siberian Metallurgical Base
+Сидней|Сіднэй|Sydney
+Соликамск|Салікамск|Solikamsk
+Стокгольм|Стакгольм|Stockholm
+Таджикистан|Таджыкістан|Tajikistan
+Таллин|Талін|Tallinn
+Ташкент|Ташкент|Tashkent
+Тбилиси|Тбілісі|Tbilisi
+Тимано-Печорская нефтегазоносная провинция|Цімана-Пячорская нафтагазаносная правінцыя|Timan–Pechora Petroleum Province
+Тольятти|Тальяці|Tolyatti
+Торонто|Таронта|Toronto
+Транссибирская железнодорожная магистраль|Транссібірская чыгуначная магістраль|Trans-Siberian Railway
+Тунгусский угольный бассейн|Тунгускі вугальны басейн|Tunguska Coal Basin
+Туркменистан|Туркменістан|Turkmenistan
+Узбекистан|Узбекістан|Uzbekistan
+Украина|Украіна|Ukraine
+Уральская металлургическая база|Уральская металургічная база|Ural Metallurgical Base
+Урукум|Урукум|Urucum
+Финляндия|Фінляндыя|Finland
+Франция|Францыя|France
+Хамерсли|Хамерслі|Hamersley
+Хельсинки|Хельсінкі|Helsinki
+Центральная металлургическая база|Цэнтральная металургічная база|Central Metallurgical Base
+Чили|Чылі|Chile
+Швеция|Швецыя|Sweden
+Эстония|Эстонія|Estonia
+ЮАР|ПАР|South Africa
 `.trim();
 const names={be:Object.create(null),en:Object.create(null)};
 for(const row of source.split('\n')){const [ru,be,en]=row.split('|');if(ru&&be&&en){names.be[ru]=be;names.en[ru]=en;}}
 const groupEn=`
+Каналы Беларуси|Belarus canals
+Агломерации Беларуси|Belarus agglomerations
+Месторождения полезных ископаемых|Mineral deposits
+Тектоническое строение Беларуси|Tectonic structure of Belarus
 Материки|Continents
 Части света|World regions
 Океаны|Oceans
@@ -230,9 +517,40 @@ const groupEn=`
 Атмосфера и климат|Atmosphere and climate
 Воды и биосфера|Water and biosphere
 Социально-экономические проблемы|Socioeconomic problems
+Литосфера — вулканы|Lithosphere — volcanoes
+Литосфера — океаническое дно и тектонические структуры|Lithosphere — ocean floor and tectonic structures
+Гидросфера — океанические течения|Hydrosphere — ocean currents
+Гидросфера — подземные воды|Hydrosphere — groundwater
+Гидросфера — водопады, ледники и болота|Hydrosphere — waterfalls, glaciers and wetlands
+Тектоническое строение|Tectonic structure
+Африка|Africa
+Мировой океан|World Ocean
+Австралия и Океания|Australia and Oceania
+Северная Америка|North America
+Евразия|Eurasia
+Мировые минерально-сырьевые районы|World mineral resource regions
+Россия — добывающая и металлургическая промышленность|Russia — mining and metallurgy
+Россия — промышленные центры и транспорт|Russia — industrial centres and transport
+Европа — столицы и экономические центры|Europe — capitals and economic centres
+Азия — столицы и экономические центры|Asia — capitals and economic centres
+Северная Америка — столицы и экономические центры|North America — capitals and economic centres
+Южная Америка — столицы и экономические центры|South America — capitals and economic centres
+Африка, Австралия и Океания — столицы и экономические центры|Africa, Australia and Oceania — capitals and economic centres
+Государства|Countries
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
+Заказник|Заказнік|Nature reserve
+Месторождение нефти|Радовішча нафты|Oil field
+Месторождение калийных солей|Радовішча калійных солей|Potash deposit
+Месторождение каменной соли|Радовішча каменнай солі|Rock salt deposit
+Месторождение доломитов|Радовішча даламітаў|Dolomite deposit
+Щит фундамента|Шчыт фундамента|Basement shield
+Антеклиза|Антэкліза|Anteclise
+Тектоническая впадина|Тэктанічная ўпадзіна|Tectonic depression
+Тектонический прогиб|Тэктанічны прагін|Tectonic trough
+Тектоническая седловина|Тэктанічная седлавіна|Tectonic saddle
+Выступ фундамента|Выступ фундамента|Basement uplift
 Материк|Мацерык|Continent
 Часть света|Частка свету|World region
 Океан|Акіян|Ocean
@@ -309,6 +627,37 @@ const types=`
 Старение населения|Старэнне насельніцтва|Population aging
 Рост населения|Рост насельніцтва|Population growth
 Энергетические ресурсы|Энергетычныя рэсурсы|Energy resources
+Горный массив|Горны масіў|Mountain massif
+Хребет|Хрыбет|Ridge
+Желоб|Жолаб|Trench
+Котловина|Катлавіна|Basin
+Вулканический пояс|Вулканічны пояс|Volcanic belt
+Течение|Цячэнне|Ocean current
+Артезианский бассейн|Артэзіянскі басейн|Artesian basin
+Ледник|Ледавік|Glacier
+Болото|Балота|Swamp
+Архипелаг|Архіпелаг|Archipelago
+Канал|Канал|Canal
+Литосферная плита|Літасферная пліта|Tectonic plate
+Плато|Плато|Plateau
+Платформа|Платформа|Cratonic platform
+Подлёдное озеро|Падлёднае возера|Subglacial lake
+Риф|Рыф|Reef
+Складчатый пояс|Складкавы пояс|Fold belt
+Шельфовый ледник|Шэльфавы ледавік|Ice shelf
+Нефтегазоносная провинция|Нафтагазаносная правінцыя|Petroleum province
+Месторождение железных руд|Радовішча жалезных руд|Iron ore deposit
+Угольный бассейн|Вугальны басейн|Coal basin
+Металлургическая база|Металургічная база|Metallurgical region
+Центр цветной металлургии|Цэнтр каляровай металургіі|Non-ferrous metallurgy centre
+Центр автомобилестроения|Цэнтр аўтамабілебудавання|Automotive manufacturing centre
+Центр авиационной промышленности|Цэнтр авіяцыйнай прамысловасці|Aviation manufacturing centre
+Центр химической промышленности|Цэнтр хімічнай прамысловасці|Chemical industry centre
+Центр лесной промышленности|Цэнтр лясной прамысловасці|Forest industry centre
+Промышленный центр|Прамысловы цэнтр|Industrial centre
+Железнодорожная магистраль|Чыгуначная магістраль|Mainline railway
+Государство|Дзяржава|Country
+Экономический центр|Эканамічны цэнтр|Economic centre
 `.trim();
 const typesBe=Object.create(null),typesEn=Object.create(null);
 for(const row of types.split('\n')){const [ru,be,en]=row.split('|');typesBe[ru]=be;typesEn[ru]=en;}
@@ -324,6 +673,8 @@ const detailLines=`
 Устье Янцзы · Центры: Шанхай, Нанкин, Ханчжоу · Промышленность и технологии|Вусце Янцзы · Цэнтры: Шанхай, Нанкін, Ханчжоу · Прамысловасць і тэхналогіі|Yangtze estuary · Centers: Shanghai, Nanjing and Hangzhou · Industry and technology
 Центры: Гуанчжоу, Шэньчжэнь, Гонконг, Макао · Электроника, высокие технологии и международная торговля|Цэнтры: Гуанчжоу, Шэньчжэнь, Ганконг, Макаа · Электроніка, высокія тэхналогіі і міжнародны гандаль|Centers: Guangzhou, Shenzhen, Hong Kong and Macau · Electronics, advanced technology and international trade
 Центры: Сан-Паулу, Рио-де-Жанейро, Кампинас · Индустриальный и демографический регион|Цэнтры: Сан-Паўлу, Рыа-дэ-Жанэйра, Кампінас · Індустрыяльны і дэмаграфічны рэгіён|Centers: São Paulo, Rio de Janeiro and Campinas · Industrial and demographic region
+Подводная котловина в северо-восточной части Тихого океана; маркер показывает условное положение, а не границы|Падводная катлавіна ў паўночна-ўсходняй частцы Ціхага акіяна; маркер паказвае ўмоўнае становішча, а не межы|A submarine basin in the northeastern Pacific; the marker is a reference point, not its boundary
+Обширный вулканический и сейсмический пояс, окружающий Тихий океан; маркер показывает условный участок пояса|Шырокі вулканічны і сейсмічны пояс вакол Ціхага акіяна; маркер паказвае ўмоўны ўчастак пояса|A broad volcanic and seismic belt around the Pacific; the marker indicates an illustrative segment
 `.trim();
 const details={be:Object.create(null),en:Object.create(null)};
 for(const line of detailLines.split('\n')){const [ru,be,en]=line.split('|');details.be[ru]=be;details.en[ru]=en;}

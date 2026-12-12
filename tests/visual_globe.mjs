@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
+import { auditRelease } from './visual_release_audit.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -68,7 +69,7 @@ try{
   if(await group.getAttribute('open')===null)await group.locator('summary').click();
   await button.click();
   await page.waitForFunction(n=>document.getElementById('factName').textContent.trim()===n,s,{timeout:8000});
-  await page.waitForFunction(()=>document.getElementById('stage').dataset.flight==='done',{timeout:15000});
+  await page.waitForFunction(()=>document.getElementById('stage').dataset.flight==='done',null,{timeout:30000});
   await wait(200);
  }
  async function pixelSummary(){
@@ -85,6 +86,45 @@ try{
    return {opaque:a,cyan,pink,yellow,width:canvas.width,height:canvas.height};
   });
  }
+ // Grade 7 uses a separate climate layer, not a row in the catalogue.
+ await setSiteLanguage('ru');
+ await open('/globus/index.html?grade=7&lang=ru');
+ assert.equal(await page.locator('#groups details').count(),8);
+ assert.equal(await page.locator('#groups button.place').count(),168);
+ await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
+ await page.locator('#stage[data-tectonic-features="5"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#tectonicControls input').count(),4);
+ await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
+ const mapLabels=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.tectonicContextLabels||'[]'));
+ assert(!mapLabels.some(row=>row[2]==='micro'),'Microplate captions must be hidden in the overview');
+ assert.equal(new Set(mapLabels.map(row=>row[0])).size,mapLabels.length,'Plate captions must not duplicate');
+
+ await choose('Тихоокеанская литосферная плита');
+ await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
+ assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);
+
+ if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ const climateToggle=page.locator('#climateBeltsToggle');
+ assert(!await climateToggle.isChecked(),'Climate belts should start off');
+ await climateToggle.check();
+ await page.locator('#climateBeltsControls[data-active="true"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
+ await climateToggle.uncheck();
+ await open('/globus/index.html?grade=8&lang=ru');
+ assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
+ assert.equal(await page.locator('#groups button.place').count(),161);
+ await page.locator('#grade8Filter').selectOption('country');
+ assert.equal(await page.locator('#groups button.place').count(),41);
+ await choose('Аргентина');
+ await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').waitFor({timeout:15000});
+ await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.grade8Labels).includes('Буэнос-Айрес'));
+ await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').click();
+ await page.locator('#factName').filter({hasText:'Буэнос-Айрес'}).waitFor({timeout:15000});
+ await page.locator('#grade8Filter').selectOption('industry');
+ await choose('Транссибирская железнодорожная магистраль');
+ await page.locator('#stage[data-rail-line="visible"]').waitFor({timeout:15000});
+ assert(await page.locator('#transsibCredit').isVisible());
+
  // Physical / natural-feature contour at production desktop size.
  await setSiteLanguage('ru');
  const homePicture=path.join(dir,'homepage_welcome_ru.jpg');
@@ -270,9 +310,13 @@ try{
  await page.waitForFunction(previous=>Number(document.getElementById('stage').dataset.waterPulse)>previous,firstPulse,{timeout:5000});
  console.log('DESKTOP_RIVER_PULSE_OK',JSON.stringify({firstPulse,desktopWaterLayer}));
  await choose('Байкал');
- await page.waitForFunction(()=>document.getElementById('stage').dataset.activeWater.length>0,{timeout:8000});
+ // The canvas may still report the last painted animation frame when flight first says done.
+ await page.waitForFunction(()=>{
+  const {activeWater,flight,flightZoom,zoom}=document.getElementById('stage').dataset;
+  return /baik|bayk/i.test(activeWater||'')&&flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
+ },null,{timeout:12000});
  const waterZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
- assert(waterZoom>11,'Large selected lake must zoom in based on its outline');
+ assert(waterZoom>11,'Large selected lake must zoom in based on its outline; rendered zoom: '+waterZoom);
  await choose('Гималаи');
  const physical=path.join(dir,'physical_himalayas_ru.jpg');
  await page.screenshot({path:physical,quality:70,type:'jpeg',fullPage:true});
@@ -280,14 +324,18 @@ try{
  emit('physical_himalayas_ru',physical);
  // Selected natural contour is automatic; no layers can be manually toggled.
  assert(await page.locator('#points').evaluate(c=>!!c.getContext('2d')));
- // Political / megaregion contour; switches to EN without dropping selection.
- await open('/globus/index.html?grade=11&lang=ru&theme=dark');
+ // Curriculum audit baseline: Belarus Geography programme, resolution No. 143 (14 Aug 2026).
+// Grade 10: BosWash is a required megalopolis in the settlement section.
+ // It must not be looked up in Grade 11 (geoecology and global problems).
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ assert.equal(await page.locator('#groups button.place').count(),221,'Grade 10 must expose all 221 catalogue records');
+ assert.equal(await page.locator('#groups details').count(),63,'Grade 10 must expose 63 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
  assert(pix.pink>20,'Urban megaregion contour is not visible');
  await setSiteLanguage('en');
- await open('/globus/index.html?grade=11&lang=ru&theme=dark');
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  const englishBoswash=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Босваш (Приатлантический)','en'));
  await choose(englishBoswash);
  assert.equal(await page.locator('html').getAttribute('lang'),'en');
@@ -311,7 +359,65 @@ try{
  await page.screenshot({path:political,type:'jpeg',quality:70,fullPage:true});
  console.log('POLITICAL_BROWSER_OK',JSON.stringify(pix));
  emit('political_boswash_en',political);
+ // Jakarta is the current UN WUP 2025 largest urban agglomeration.
+ await setSiteLanguage('ru');
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ assert.equal(await page.locator('html').getAttribute('lang'),'ru','Grade 10 test must use Russian labels');
+ await choose('Джакарта');
+ assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
+ assert.match(await page.locator('#factFootnote').innerText(),/World Urbanization Prospects 2025/);
+ await choose('Токио');
+ assert.match(await page.locator('#factMeta').innerText(),/33[.,]413/);
+ await choose('Дели');
+ assert.match(await page.locator('#factMeta').innerText(),/30[.,]222/);
+
+ // ASEAN is a current 11-member grouping, including Timor-Leste.
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ await choose('Ассоциация государств Юго-Восточной Азии (АСЕАН)');
+ assert.equal(await page.locator('#stage').getAttribute('data-integration-key'),'asean','Selecting ASEAN must activate its integration overlay');
+ if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ const aseanLegend=await page.locator('#mapLegend').innerText();
+ for(const state of ['Бруней','Камбоджа','Индонезия','Лаос','Малайзия','Мьянма','Филиппины','Сингапур','Таиланд','Тимор-Лешти','Вьетнам'])
+  assert(aseanLegend.includes(state),'ASEAN member missing from map legend: '+state);
+
+ // Political geography cards must explain statuses and distinguish reference points from borders.
+ await open('/globus/index.html?grade=10&lang=ru&theme=dark');
+ await choose('Косово');
+ assert.match(await page.locator('#factDescription').innerText(),/не является всеобщим/);
+ await choose('Сомалиленд');
+ assert.match(await page.locator('#factDescription').innerText(),/26 декабря 2025 года/);
+ await choose('Граница Беларуси и Польши');
+ assert.match(await page.locator('#factDescription').innerText(),/точную линию границы/);
+ await choose('Электоральная география США');
+ assert.match(await page.locator('#factDescription').innerText(),/система выборщиков/);
+
+ // Grade 11: verify the four geosphere groups and global-problem catalogue.
+ await open('/globus/index.html?grade=11&lang=ru&theme=dark');
+ assert.equal(await page.locator('#groups button.place').count(),66,'Grade 11 must expose all 66 curriculum objects');
+ assert.equal(await page.locator('#groups details').count(),17,'Grade 11 must expose 17 thematic groups');
+ await choose('Аральское море');
+ assert.match(await page.locator('#factMeta').innerText(),/Геоэкологический объект/);
+ assert.equal(await page.locator('#mapMode').innerText(),'Политический глобус');
+ const grade11Desktop=path.join(dir,'grade11_geoecology_desktop_ru.jpg');
+ await page.screenshot({path:grade11Desktop,type:'jpeg',quality:72,fullPage:true});
+ emit('grade11_geoecology_desktop_ru',grade11Desktop);
+
+ // Mobile 390px: both senior-grade catalogues remain usable without horizontal overflow.
+ await page.setViewportSize({width:390,height:844});
+ for(const grade of [10,11]){
+  await open('/globus/index.html?grade='+grade+'&lang=ru&theme=dark');
+  const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
+   stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
+  assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
+  assert.equal(metrics.groups,grade===10?221:66,'Grade '+grade+' mobile catalogue count');
+  await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
+  const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
+  await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});
+  emit('grade'+grade+'_mobile_ru',shot);
+ }
+
  // Mobile: semantic info panel, readable legend and no horizontal scrolling.
+ await setSiteLanguage('en');
  await page.goto(BASE+'/works/9/3/index.html',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.documentElement.lang==='en',{timeout:15000});
  assert.equal(await page.locator('[data-language]').count(),0,'Meteolab language controls must be absent');
@@ -343,6 +449,48 @@ try{
  const belarusPicture=path.join(dir,'belarus_elevation_grade9_be.jpg');
  await page.screenshot({path:belarusPicture,type:'jpeg',quality:78,fullPage:true});
  emit('belarus_elevation_grade9_be',belarusPicture);
+ // Regional geology uses the ninth-grade layer, not the global plate overlay.
+ assert.equal(await page.locator('#tectonicControls input').count(),0);
+ assert.equal(await page.locator('#groups button.place').count(),71);
+ if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
+ const waterLayer=page.locator('#byLayer-water');
+ await waterLayer.uncheck();
+ assert(!(await waterLayer.isChecked())&&await page.locator('#byLayer-relief').isChecked());
+ await waterLayer.check();
+ if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ const belarusTectonicToggle=page.locator('#belarusTectonicToggle');
+ assert(!await belarusTectonicToggle.isChecked());
+ await belarusTectonicToggle.check();
+ await page.locator('#belarusTectonicControls[data-active="true"]').waitFor({timeout:15000});
+ await choose('Жлобінская седлавіна');
+ await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
+ assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
+ await page.locator('#stage[data-belarus-tectonic-outlines="8"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#factFootnote').isVisible(),false);
+ assert.match(await page.locator('#factExtra a').getAttribute('href'),/arcgis/);
+ await page.locator('#factClose').click();
+ await belarusTectonicToggle.uncheck();
+ await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-belarus-tectonic-outlines="0"]').waitFor({timeout:15000});
+ // Mineral legend is independent of tectonics and reuses the four offline SVGs.
+ const depositsToggle=page.locator('#belarusDepositsToggle');
+ await depositsToggle.check();
+ await page.locator('#belarusDepositsFilter').selectOption('potash');
+ await page.locator('#belarusDepositAreasToggle').check();
+ await page.locator('#stage[data-belarus-deposit-areas="1"]').waitFor({timeout:15000});
+ assert.equal(await page.locator('#belarusDepositsControls .deposit-key img').count(),4);
+ await choose('Старобінскае');
+ const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
+ assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
+ assert(minerals.every(row=>row[1]==='potash'),'Non-potash markers must not appear through the filter');
+ assert.match(await page.locator('#factExtra a').first().getAttribute('href'),/belgeocentr/);
+ assert.equal(await page.locator('[data-deposit-fact="output"] .deposit-trend > div').count(),5);
+ assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/42[\s ]720,9/);
+ assert.match(await page.locator('[data-deposit-fact="reserves"]').innerText(),/не апублікаваны/);
+ await page.locator('#factClose').click();
+ await depositsToggle.uncheck();
+ await page.locator('#stage[data-belarus-deposit-areas="0"]').waitFor({timeout:15000});
  // Verified named river routes should highlight their full source courses.
  for(const raw of ['Днепр','Березина','Неман','Западный Буг']){
   const name=await page.evaluate(raw=>window.GLOBE_TRANSLATIONS.name(raw,'be'),raw);
@@ -352,6 +500,11 @@ try{
   console.log('BELARUS_RIVER_ROUTE_OK',raw,route);
  }
  await choose('Мінск');
+ // The animation is marked done before its final frame is painted.
+ await page.waitForFunction(()=>{
+  const {flightZoom,zoom}=document.getElementById('stage').dataset;
+  return Math.abs(Number(zoom)-Number(flightZoom))<.001;
+ },null,{timeout:12000});
  const belarusCityZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
  assert(Math.abs(belarusCityZoom/initialBelarus.home-1.08)<.025,
   'Grade 9 city zoom must be gentle (~8%): '+JSON.stringify({belarusCityZoom,initialBelarus}));
@@ -360,7 +513,8 @@ try{
  assert.match(await page.locator('#mapMode').innerText(),/Палітычны/);
  assert.deepEqual(await page.locator('#factMeta dt').allInnerTexts(),['Тып аб’екта','Вобласць','Насельніцтва горада']);
  assert.equal(await page.locator('#factMeta dd').nth(2).innerText(),new Intl.NumberFormat('be-BY').format(1995091)+' (2026)');
- assert(await page.locator('#factIcon img').count()===1,'Minsk city heraldic pictogram missing');
+ await page.waitForFunction(()=>document.querySelector('#factIcon img')?.naturalWidth>0);
+ assert.match(await page.locator('#factIcon img').getAttribute('src'),/assets\/city-arms\/minsk\.png$/,'Minsk city heraldic pictogram must be local');
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.belarusOblasts),'ready','Belarus six oblasts + Minsk city were not loaded');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  const regionLegend=await page.locator('#legendPanel .legend-row').allTextContents();
@@ -445,6 +599,9 @@ try{
  assert.equal(embeddedState.legacyBadgeCount,0,'HostFly embedded globe must not contain a retired Netlify badge');
  console.log('COUNTRY_REFERENCE_AND_HOSTFLY_EMBEDDED_OK',JSON.stringify({desktopTall,embeddedState}));
  assert.equal(errors.length,0,'JavaScript page errors:\n'+errors.join('\n'));
+ await page.close();
+ page=null;
+ await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));

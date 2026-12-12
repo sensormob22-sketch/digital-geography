@@ -30,6 +30,10 @@ assert(globe.includes("if(!(chosen&&activeWater))AREA_RENDER.draw"),'Duplicate l
 assert(globe.includes("loadBelarusProtected()"),'OSM national park contours must load');
 assert(globe.includes("authoritativeOnly"),'False approximate protected-area contours must be hidden');
 assert(sw.includes('protected-belarus-osm.json'),'Protected OSM outlines must be offline-cached');
-const park=read('scripts/prepare-belarus-osm.mjs');
-for(const label of ['Беловежская пуща','Припятский','Нарочанский','Браславские озёра (нацпарк)'])assert(park.includes(label),'Missing park geometry mapping '+label);
+const park=JSON.parse(read('public/globus/protected-belarus-osm.json')).regions;
+for(const [n,id] of Object.entries({'Беловежская пуща':4096466,'Браславские озёра (нацпарк)':4520555,'Нарочанский':3367925,'Припятский':3875969,'Березинский биосферный заповедник':3400208,'Червоное':540963,'Вилейское водохранилище':2044468})){
+ assert(park[n]?.osmId===id&&park[n].rings.length===park[n].exteriors+park[n].holes,'Missing or misidentified OSM polygon '+n);
+}
+assert.equal(Object.keys(park).length,7);
+assert.equal(park['Беловежская пуща'].holes,10);
 console.log('Layout: one header, no footer, full-width globe, exclusive lists and grade-card animations: passed');

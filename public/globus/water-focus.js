@@ -18,6 +18,11 @@ const aliases={
  'Озеро Титикака':'Titicaca','Озеро Эйр-Норт':'Eyre',
  'Нарочь':'Naroch','Освейское':'Osveya','Червоное':'Chervonoye|Chyrvonaye|Cervonoje|Chervonoe',
  'Браславские озёра':'Braslav','Вилейское водохранилище':'Vileyka|Vileyskoe|Vileyskoye',
+ 'Река Нигер':'Niger','Озеро Танганьика':'Lake Tanganyika','Озеро Чад':'Lake Chad',
+ 'Река Дарлинг':'Darling','Река Ориноко':'Orinoco','Река Юкон':'Yukon',
+ 'Большое Медвежье озеро':'Great Bear Lake','Большое Солёное озеро':'Great Salt Lake',
+ 'Дунай':'Danube','Лена':'Lena','Амур':'Amur',
+ 'Каспийское море':'Caspian Sea',
  'Каспийское море-озеро':'Caspian Sea'
 };
 function fold(s){
