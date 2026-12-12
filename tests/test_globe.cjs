@@ -6,17 +6,26 @@ const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
-assert.equal(program[10].length,60,'Grade 10 must register 60 thematic groups');
+assert.equal(program[10].length,62,'Grade 10 must register 62 thematic groups');
 assert.equal(program[11].length,17,'Grade 11 must register 17 thematic groups');
 const programCount=grade=>program[grade].reduce((n,g)=>n+g[1].split(';').filter(Boolean).length,0);
-assert.equal(programCount(10),213,'Grade 10 must register 213 catalogue records');
+assert.equal(programCount(10),219,'Grade 10 must register 219 catalogue records');
 assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
+const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
+assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
+assert.deepEqual(grade10Groups.get('Машиностроение — производство промышленных роботов (2024)'),['Китай','Япония','Германия'],'Grade 10 must include robot-producing countries, not only installation markets');
+assert(grade10Groups.has('Дополнительная номенклатура — крупнейшие контейнерные порты (2024)'),'Container throughput must remain explicitly supplementary');
+assert(grade10Groups.has('Дополнительная номенклатура — установки промышленных роботов (2024)'),'Robot installations must remain explicitly supplementary');
+
 assert.equal(window.GLOBE_TRANSLATIONS.name('Сомалиленд','en'),'Somaliland');
 assert.equal(window.GLOBE_TRANSLATIONS.type('Государственная граница','be'),'Дзяржаўная мяжа');
 const catalog=window.GLOBE_CATALOG,translations=window.GLOBE_TRANSLATIONS,facts=window.GLOBE_FACTS,countries=window.GLOBE_COUNTRIES,cities=window.GLOBE_BELARUS_CITIES,oblasts=window.GLOBE_BELARUS_REGIONS,view=window.GLOBE_BELARUS_VIEW,urban=window.GLOBE_URBAN_FACTS;
 assert(facts&&facts.get,'Object reference descriptions must load');
 assert(facts.get('Гималаи','en').includes('Himalayas'),'English Himalayas reference missing');
 assert(facts.get('Минск','be').includes('Беларусь'),'Belarusian Minsk reference missing');
+assert(facts.get('Порт Нинбо-Чжоушань','ru').includes('1,377 млрд'),'Ningbo-Zhoushan total cargo fact missing');
+assert(facts.get('Порт Таншань (Цаофэйдянь)','en').includes('862 million tonnes'),'Tangshan total cargo fact missing');
+assert(facts.get('Порт Шанхай','be').includes('790 млн тон'),'Shanghai total cargo fact missing');
 assert(catalog&&translations,'The globe catalogue and translations must load');
 let count=0,names=new Set(),groups=0;
 for(const grade of [6,7,8,9,10,11]){
