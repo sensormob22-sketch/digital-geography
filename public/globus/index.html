@@ -381,10 +381,7 @@ function renderFact(){
  extra.textContent='';
  if(programCard?.info){
   extra.hidden=false;
-  if(programCard.url){
-   const source=document.createElement('a');source.href=programCard.url;source.target='_blank';source.rel='noopener';
-   source.textContent=programCard.info;extra.append(source);
-  }else extra.textContent=programCard.info;
+  extra.textContent=programCard.info;
  }else if(!extra.hidden)extra.textContent=d.extra+': '+chosen.info;
  function showLinks(list,heading){
   extra.hidden=false;extra.textContent='';
@@ -400,39 +397,21 @@ function renderFact(){
  }
  if(osmOutline?.quality==='osm'&&osmOutline.source){
   extra.hidden=false;
-  const link=document.createElement('a');link.href=osmOutline.source;link.target='_blank';link.rel='noopener';
-  link.textContent=osmOutline.attribution;extra.replaceChildren(link);
+  extra.textContent=osmOutline.attribution;
  }
  if(country8&&country8.cities.length)showLinks(country8.cities,words.related);
  else if(country8){extra.hidden=false;extra.textContent=words.noCities;}
  if(city8)showLinks([{name:city8.country}],words.cityCountry);
- if(tectonicShape(chosen)){
-  extra.hidden=false;extra.textContent='';
-  const link=document.createElement('a');link.href=TECTONIC.paperURL;link.target='_blank';link.rel='noopener';
-  link.textContent=tectonicText.source;extra.append(link);
- }
- if(regionTect){
-  extra.hidden=false;extra.textContent='';
-  const link=document.createElement('a');link.href=BY_TECTONIC.source;link.target='_blank';link.rel='noopener';
-  link.textContent=regionWords.source;extra.append(link);
- }
  if(deposit){
-  extra.hidden=false;extra.textContent='';
-  const link=document.createElement('a');link.href=deposit.source;link.target='_blank';link.rel='noopener';
-  link.textContent=depositWords.source;extra.append(link);
   const stats=document.createElement('div');stats.className='deposit-fact-details';
   BY_DEPOSIT_FACTS.render?.(stats,chosen.rawName,lang);
-  if(stats.childNodes.length)extra.append(stats);
+  extra.hidden=!stats.childNodes.length;
+  extra.replaceChildren(...(extra.hidden?[]:[stats]));
  }
  if(named9){
-  extra.hidden=false;extra.textContent='';
-  const links=[[named9.source,BY_NAMES.label(lang)[0]]];
-  if(grade9Areas[chosen.rawName])links.push([grade9Areas[chosen.rawName].source,'© OpenStreetMap contributors · ODbL']);
-  if(city)links.push([BY_NAMES.populationLink(chosen.rawName),BY_NAMES.label(lang)[1]]);
-  for(const [url,caption] of links){
-   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';
-   link.textContent=caption;const row=document.createElement('div');row.append(link);extra.append(row);
-  }
+  const outline=grade9Areas[chosen.rawName];
+  extra.hidden=!outline;
+  extra.textContent=outline?'© OpenStreetMap contributors · ODbL':'';
  }
  $('factFootnote').hidden=Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
  $('factFootnote').textContent=osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;

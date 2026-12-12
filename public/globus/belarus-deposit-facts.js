@@ -114,20 +114,18 @@ function render(root,name,lang){
  if(!record)return;
  const d=text(lang);
  const add=(parent,tag,value)=>{const a=document.createElement(tag);if(value)a.textContent=value;parent.append(a);return a;};
- const cite=(node,url)=>{const a=add(node,'a',d.source);a.href=url;a.target='_blank';a.rel='noopener';return a;};
- const row=(ul,title,value,source)=>{
+ const row=(ul,title,value)=>{
   const li=add(ul,'li');add(li,'strong',title+' ');li.append(document.createTextNode(value));
-  if(source){li.append(document.createTextNode(' '));cite(li,source);}
  };
  const localized=m=>m?.[lang]||m?.ru||'';
  const history=add(root,'section');history.dataset.depositFact='history';
  add(history,'h3',d.history);const dates=add(history,'ul');
  for(const k of ['discovered','exploration','trial','industrial']){
   const e=record.history[k];
-  if(e)row(dates,d[k]+':',(typeof e.date==='string'?e.date:localized(e.date))+(e.detail?' · '+localized(e.detail):''),e.source);
+  if(e)row(dates,d[k]+':',(typeof e.date==='string'?e.date:localized(e.date))+(e.detail?' · '+localized(e.detail):''));
   else if(k==='discovered'||k==='industrial')row(dates,d[k]+':',d.unknown);
  }
- for(const e of record.extra)row(dates,d.more+':',(typeof e.date==='string'?e.date:localized(e.date))+' · '+localized(e.detail),e.source);
+ for(const e of record.extra)row(dates,d.more+':',(typeof e.date==='string'?e.date:localized(e.date))+' · '+localized(e.detail));
  const number=x=>new Intl.NumberFormat(lang==='be'?'be-BY':lang==='en'?'en-US':'ru-RU',{maximumFractionDigits:4}).format(x);
  function chart(section,entries){
   const max=Math.max(...entries.map(e=>e.value));
@@ -144,12 +142,11 @@ function render(root,name,lang){
   const eligible=entries.filter(e=>e.scope==='field').sort((a,b)=>b.asOf.localeCompare(a.asOf));
   if(!eligible.length){
    add(section,'p',key==='reserves'?localized(missingReserves):d.missing);
-   const p=add(section,'p',localized(key==='reserves'?registerCaveat:oilCaveat)+' ');
-   cite(p,key==='reserves'?card(sourceIds[name]):outputURL(sourceIds[name]));
+   add(section,'p',localized(key==='reserves'?registerCaveat:oilCaveat));
    if(key==='reserves'&&archive[name]){
     const a=archive[name];
     row(add(section,'ul'),localized(archiveLabel)+':',
-     [number(a.value)+' '+localized(a.unit),a.category,d.asOf+': '+a.asOf].join(' · '),a.source);
+     [number(a.value)+' '+localized(a.unit),a.category,d.asOf+': '+a.asOf].join(' · '));
    }
    return;
   }
@@ -159,7 +156,7 @@ function render(root,name,lang){
    const value=number(entry.value);
    const fields=[value+' '+localized(entry.unit),entry.category,entry.type?localized(entry.type):null,
     (key==='reserves'?d.asOf:d.year)+': '+entry.asOf,d.field].filter(Boolean).join(' · ');
-   row(values,localized(entry.measure)+':',fields,entry.source);
+   row(values,localized(entry.measure)+':',fields);
   }
   if(key==='output'&&['Старобинское','Петриковское','Мозырское','Руба'].includes(name)){
    const hint=['Старобинское','Петриковское'].includes(name)?unitCaveat:name==='Руба'?dolomiteCaveat:saltCaveat;

@@ -48,7 +48,7 @@ export async function auditRelease(browser,base,dir){
    assert(await value.isVisible(),label+' statistic block is hidden');
    assert.equal(await value.locator('dt').textContent(),text);
    assert.match(await value.locator('dd').textContent(),pattern);
-   assert.match(await section('factExtra').locator('a').getAttribute('href'),/^https:\/\//);
+   assert.equal(await section('factPanel').locator('a[href]').count(),0);
   }
   try{
    if(width===390&&theme==='dark'){
@@ -75,13 +75,14 @@ export async function auditRelease(browser,base,dir){
    // Check a separate class and an object-specific primary reference.
    await ready(11);
    await pick('Большое тихоокеанское мусорное пятно');
-   assert.match(await section('factExtra').locator('a').getAttribute('href'),/noaa\.gov/);
+   assert.equal(await section('factPanel').locator('a[href]').count(),0);
    await close();
    await ready(9);
    await page.locator('html[data-protected-contours="7"]').waitFor({state:'attached'});
-   for(const [name,id] of [['Беловежская пуща',4096466],['Браславские озёра (нацпарк)',4520555]]){
+   for(const name of ['Беловежская пуща','Браславские озёра (нацпарк)']){
     await pick(name);
-    assert.equal(await section('factExtra').locator('a').getAttribute('href'),'https://www.openstreetmap.org/relation/'+id);
+    assert.equal(await section('factPanel').locator('a[href]').count(),0);
+    assert.match(await section('factExtra').textContent(),/© OpenStreetMap contributors · ODbL/);
     assert.match(await section('factFootnote').textContent(),/OpenStreetMap/);
     assert(await page.locator('#groups .place.active.has-contour').count());
     if(name.startsWith('Браслав')&&captures.has(label)){
