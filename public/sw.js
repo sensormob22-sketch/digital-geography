@@ -1,5 +1,5 @@
 /* Платформа «Цифровая география». Service Worker: core shell + opt-in works. */
-const VERSION='geo-core-2026-12-yelnia-v1';
+const VERSION='geo-core-2026-12-yelnia-atlas-review-v2';
 const CITY_ARMS='geo-belarus-city-heraldry-v1';
 const CORE=`${VERSION}-shell`;
 const WORKS='geo-offline-works-v6';
