@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function auditVolcanoMarkers(browser,base){
- for(const [width,grade,rawName] of [[1365,6,'Везувий'],[390,7,'Килиманджаро'],[390,8,'Килиманджаро']]){
+ for(const [width,grade,rawName] of [[1365,6,'Везувий'],[1365,6,'Килиманджаро'],[390,7,'Килиманджаро'],[390,8,'Килиманджаро']]){
   const context=await browser.newContext({viewport:{width,height:900},isMobile:width===390,hasTouch:width===390});
   await context.addInitScript(()=>{
    localStorage.setItem('geo_site_lang','ru');
@@ -33,6 +33,7 @@ export async function auditVolcanoMarkers(browser,base){
    await entry.click();
    await globe.locator('#stage[data-flight="done"]').waitFor({timeout:20000});
    assert.equal(await globe.locator('#factName').textContent(),rawName);
+   if(rawName==='Килиманджаро')assert.equal(await entry.locator('small').textContent(),'Горная вершина');
    const results=async()=>await stage.evaluate(el=>({
     icons:Number(el.dataset.volcanoMarkers),sizes:[...el.ownerDocument.defaultView.volcanoDrawSizes],
     zoom:Number(el.dataset.zoom)

@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
 import { auditVolcanoMarkers } from './visual_volcano_markers.mjs';
+import { auditMountainPeaks } from './visual_peaks.mjs';
 import { auditRelease } from './visual_release_audit.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
@@ -630,6 +631,7 @@ try{
  await page.close();
  page=null;
  await auditVolcanoMarkers(browser,BASE);
+ await auditMountainPeaks(browser,BASE);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){

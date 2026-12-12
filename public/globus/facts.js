@@ -18,6 +18,10 @@ const rows=[
 ['Брест','Областной центр на юго-западе Беларуси, недалеко от границы с Польшей.','Абласны цэнтр на паўднёвым захадзе Беларусі, недалёка ад мяжы з Польшчай.','A regional capital in southwestern Belarus near the Polish border.'],
 ['Гомель','Областной центр на юго-востоке Беларуси, расположенный на реке Сож.','Абласны цэнтр на паўднёвым усходзе Беларусі, размешчаны на рацэ Сож.','A regional capital in southeastern Belarus on the Sozh River.'],
 ['Россия','Государство, занимающее обширные территории в Восточной Европе и Северной Азии.','Дзяржава, якая займае вялікія тэрыторыі ва Усходняй Еўропе і Паўночнай Азіі.','A country stretching across eastern Europe and northern Asia.'],
+// Dzyarzhynskaya Hill elevation: https://nalog.gov.by/projects/publications/30446/
+['Гора Дзержинская','Высшая точка Беларуси: 345 м над уровнем моря.','Найвышэйшы пункт Беларусі: 345 м над узроўнем мора.','The highest point in Belarus: 345 m above sea level.'],
+// Volcanic massif and Africa's highest summit: https://whc.unesco.org/en/list/403/
+['Килиманджаро','Килиманджаро — вулканический массив. Его вершина Ухуру — высшая точка Африки.','Кіліманджара — вулканічны масіў. Яго вяршыня Ухуру — найвышэйшы пункт Афрыкі.','Kilimanjaro is a volcanic massif. Its Uhuru Peak is the highest point in Africa.'],
 ['Белорусская гряда','Цепь возвышенностей в центральной части Беларуси.','Паласа ўзвышшаў у цэнтральнай частцы Беларусі.','A chain of uplands across central Belarus.'],
 ['Босваш (Приатлантический)','Протяжённая урбанизированная зона северо-востока США между Бостоном и Вашингтоном. Её границы условны.','Працяглая ўрбанізаваная зона паўночнага ўсходу ЗША паміж Бостанам і Вашынгтонам. Яе межы ўмоўныя.','An extended urban corridor in the northeastern USA between Boston and Washington. Its boundaries are approximate.'],
 ['Голубой банан','Условно выделяемый пояс крупных городов и экономических центров Западной Европы.','Умоўна вылучаны пояс буйных гарадоў і эканамічных цэнтраў Заходняй Еўропы.','An approximate belt of large cities and economic centers in western Europe.'],

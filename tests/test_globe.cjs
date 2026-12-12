@@ -81,6 +81,27 @@ for(const grade of [6,7,8,9,10,11]){
   }
  }
 }
+const peaks=new Set(['Джомолунгма (Эверест)','Килиманджаро','Гора Косцюшко','Аконкагуа','Денали (Мак-Кинли)','Монблан','Гора Дзержинская']);
+const obsoletePeakTypes=new Set(['Гора','Вершина','Высшая точка Беларуси','Вулкан, вершина']);
+const peakGrades=new Set();
+for(const [grade,groups] of Object.entries(catalog)){
+ for(const [,items] of [...groups,...(program[grade]??[])]){
+  for(const row of items.split(';')){
+   const [name,,,type]=row.split('|');
+   assert(!obsoletePeakTypes.has(type),'Obsolete summit type: '+name);
+   if(peaks.has(name)||/^Гора /.test(name)){
+    assert.equal(type,'Горная вершина',`${grade}: ${name} must use the shared summit type`);
+    peakGrades.add(Number(grade));
+   }
+  }
+ }
+}
+assert.deepEqual([...peakGrades],[6,7,8,9]);
+for(const [lang,label] of Object.entries({ru:'Горная вершина',be:'Горная вяршыня',en:'Mountain peak'})){
+ assert.equal(translations.type('Горная вершина',lang),label);
+ assert.match(facts.get('Гора Дзержинская',lang),/345/);
+}
+assert(window.GLOBE_VOLCANIC_SUMMITS.has('Килиманджаро'));
 assert(names.size>=170,'Unexpected loss of names in catalogue');
 const gradeSixNames=new Set(catalog[6].flatMap(([,rows])=>rows.split(';').map(row=>row.split('|')[0])));
 const requiredGradeSix=['Везувий','Килиманджаро','Гекла','Ключевская Сопка','Атлас','Большой Водораздельный хребет','Массив Винсон','Лаврентийская возвышенность','Впадина Гхор','Срединно-Атлантический хребет','Марианский желоб','Северо-Восточная котловина','Тихоокеанское вулканическое (огненное) кольцо','Гвинейский залив','Гольфстрим','Течение Западных ветров','Западно-Сибирский артезианский бассейн','Конго','Янцзы','Муррей','Верхнее','Мертвое море','Водопад Анхель','Ледник Федченко','Васюганские болота','Каспийское море'];
@@ -162,7 +183,7 @@ assert.equal(Number(cities.get('Гомель','ru').population.replace(/\D/g,'')
 const mapFn=html.match(/function mapFor\(o\)\{[\s\S]*?\n\}/);
 assert(mapFn,'Physical/political classifier not found');
 const mapFor=vm.runInNewContext('('+mapFn[0]+')');
-const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Заказник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Месторождение нефти|Месторождение калийных солей|Месторождение каменной соли|Месторождение доломитов|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
+const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Заказник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Месторождение нефти|Месторождение калийных солей|Месторождение каменной соли|Месторождение доломитов|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
 let physicalCount=0,politicalCount=0;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
  for(const row of rows.split(';')){
@@ -393,6 +414,7 @@ for(const file of ['belarus-grade9-names.js','belarus-layers.js','belarus-grade9
  vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),tectCtx,{filename:file});
 const byNames=tectCtx.window.GLOBE_GRADE9_NAMES,byAreas=tectCtx.window.GLOBE_GRADE9_AREAS,byLayers=tectCtx.window.GLOBE_BELARUS_LAYERS;
 assert.equal(byNames.catalogue.length,18);
+assert.equal(byLayers.group({rawType:'Горная вершина'}),'relief','Belarusian summits must follow the relief overlay');
 for(const [name,lat,lon,t,,url] of byNames.catalogue){
  const row=rows9.find(r=>r.startsWith(name+'|'))?.split('|');
  assert(row&&+row[1]===lat&&+row[2]===lon&&row[3]===t&&url.startsWith('https://'),name+' must have a sourced location');
@@ -483,7 +505,7 @@ const railGoal=v8.camera(rail8.filter((_,i)=>i%20===0).map(([lon,lat])=>({lon,la
 assert(railGoal.zoom>0&&railGoal.zoom<=3&&Number.isFinite(railGoal.lon));
 assert(sw8.includes('globus/transsib-route.ODbL.md')&&sw8.includes('globus/transsib-route.json'));
 assert.equal(mapFor({rawName:'Гималаи',rawType:'Горная система'}),'physical');
-for(const type of ['Горный массив','Хребет','Желоб','Котловина','Вулканический пояс','Течение','Артезианский бассейн','Ледник','Болото','Вулкан, вершина'])
+for(const type of ['Горный массив','Хребет','Желоб','Котловина','Вулканический пояс','Течение','Артезианский бассейн','Ледник','Болото','Горная вершина'])
  assert.equal(mapFor({rawName:'test',rawType:type}),'physical','New grade 6 type must be shown on physical globe: '+type);
 assert.equal(mapFor({rawName:'Европа',rawType:'Часть света'}),'physical');
 assert.equal(mapFor({rawName:'Минск',rawType:'Столица'}),'political');
