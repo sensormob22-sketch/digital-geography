@@ -58,7 +58,7 @@ try{
  async function open(url){
   const response=await page.goto(BASE+url,{waitUntil:'domcontentloaded',timeout:30000});
   assert(response?.ok(),'Failed to open '+url);
-  await page.waitForSelector('#groups .place',{timeout:15000});
+  await page.waitForSelector('#groups .place:visible',{timeout:15000});
   await page.waitForFunction(()=>document.getElementById('status').hidden,{timeout:20000});
   await page.waitForFunction(()=>document.documentElement.dataset.geodata==='50m',{timeout:20000});
  }
