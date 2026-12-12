@@ -10,7 +10,7 @@ const profiles=window.GLOBE_COUNTRY_PROFILE_DATA.profiles,countryProfiles=window
 const flagDir=path.join(root,'..','assets','flags');
 const flagCodes=fs.readdirSync(flagDir).filter(x=>x.endsWith('.svg')).map(x=>x.slice(0,-4)).sort();
 assert.deepEqual(Object.keys(profiles).sort(),flagCodes);
-assert.equal(flagCodes.length,99);
+assert.equal(flagCodes.length,100);
 for(const [iso,p] of Object.entries(profiles)){
  assert(p.area>0&&p.population>0&&p.populationYear>=2024&&p.currencies.length);
  for(const l of ['ru','be','en']){
@@ -27,11 +27,12 @@ assert.match(countryProfiles.get('bg','be').metrics[5][1],/EUR/);
 assert.equal(countryProfiles.get('va','en').metrics[1][1],'0.44 km²');
 assert.match(countryProfiles.get('af','en').metrics[3][1],/De facto/);
 assert.equal(countryProfiles.get('not-country','ru'),null);
+assert.deepEqual(Array.from(countryProfiles.get('ls','en').metrics,x=>x[1]),['Maseru','30,355 km²','2,363,325 (2025)','Parliamentary monarchy','Unitary state','Lesotho Loti (LSL), South African Rand (ZAR)']);
 for(const grade of [6,7,8,9,10,11]){
  const groups=window.GLOBE_PROGRAM_NOMENCLATURE[grade]||window.GLOBE_CATALOG[grade];
  for(const row of groups.flatMap(([,r])=>r.split(';'))){
   const [name,,,type]=row.split('|');
-  if(type!=='Государство')continue;
+  if(!['Государство','Страна','Пространственная форма государства'].includes(type))continue;
   const iso=window.GLOBE_COUNTRIES.isoFor(name);
   assert(iso&&profiles[iso],name+' missing complete country reference in grade '+grade);
  }

@@ -6,9 +6,9 @@ const fallbackPopulation='https://data.worldbank.org/indicator/SP.POP.TOTL';
 const fallbackArea='https://data.worldbank.org/indicator/AG.SRF.TOTL.K2';
 const currencySource='https://www.six-group.com/en/products-services/financial-information/data-standards.html';
 const labels={
- ru:['Столица','Общая площадь','Население','Форма правления','Административно-территориальное устройство','Валюта','Источники','Источники: площадь, население, столица, устройство и валюта. Население — оценка за указанный год.','км²','Территория','Население','Столица','Государственное устройство','Валюта'],
- be:['Сталіца','Агульная плошча','Насельніцтва','Форма кіравання','Адміністрацыйна-тэрытарыяльны лад','Валюта','Крыніцы','Крыніцы: плошча, насельніцтва, сталіца, лад і валюта. Насельніцтва — ацэнка за пазначаны год.','км²','Тэрыторыя','Насельніцтва','Сталіца','Дзяржаўны лад','Валюта'],
- en:['Capital','Total area','Population','Form of government','Administrative-territorial organization','Currency','Sources','Sources cover area, population, the capital, government, and currency. Population is an estimate for the stated year.','km²','Area','Population','Capital','Government','Currency']
+ ru:['Столица','Общая площадь','Население','Форма правления','Административно-территориальное устройство','Валюта','Источники','Население — оценка за указанный год.','км²','Территория','Население','Столица','Государственное устройство','Валюта'],
+ be:['Сталіца','Агульная плошча','Насельніцтва','Форма кіравання','Адміністрацыйна-тэрытарыяльны лад','Валюта','Крыніцы','Насельніцтва — ацэнка за пазначаны год.','км²','Тэрыторыя','Насельніцтва','Сталіца','Дзяржаўны лад','Валюта'],
+ en:['Capital','Total area','Population','Form of government','Administrative-territorial organization','Currency','Sources','Population is an estimate for the stated year.','km²','Area','Population','Capital','Government','Currency']
 };
 const forms={
  presidential:['Президентская республика','Прэзідэнцкая рэспубліка','Presidential republic'],

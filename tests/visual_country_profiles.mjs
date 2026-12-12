@@ -46,6 +46,13 @@ export async function auditCountryProfiles(browser,base){
    if(lang==='en'){
     await page.goto(base+'/#nomenclature/10');
     await page.locator('iframe#geographyGlobe[src*="grade=10"]').waitFor({state:'attached'});
+    await pick('Лесото');
+    await frame.locator('#factIcon img[src$="/ls.svg"]').evaluate(img=>img.decode());
+    assert.match(await frame.locator('#factKind').textContent(),/Spatial form of a state/);
+    assert.deepEqual(await rows.allTextContents(),['Maseru','30,355 km²','2,363,325 (2025)','Parliamentary monarchy','Unitary state','Lesotho Loti (LSL), South African Rand (ZAR)']);
+    assert(!/Sources/.test(await frame.locator('#factFootnote').textContent()));
+    assert.equal(await frame.locator('#factPanel [href*="worldbank"], #factPanel [href*="centralbank"]').count(),0);
+    await frame.locator('#countryMapFlag[data-iso="ls"]:not([hidden]) img').evaluate(img=>img.decode());
     await pick('Ватикан');
     assert.equal(await rows.count(),6);
     assert.equal(await rows.nth(1).textContent(),'0.44 km²');

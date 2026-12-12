@@ -11,7 +11,7 @@ stats_file, capitals_file, government_file, cldr_dir, output = map(Path, sys.arg
 read = lambda file: json.loads(file.read_text(encoding="utf-8"))
 stats_doc = read(stats_file)
 stats, capitals, governments = stats_doc["countries"], read(capitals_file), read(government_file)
-assert len(stats) == 99 and stats.keys() == capitals.keys() == governments.keys()
+assert stats and stats.keys() == capitals.keys() == governments.keys()
 langs = ("ru", "be", "en")
 currency_codes = sorted({cur for stat in stats.values() for cur in stat["currencies"]})
 cldr = {lang: read(cldr_dir / f"currencies-{lang}.json")["main"][lang]["numbers"]["currencies"]

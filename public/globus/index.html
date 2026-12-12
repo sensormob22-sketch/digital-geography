@@ -361,7 +361,7 @@ function renderFact(){
  const regionTect=regionalTectonic(chosen),regionWords=regionTect?BY_TECTONIC.text(lang):null;
  const coords=Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
  $('factHeading').textContent=d.title;$('factName').textContent=chosen.name;
- $('factKind').textContent=(country8||country)?.kind||chosen.type;
+ $('factKind').textContent=chosen.rawType==='Пространственная форма государства'?chosen.type:((country8||country)?.kind||chosen.type);
  const emblemBox=$('factIcon');
  if(city){
   const emblem=document.createElement('img');

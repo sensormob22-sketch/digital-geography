@@ -9,6 +9,35 @@ for(const f of ['objects.js','grade8-data.js','country-facts.js','program-nomenc
  vm.runInContext(fs.readFileSync(path.join(root,'globus',f),'utf8'),cx,{filename:f});
 const A=cx.window.GLOBE_COUNTRY_FLAG_ANCHORS;
 const C=cx.window.GLOBE_COUNTRIES;
+// Exercise the actual selection predicate with the runtime catalogue, not just
+// the flag registry: spatial-form and statistical rows are also states.
+const source=fs.readFileSync(path.join(root,'globus','index.html'),'utf8');
+const selector=source.slice(source.indexOf('function countryIsoFor('),source.indexOf('function countryFlagFor('));
+const catalog=cx.window.GLOBE_CATALOG,program=cx.window.GLOBE_PROGRAM_NOMENCLATURE;
+const exclusions=[],visibleStates=new Set(),counts=[];
+for(let grade=6;grade<=11;grade++){
+ const run=COUNTRIES=>vm.runInNewContext(selector+';countryIsoFor',{grade,COUNTRIES});
+ const actual=run(C),eligible=run({isoFor:()=>true});
+ let count=0;
+ for(const [,rows] of program[grade]||catalog[grade])for(const row of rows.split(';')){
+  const [rawName,,,rawType,,integrationKey]=row.split('|');
+  const obj={rawName,rawType,integrationKey},iso=actual(obj),registered=C.isoFor(rawName);
+  if(!eligible(obj)){
+   if(registered)exclusions.push([grade,rawName,rawType]);
+   continue;
+  }
+  assert(iso&&iso===registered,grade+': '+rawName+' ('+rawType+') missing national flag');
+  assert(A[iso],iso+' missing interior anchor');
+  for(const lang of ['ru','be','en'])assert.equal(C.get(rawName,lang)?.flagUrl,'../assets/flags/'+iso+'.svg');
+  visibleStates.add(iso);count++;
+ }
+ counts.push(count);
+}
+assert.deepEqual(counts,[0,0,41,0,143,29]);
+assert.equal(visibleStates.size,78);
+assert.deepEqual(exclusions,[[6,'Австралия','Материк'],[7,'Новая Зеландия','Архипелаг']]);
+assert.equal(C.isoFor('Лесото'),'ls');
+assert.equal(A.ls[3],'426');
 const g8=Object.values(cx.window.GLOBE_GRADE8_DATA.countries);
 for(const {iso} of g8)assert(A[iso],iso+' missing grade 8 anchor');
 const topology=JSON.parse(fs.readFileSync(path.join(root,'globus','world-50m.json'),'utf8'));

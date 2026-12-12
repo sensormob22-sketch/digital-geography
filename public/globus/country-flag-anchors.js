@@ -48,6 +48,7 @@ window.GLOBE_COUNTRY_FLAG_ANCHORS=Object.freeze({
   "kg":Object.freeze([41.66854,74.532637,1.066127,"417",false]),
   "kr":Object.freeze([36.383091,128.097918,1.037523,"410",false]),
   "kz":Object.freeze([49.054149,68.685548,4.295585,"398",false]),
+  "ls":Object.freeze([-29.450265,28.407638,0.666617,"426",false]),
   "lt":Object.freeze([55.103703,24.089932,0.756268,"440",false]),
   "lu":Object.freeze([49.696782,6.1398,0.172194,"442",false]),
   "lv":Object.freeze([57.066872,25.458723,0.609235,"428",false]),
