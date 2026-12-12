@@ -2,12 +2,11 @@
 (function(){
 'use strict';
 const kinds=['oil','potash','rock-salt','dolomite'];
-const symbolSource='https://profiminer.ru/article/mineral-icons/';
 const files=Object.fromEntries(kinds.map(kind=>[kind,'./mineral-symbols/'+kind+'.svg']));
 const locale={
- ru:{title:'Месторождения полезных ископаемых',filter:'Вид полезного ископаемого',all:'Все месторождения',oil:'Нефть',potash:'Калийные соли','rock-salt':'Каменная соль',dolomite:'Доломит',region:'Регион',reference:'Точка месторождения',source:'Источник местоположения',symbols:'Источник условных знаков: ProfiMiner'},
- be:{title:'Радовішчы карысных выкапняў',filter:'Від карыснага выкапню',all:'Усе радовішчы',oil:'Нафта',potash:'Калійныя солі','rock-salt':'Каменная соль',dolomite:'Даламіт',region:'Рэгіён',reference:'Кропка радовішча',source:'Крыніца месцазнаходжання',symbols:'Крыніца ўмоўных знакаў: ProfiMiner'},
- en:{title:'Mineral deposits',filter:'Mineral type',all:'All deposits',oil:'Oil',potash:'Potash','rock-salt':'Rock salt',dolomite:'Dolomite',region:'Region',reference:'Deposit reference point',source:'Location source',symbols:'Map-symbol reference: ProfiMiner'}
+ ru:{title:'Месторождения полезных ископаемых',filter:'Вид полезного ископаемого',all:'Все месторождения',oil:'Нефть',potash:'Калийные соли','rock-salt':'Каменная соль',dolomite:'Доломит',region:'Регион',reference:'Точка месторождения',source:'Источник местоположения'},
+ be:{title:'Радовішчы карысных выкапняў',filter:'Від карыснага выкапню',all:'Усе радовішчы',oil:'Нафта',potash:'Калійныя солі','rock-salt':'Каменная соль',dolomite:'Даламіт',region:'Рэгіён',reference:'Кропка радовішча',source:'Крыніца месцазнаходжання'},
+ en:{title:'Mineral deposits',filter:'Mineral type',all:'All deposits',oil:'Oil',potash:'Potash','rock-salt':'Rock salt',dolomite:'Dolomite',region:'Region',reference:'Deposit reference point',source:'Location source'}
 };
 const text=lang=>locale[lang]||locale.ru;
 const entries=window.GLOBE_BELARUS_DEPOSIT_DATA||{};
@@ -48,11 +47,10 @@ function controls(root,getState,redraw,localName){
  const title=el('strong'),check=el('label','legend-row');check.append(toggle,title);
  const options=el('div','deposit-options'),filterLabel=el('label','deposit-filter'),filterName=el('span'),filter=el('select');
  filter.id='belarusDepositsFilter';filterLabel.append(filterName,filter);
- const key=el('div','deposit-key'),credit=el('a','map-legend-note');
- credit.href=symbolSource;credit.target='_blank';credit.rel='noopener';
+ const key=el('div','deposit-key');
  const areaCheck=el('input');areaCheck.type='checkbox';areaCheck.id='belarusDepositAreasToggle';
  const areaLabel=el('label','legend-row'),areaTitle=el('span'),areaNote=el('p','map-legend-note');
- areaLabel.append(areaCheck,areaTitle);options.append(filterLabel,key,areaLabel,areaNote,credit);
+ areaLabel.append(areaCheck,areaTitle);options.append(filterLabel,key,areaLabel,areaNote);
  const active=()=>{const {grade,mode}=getState();return enabled&&inView(grade,mode);};
  function sync(){
   const {grade,mode,lang}=getState();const d=text(lang);
@@ -60,7 +58,7 @@ function controls(root,getState,redraw,localName){
   if(root.hidden){root.replaceChildren();return;}
   if(!root.childNodes.length)root.append(check,options);
   if(langKey!==lang){
-   langKey=lang;title.textContent=d.title;filterName.textContent=d.filter;credit.textContent=d.symbols;
+   langKey=lang;title.textContent=d.title;filterName.textContent=d.filter;
    const a=areaText[lang]||areaText.ru;areaTitle.textContent=a.toggle;areaNote.textContent=a.note;
    filter.replaceChildren(...['all',...kinds].map(k=>{const option=el('option');option.value=k;option.textContent=d[k];return option;}));
    key.replaceChildren(...kinds.map(k=>{

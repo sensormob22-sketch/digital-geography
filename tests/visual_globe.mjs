@@ -480,6 +480,9 @@ try{
  await page.locator('#belarusDepositAreasToggle').check();
  await page.locator('#stage[data-belarus-deposit-areas="1"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#belarusDepositsControls .deposit-key img').count(),4);
+ assert.equal(await page.locator('#belarusDepositsControls a').count(),0,'Mineral-symbol source link belongs in documentation');
+ assert.equal(await page.locator('#mapLegend .map-legend-note').count(),0,'Belarus relief legend should not show the technical note');
+ assert.deepEqual(await page.locator('#mapLegend .map-legend-axis span').allTextContents(),['~80 м','~200 м','~350 м']);
  await choose('Старобінскае');
  const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
  assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
