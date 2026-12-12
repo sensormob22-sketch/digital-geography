@@ -10,7 +10,9 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader'],
 });
 try {
-  for (const [mode, width, suppliedMinskGeometry] of [['desktop', 1365, false], ['mobile-offline', 390, false], ['desktop-fixture', 1365, true], ['mobile-offline-fixture', 390, true]]) {
+  const variants = [['desktop', 1365, false], ['mobile-offline', 390, false], ['desktop-fixture', 1365, true], ['mobile-offline-fixture', 390, true]];
+  const filter = process.env.AGGLOMERATION_FOCUS_VARIANT;
+  for (const [mode, width, suppliedMinskGeometry] of variants.filter(([mode]) => !filter || filter === mode)) {
     const mobile = width === 390;
     const context = await browser.newContext({ viewport: { width, height: mobile ? 844 : 900 }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
     const page = await context.newPage();
@@ -102,9 +104,22 @@ try {
         await pick(delhi, 'География расселения — крупнейшие агломерации по программе');
         await expectOutline(delhi);
         await pick(jakarta, 'География расселения — крупнейшие агломерации по программе');
-        const jakartaHasPublishedOutline = await stage.evaluate(el => Boolean(el.ownerDocument.defaultView.GLOBE_AREAS.get('Джакарта')));
-        if (jakartaHasPublishedOutline) await expectOutline(jakarta);
-        else {
+        const jakartaHasPublishedOutline = await stage.evaluate(el => Boolean(el.ownerDocument.defaultView.GLOBE_GRADE10_URBAN_OUTLINES?.['Джакарта'] || el.ownerDocument.defaultView.GLOBE_AREAS.get('Джакарта')));
+        if (jakartaHasPublishedOutline) {
+          await expectOutline(jakarta);
+          for (const [name, lat, lon] of [[jakarta,-6.20,106.82], [delhi,28.61,77.21], ['Токио',35.68,139.69]]) {
+            if (name !== jakarta) await pick(name, 'География расселения — крупнейшие агломерации по программе');
+            await expectOutline(name);
+            const fit = await stage.evaluate((el, [rawName, lat, lon]) => {
+              const win = el.ownerDocument.defaultView;
+              const bounds = el.getBoundingClientRect();
+              const geometry = win.GLOBE_GRADE10_URBAN_OUTLINES[rawName];
+              const expected = win.GLOBE_WATER_FOCUS.focusFor({lat,lon,rawName}, {get:()=>geometry}, null, null, bounds.width, bounds.height);
+              return {actual: +el.dataset.zoom, expected: expected.zoom};
+            }, [name, lat, lon]);
+            assert(Math.abs(fit.actual-fit.expected)<.002, name+' camera must fit the source contour: '+JSON.stringify(fit));
+          }
+        } else {
           assert.equal(await stage.getAttribute('data-agglomeration-outline'), '');
           assert.equal((await measuredUrbanOutline()).count, 0, 'Previous outline must not stick to the next point');
         }

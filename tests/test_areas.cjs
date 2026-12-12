@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','grade10-urban-outlines.js','area-renderer.js','water-focus.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -82,6 +82,19 @@ const empty=render.nearContour(0,0,[him],data,projection,3,'political',him);
 assert(!empty,'Natural area outline is not selectable on political globe');
 assert(!render.activeArea(him,data,'political'),'Natural selected object hidden in political mode');
 assert(render.activeArea(him,data,'physical'),'Natural selected object shown in physical mode');
+const statistical10=window.GLOBE_GRADE10_URBAN_OUTLINES;
+assert.deepEqual(Object.keys(statistical10).sort(),['Дели','Джакарта','Токио']);
+const sourceIDs={'Дели':'8364_2025','Джакарта':'5590_2025','Токио':'6030_2025'};
+for(const [name,shape] of Object.entries(statistical10)){
+ assert.equal(shape.year,2025);assert.equal(shape.kind,'urban');assert.equal(shape.quality,'statistical');
+ assert.equal(shape.sourceID,sourceIDs[name]);assert.match(shape.source,/doi\.org\/10\.2905\//);
+ assert.equal(shape.license,'https://creativecommons.org/licenses/by/4.0/');
+ assert(shape.rings.length&&shape.rings.every(r=>r.length>=3&&r.every(([lat,lon])=>Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)));
+ const selected={rawName:name,rawType:'Городская агломерация',lat:shape.rings[0][0][0],lon:shape.rings[0][0][1]};
+ const resolve={get(key,object){return key===name&&object===selected?shape:null;}};
+ assert.equal(render.activeArea(selected,resolve,'political'),shape,'Resolver must receive selected record, not only its name');
+ assert.equal(window.GLOBE_WATER_FOCUS.focusFor(selected,resolve,null,null,600,500)?.area,shape,'Camera must use the exact same resolved contour');
+}
 const boswash={id:'2-1',rawName:'Босваш (Приатлантический)'};
 assert(render.activeArea(boswash,data,'political'),'Urban contour shown in political mode');
 assert(!render.activeArea(boswash,data,'physical'),'Urban contour hidden in physical mode');
