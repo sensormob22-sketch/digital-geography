@@ -323,8 +323,8 @@ try{
 // Grade 10: BosWash is a required megalopolis in the settlement section.
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
- assert.equal(await page.locator('#groups button.place').count(),213,'Grade 10 must expose all 205 curriculum objects');
- assert.equal(await page.locator('#groups details').count(),60,'Grade 10 must expose 60 thematic groups');
+ assert.equal(await page.locator('#groups button.place').count(),219,'Grade 10 must expose all 219 catalogue records');
+ assert.equal(await page.locator('#groups details').count(),62,'Grade 10 must expose 62 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
