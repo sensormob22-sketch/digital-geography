@@ -8,3 +8,7 @@ The accompanying `LICENSE.txt` preserves the required copyright and permission n
 
 The assets are served locally from this website and precached by its service worker
 so country flags remain available when the learning globe is used offline.
+
+The added flags for states in the full 6–11 globe catalogue are pinned to source
+commit `be7326a805e1b9fbcc0afcce17cbe4fc5782ec57` (December 2026 checkout).
+Country cards and the on-globe flag both load these local files.

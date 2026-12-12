@@ -10,7 +10,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,caches,
 async function event(name,extra={}){let job=Promise.resolve();let result;listeners[name]({waitUntil:p=>job=Promise.resolve(p),respondWith:p=>result=p,...extra});await job;return result?await result:null;}
 async function message(type){let reply;await event('message',{data:{type},ports:[{postMessage(x){reply=x}}]});return reply}
 (async()=>{await event('install');await event('activate');console.log('core cache', [...stores.keys()]);
-if(!stores.has('geo-core-2026-12-senior-classes-v4-shell'))throw Error('Senior-grade PWA core version missing');console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
+if(!stores.has('geo-core-2026-12-selected-country-flags-v1-shell'))throw Error('Country flag PWA core version missing');console.log('status before',await message('CHECK_WORK'));console.log('download',await message('CACHE_WORK'));console.log('status after',await message('CHECK_WORK'));offline=true;const workURL=base+'works/9/3/index.html';let answer=await event('fetch',{request:{method:'GET',url:workURL,mode:'navigate'}});console.log('offline climate title?',(await answer.text()).includes('Метеолаб'),answer.status);let home=await event('fetch',{request:{method:'GET',url:base,mode:'navigate'}});console.log('offline home menu?',(await home.text()).includes('Практические работы по географии'));const globe=await event('fetch',{request:{method:'GET',url:base+'globus/index.html?grade=9&lang=ru',mode:'navigate'}});
 const globeHtml=await globe.text();if(!globeHtml.includes('Учебный глобус'))throw Error('Offline globe was not served from PWA cache');
 for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json','belarus-layers.js','belarus-grade9-names.js','belarus-grade9-areas.js']){
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
@@ -41,6 +41,10 @@ for(const asset of ['globus/grade8-data.js','globus/grade8-map.js','globus/trans
  if(!cached?.ok||!(await cached.text()).length)throw Error('Grade 8 offline asset missing: '+asset);
 }
 
+for(const file of fs.readdirSync(path.join(root,'assets/flags')).filter(name=>name.endsWith('.svg'))){
+ const flag=await event('fetch',{request:{method:'GET',url:base+'assets/flags/'+file,mode:'cors'}});
+ if(!flag?.ok||!(await flag.text()).includes('<svg'))throw Error('Local country flag missing offline: '+file);
+}
 const globeData=await event('fetch',{request:{method:'GET',url:base+'globus/world-110m.json',mode:'cors'}});
 const topology=JSON.parse(await globeData.text());if(topology.type!=='Topology')throw Error('Offline globe geometry missing');
 const detail=await event('fetch',{request:{method:'GET',url:base+'globus/world-50m.json',mode:'cors'}});
