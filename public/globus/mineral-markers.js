@@ -1,13 +1,12 @@
 /* Conventional mineral-map glyphs; geometry redrawn after ProfiMiner's reference. */
 (function(){
 'use strict';
-const source='https://profiminer.ru/article/mineral-icons/';
 const keys=['oil','gas','coal','lignite','iron-ore','manganese-ore'];
 const icons=new Map();
 const words={
- ru:{heading:'Полезные ископаемые',oil:'Нефть',gas:'Природный газ',coal:'Каменный уголь',lignite:'Бурый уголь','iron-ore':'Железные руды','manganese-ore':'Марганцевые руды',source:'Образцы условных знаков'},
- be:{heading:'Карысныя выкапні',oil:'Нафта',gas:'Прыродны газ',coal:'Каменны вугаль',lignite:'Буры вугаль','iron-ore':'Жалезныя руды','manganese-ore':'Марганцавыя руды',source:'Узоры ўмоўных знакаў'},
- en:{heading:'Minerals',oil:'Oil',gas:'Natural gas',coal:'Hard coal',lignite:'Lignite','iron-ore':'Iron ores','manganese-ore':'Manganese ores',source:'Map symbol reference'}
+ ru:{heading:'Полезные ископаемые',oil:'Нефть',gas:'Природный газ',coal:'Каменный уголь',lignite:'Бурый уголь','iron-ore':'Железные руды','manganese-ore':'Марганцевые руды'},
+ be:{heading:'Карысныя выкапні',oil:'Нафта',gas:'Прыродны газ',coal:'Каменны вугаль',lignite:'Буры вугаль','iron-ore':'Жалезныя руды','manganese-ore':'Марганцавыя руды'},
+ en:{heading:'Minerals',oil:'Oil',gas:'Natural gas',coal:'Hard coal',lignite:'Lignite','iron-ore':'Iron ores','manganese-ore':'Manganese ores'}
 };
 function kinds(object){
  switch(object?.rawType){
@@ -47,8 +46,7 @@ function legend(root,lang){
   image.className='global-mineral-mark';image.src=url(key);image.alt='';
   label.textContent=d[key];row.append(image,label);section.append(row);
  }
- const link=document.createElement('a');link.href=source;link.target='_blank';link.rel='noopener';
- link.textContent=d.source+' · ProfiMiner';section.append(link);root.append(section);
+ root.append(section);
 }
 window.GLOBE_MINERAL_MARKERS={kinds,draw,legend};
 })();

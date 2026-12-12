@@ -25,7 +25,7 @@ export async function auditMineralFacts(browser,base){
    await frame.locator('#legendPanel > summary').click();
    const legend=frame.locator('#globalMineralLegend');
    assert.equal(await legend.locator('img').count(),6);
-   assert.equal(await legend.locator('a').getAttribute('href'),'https://profiminer.ru/article/mineral-icons/');
+   assert.equal(await legend.locator('a').count(),0,'Mineral-symbol source link belongs in documentation');
    assert(await legend.locator('[data-mineral-key="oil"] img').isVisible());
    assert(await legend.locator('[data-mineral-key="gas"] img').isVisible());
    const marker=async(name,keys)=>{
