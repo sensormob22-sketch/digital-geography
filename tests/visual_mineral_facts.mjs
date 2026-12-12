@@ -36,6 +36,7 @@ export async function auditMineralFacts(browser,base){
    await frame.locator('#grade8Filter').selectOption('resource');
    const pick=async raw=>{
     const translation=await frame.locator('html').evaluate((el,n)=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(n,el.lang),raw);
+    await frame.locator('#search').fill(translation);
     const item=frame.locator('button.place').filter({has:frame.getByText(translation,{exact:true})});
     const group=item.locator('xpath=ancestor::details').first();
     if(await group.getAttribute('open')===null)await group.locator('summary').click();
