@@ -17,6 +17,18 @@ const rawTypes={
 };
 const byType=new Map(Object.entries(rawTypes).flatMap(([kind,types])=>types.map(type=>[type,kind])));
 const kindFor=o=>byType.get(o?.rawType)||null;
+// Verified hosts for the existing point catalogue; see docs/POWER_PLANT_MARKERS.md.
+const countries={
+ 'ГЭС «Три ущелья»':['Китай'],'ГЭС «Байхэтань»':['Китай'],'ГЭС «Итайпу»':['Бразилия','Парагвай'],
+ 'АЭС «Касивадзаки-Карива»':['Япония'],'АЭС «Тяньвань»':['Китай'],'АЭС «Брюс»':['Канада'],
+ 'АЭС «Кори»':['Южная Корея'],'АЭС «Хануль»':['Южная Корея']
+};
+function displayName(o,lang,translate){
+ const raw=o?.rawName;
+ if(!kindFor(o)||!Object.hasOwn(countries,raw))return o?.name;
+ const separator=({ru:' и ',be:' і ',en:' and '})[lang]||' и ';
+ return o.name+' ('+countries[raw].map(country=>translate(country,lang)).join(separator)+')';
+}
 const color=kind=>Object.hasOwn(kinds,kind)?kinds[kind].color:null;
 const size=22;
 function draw(ctx,x,y,kind,selected=false){
@@ -50,5 +62,5 @@ function appendLegend(target,lang){
   row.append(icon,text);target.append(row);
  }
 }
-window.GLOBE_POWER_PLANT_MARKERS={kindFor,color,size,draw,appendLegend};
+window.GLOBE_POWER_PLANT_MARKERS={kindFor,color,size,draw,appendLegend,displayName};
 })();

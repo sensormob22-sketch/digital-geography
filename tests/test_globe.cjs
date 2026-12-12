@@ -41,6 +41,26 @@ for(const rawType of ['Государство','Гейзер','Геотерма�
  assert.equal(powerMarkers.kindFor({rawType}),null,'Not a generating plant: '+rawType);
 }
 
+const expectedPowerHosts={
+ 'ГЭС «Три ущелья»':['Китай','Кітай','China'],
+ 'ГЭС «Байхэтань»':['Китай','Кітай','China'],
+ 'ГЭС «Итайпу»':['Бразилия и Парагвай','Бразілія і Парагвай','Brazil and Paraguay'],
+ 'АЭС «Касивадзаки-Карива»':['Япония','Японія','Japan'],
+ 'АЭС «Тяньвань»':['Китай','Кітай','China'],
+ 'АЭС «Брюс»':['Канада','Канада','Canada'],
+ 'АЭС «Кори»':['Южная Корея','Паўднёвая Карэя','South Korea'],
+ 'АЭС «Хануль»':['Южная Корея','Паўднёвая Карэя','South Korea'],
+};
+const stations=program[10].flatMap(([,rows])=>rows.split(';').map(r=>r.split('|'))).filter(row=>powerMarkers.kindFor({rawType:row[3]}));
+assert.deepEqual(Array.from(stations,station=>station[0]).sort(),Object.keys(expectedPowerHosts).sort());
+for(const [rawName,,,rawType] of stations)for(const [i,lang] of ['ru','be','en'].entries()){
+ const tr=window.GLOBE_TRANSLATIONS.name;
+ const name=tr(rawName,lang),station={rawName,rawType,name};
+ assert.equal(powerMarkers.displayName(station,lang,tr),name+' ('+expectedPowerHosts[rawName][i]+')');
+ assert.equal(station.name,name,'Display title must not modify the source search name');
+ assert.equal(powerMarkers.displayName({...station,rawType:'Государство'},lang,tr),name);
+}
+
 const programmeTranslations=window.GLOBE_TRANSLATIONS, technicalCode=/\b(?:SRC|ECO):/;
 let auditedProgramme=0;
 for(const grade of [10,11]){

@@ -9,7 +9,12 @@ const cases = [
 ];
 const rgb = [[19,93,183],[0,0,0],[189,30,40],[20,118,74]];
 const types = ['hydro','nuclear','thermal','alternative'];
-const hydro = 'ГЭС «Три ущелья»', nuclear = 'АЭС «Касивадзаки-Карива»';
+const hydro = 'ГЭС «Три ущелья»', nuclear = 'АЭС «Касивадзаки-Карива»', itaipu = 'ГЭС «Итайпу»';
+const hosts = {
+ ru:{[hydro]:'Китай',[nuclear]:'Япония',[itaipu]:'Бразилия и Парагвай'},
+ be:{[hydro]:'Кітай',[nuclear]:'Японія',[itaipu]:'Бразілія і Парагвай'},
+ en:{[hydro]:'China',[nuclear]:'Japan',[itaipu]:'Brazil and Paraguay'}
+};
 
 export async function auditPowerPlantMarkers(browser, base, filter = null) {
  assert(!filter || cases.some(c=>c.lang===filter),'Unknown browser variant: '+filter);
@@ -19,7 +24,19 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   try{
-   await page.addInitScript(locale=>localStorage.setItem('geo_site_lang',locale),lang);
+   await page.addInitScript(locale=>{
+    localStorage.setItem('geo_site_lang',locale);
+    const {clearRect,fillText}=CanvasRenderingContext2D.prototype;
+    window.pointLabels=[];
+    CanvasRenderingContext2D.prototype.clearRect=function(...args){
+     if(this.canvas.id==='points')window.pointLabels=[];
+     return clearRect.apply(this,args);
+    };
+    CanvasRenderingContext2D.prototype.fillText=function(text,x,y,maxWidth){
+     if(this.canvas.id==='points')window.pointLabels.push({text,x,y,w:Math.min(this.measureText(text).width,maxWidth??Infinity)});
+     return fillText.apply(this,arguments);
+    };
+   },lang);
    if(mobile){
     await page.goto(base+'/');
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -60,9 +77,19 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
     if(await group.getAttribute('open')===null)await group.locator('summary').click();
     await row.click();
     await globe.locator('#stage[data-flight="done"]').waitFor({timeout:30000});
-    assert.equal(await globe.locator('#factName').textContent(),text);
+    const suffix=hosts[lang][name],expected=suffix?text+' ('+suffix+')':text;
+    const factName=globe.locator('#factName');
+    assert.equal(await factName.textContent(),expected);
+    assert(await factName.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Card title must not clip horizontally');
+    assert.equal(await globe.locator('#selectedName').textContent(),expected);
     await stage.evaluate(el=>new Promise(resolve=>el.ownerDocument.defaultView.requestAnimationFrame(resolve)));
-    return text;
+    if(suffix){
+     const paint=await stage.evaluate(el=>({width:el.getBoundingClientRect().width,lines:el.ownerDocument.defaultView.pointLabels}));
+     assert.equal(paint.lines.map(l=>l.text).join(' '),expected,'Full country suffix must be drawn on the globe');
+     assert(paint.lines.every(l=>l.x>=0&&l.x+l.w<=paint.width),'Canvas marker label must fit the viewport');
+     if(lang==='en'&&name===nuclear)assert(paint.lines.length>1,'Long station title should wrap, not ellipsize');
+    }
+    return expected;
    }
    async function measureMarker(target){
     return await globe.locator('#points').evaluate((el,color)=>{
@@ -91,6 +118,7 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
     assert.equal(await globe.locator('#factName').textContent(),first,'Clicking the geometric marker must still reopen the card');
    }
    await pick(nuclear);await checkMapIcon(rgb[1]);
+   if(lang==='ru'||mobile){await pick(itaipu);await checkMapIcon(rgb[0]);}
    if(lang==='ru'){
     await pick('Китай','солнечная электроэнергетика');
     const sample=await measureMarker(rgb[3]);
