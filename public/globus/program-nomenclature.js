@@ -60,24 +60,24 @@ site('Сингапур — положение у Малаккского прол
 site('Панамский канал — стратегическое положение',9.10,-79.70,'Политико-географическое положение','SRC:CURRICULUM'),
 site('Электоральная география США',39.00,-98.00,'Электоральная география','SRC:CURRICULUM'),
 site('Электоральная география Индии',22.00,79.00,'Электоральная география','SRC:CURRICULUM')]),
-group('Демография — крупнейшие страны по численности населения','Дэмаграфія — найбуйнейшыя краіны паводле колькасці насельніцтва','Demography — most populous countries',[
-country('Индия','SRC:WB:2025'),country('Китай','SRC:WB:2025'),country('США','SRC:WB:2025'),country('Индонезия','SRC:WB:2025'),country('Пакистан','SRC:WB:2025')]),
+group('Демография — крупнейшие страны по численности населения (2024)','Дэмаграфія — найбуйнейшыя краіны паводле колькасці насельніцтва (2024)','Demography — most populous countries (2024)',[
+country('Индия','SRC:WB:POP:2024'),country('Китай','SRC:WB:POP:2024'),country('США','SRC:WB:POP:2024'),country('Индонезия','SRC:WB:POP:2024'),country('Пакистан','SRC:WB:POP:2024')]),
 group('Максимальная рождаемость','Найвышэйшая нараджальнасць','Highest crude birth rate',[
-country('Центральноафриканская Республика','SRC:WB:2024')]),
+country('Центральноафриканская Республика','SRC:WB:BIRTH:2024')]),
 group('Минимальная рождаемость — страны с наиболее низкими показателями','Найніжэйшая нараджальнасць — краіны з найменшымі паказчыкамі','Lowest crude birth rates',[
-country('Сан-Марино','SRC:WB:2024'),country('Южная Корея','SRC:WB:2024'),country('Украина','SRC:WB:2024')]),
+country('Сан-Марино','SRC:WB:BIRTH:2024'),country('Южная Корея','SRC:WB:BIRTH:2024'),country('Украина','SRC:WB:BIRTH:2024')]),
 group('Максимальная смертность','Найвышэйшая смяротнасць','Highest crude death rate',[
-country('Монако','SRC:WB:2024')]),
+country('Монако','SRC:WB:DEATH:2024')]),
 group('Минимальная смертность','Найніжэйшая смяротнасць','Lowest crude death rate',[
-country('ОАЭ','SRC:WB:2024')]),
+country('ОАЭ','SRC:WB:DEATH:2024')]),
 group('Максимальный естественный прирост','Найбольшы натуральны прырост','Highest natural increase',[
-country('Центральноафриканская Республика','SRC:WB:2024')]),
+country('Центральноафриканская Республика','SRC:WB:NATURAL:2024')]),
 group('Максимальная естественная убыль','Найбольшае натуральнае змяншэнне','Highest natural decrease',[
-country('Монако','SRC:WB:2024')]),
-group('Наибольшая доля населения старше 60 лет','Найбольшая доля насельніцтва старэйшага за 60 гадоў','Highest share of population aged 60 and over',[
+country('Монако','SRC:WB:NATURAL:2024')]),
+group('Высокая доля населения в возрасте 60 лет и старше','Высокая доля насельніцтва ва ўзросце ад 60 гадоў','High share of population aged 60 and over',[
 country('Ватикан','SRC:WPP:2024'),country('Япония','SRC:WPP:2024')]),
 group('Демография — страны с положительной и отрицательной динамикой населения','Дэмаграфія — краіны з дадатнай і адмоўнай дынамікай насельніцтва','Demography — population growth and decline',[
-country('Катар','SRC:WB:2024'),country('Чад','SRC:WB:2024'),country('ОАЭ','SRC:WB:2024'),country('Маршалловы Острова','SRC:WB:2024'),country('Молдова','SRC:WB:2024'),country('Албания','SRC:WB:2024')]),
+country('Катар','SRC:WB:POP:GROWTH:2024'),country('Чад','SRC:WB:POP:GROWTH:2024'),country('ОАЭ','SRC:WB:POP:GROWTH:2024'),country('Маршалловы Острова','SRC:WB:POP:GROWTH:2024'),country('Молдова','SRC:WB:POP:GROWTH:2024'),country('Албания','SRC:WB:POP:GROWTH:2024')]),
 group('Международная миграция — крупнейшие миграционные коридоры (2024)','Міжнародная міграцыя — найбуйнейшыя міграцыйныя калідоры (2024)','International migration — largest corridors (2024)',[
 site('Мексика — США',29.00,-99.00,'Миграционный коридор','SRC:UNMIG:2024'),
 site('Афганистан — Иран',35.00,60.00,'Миграционный коридор','SRC:UNMIG:2024'),
@@ -132,17 +132,17 @@ integration('Североамериканское соглашение (ЮСМК
 integration('Южноамериканский общий рынок (МЕРКОСУР)',-25.0,-58.0,'mercosur','SRC:MERCOSUR:2026'),
 integration('Ассоциация государств Юго-Восточной Азии (АСЕАН)',-6.20,106.82,'asean','SRC:ASEAN:2026')]),
 group('Сельское хозяйство — производство пшеницы (2024)','Сельская гаспадарка — вытворчасць пшаніцы (2024)','Agriculture — wheat production (2024)',[
-country('Китай','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),country('Россия','SRC:FAO:2024')]),
+country('Китай','SRC:FAO:WHEAT:2024'),country('Индия','SRC:FAO:WHEAT:2024'),country('Россия','SRC:FAO:WHEAT:2024')]),
 group('Сельское хозяйство — производство кукурузы (2024)','Сельская гаспадарка — вытворчасць кукурузы (2024)','Agriculture — maize production (2024)',[
-country('США','SRC:FAO:2024'),country('Китай','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024')]),
+country('США','SRC:FAO:MAIZE:2024'),country('Китай','SRC:FAO:MAIZE:2024'),country('Бразилия','SRC:FAO:MAIZE:2024')]),
 group('Сельское хозяйство — производство риса (2024)','Сельская гаспадарка — вытворчасць рысу (2024)','Agriculture — rice production (2024)',[
-country('Индия','SRC:FAO:2024'),country('Китай','SRC:FAO:2024'),country('Бангладеш','SRC:FAO:2024')]),
+country('Индия','SRC:FAO:RICE:2024'),country('Китай','SRC:FAO:RICE:2024'),country('Бангладеш','SRC:FAO:RICE:2024')]),
 group('Животноводство — поголовье крупного рогатого скота (2024)','Жывёлагадоўля — пагалоўе буйной рагатай жывёлы (2024)','Livestock — cattle population (2024)',[
-country('Индия','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024'),country('Китай','SRC:FAO:2024')]),
+country('Бразилия','SRC:FAO:CATTLE:2024'),country('Индия','SRC:FAO:CATTLE:2024'),country('США','SRC:FAO:CATTLE:2024')]),
 group('Животноводство — поголовье свиней (2024)','Жывёлагадоўля — пагалоўе свіней (2024)','Livestock — pig population (2024)',[
-country('Китай','SRC:FAO:2024'),country('США','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024')]),
+country('Китай','SRC:FAO:PIG:2024'),country('США','SRC:FAO:PIG:2024'),country('Бразилия','SRC:FAO:PIG:2024')]),
 group('Животноводство — поголовье овец (2024)','Жывёлагадоўля — пагалоўе авечак (2024)','Livestock — sheep population (2024)',[
-country('Китай','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),country('Австралия','SRC:FAO:2024')]),
+country('Китай','SRC:FAO:SHEEP:2024'),country('Индия','SRC:FAO:SHEEP:2024'),country('Австралия','SRC:FAO:SHEEP:2024')]),
 group('Энергетика — добыча нефти (2024)','Энергетыка — здабыча нафты (2024)','Energy — oil production (2024)',[
 country('США','SRC:EIA:2024'),country('Россия','SRC:EIA:2024'),country('Саудовская Аравия','SRC:EIA:2024')]),
 group('Энергетика — добыча природного газа (2024)','Энергетыка — здабыча прыроднага газу (2024)','Energy — natural gas production (2024)',[
@@ -150,29 +150,29 @@ country('США','SRC:EI:2024'),country('Россия','SRC:EI:2024'),country('�
 group('Энергетика — добыча угля (2024)','Энергетыка — здабыча вугалю (2024)','Energy — coal production (2024)',[
 country('Китай','SRC:IEA:2024'),country('Индия','SRC:IEA:2024'),country('Индонезия','SRC:IEA:2024')]),
 group('Энергетика — производство электроэнергии (2024)','Энергетыка — вытворчасць электраэнергіі (2024)','Energy — electricity generation (2024)',[
-country('Китай','SRC:EMBER:2024'),country('США','SRC:EMBER:2024'),country('Индия','SRC:EMBER:2024')]),
+country('Китай','SRC:EMBER:TOTAL:2024'),country('США','SRC:EMBER:TOTAL:2024'),country('Индия','SRC:EMBER:TOTAL:2024')]),
 group('Энергетика — солнечная электроэнергетика (2024)','Энергетыка — сонечная электраэнергетыка (2024)','Energy — solar electricity generation (2024)',[
-country('Китай','SRC:EMBER:2024'),country('США','SRC:EMBER:2024'),country('Индия','SRC:EMBER:2024')]),
+country('Китай','SRC:EMBER:SOLAR:2024'),country('США','SRC:EMBER:SOLAR:2024'),country('Индия','SRC:EMBER:SOLAR:2024')]),
 group('Энергетика — ветровая электроэнергетика (2024)','Энергетыка — ветравая электраэнергетыка (2024)','Energy — wind electricity generation (2024)',[
-country('Китай','SRC:EMBER:2024'),country('США','SRC:EMBER:2024'),country('Германия','SRC:EMBER:2024')]),
-group('Энергетика — геотермальная электроэнергетика (2024)','Энергетыка — геатэрмальная электраэнергетыка (2024)','Energy — geothermal electricity generation (2024)',[
-country('США','SRC:EIA:2024'),country('Индонезия','SRC:EIA:2024'),country('Филиппины','SRC:EIA:2024')]),
+country('Китай','SRC:EMBER:WIND:2024'),country('США','SRC:EMBER:WIND:2024'),country('Германия','SRC:EMBER:WIND:2024')]),
+group('Энергетика — валовая выработка геотермальной электроэнергии (2024)','Энергетыка — валавая выпрацоўка геатэрмальнай электраэнергіі (2024)','Energy — gross geothermal electricity generation (2024)',[
+country('США','SRC:IRENA:2024'),country('Индонезия','SRC:IRENA:2024'),country('Турция','SRC:IRENA:2024')]),
 group('Энергетика — крупнейшие ГЭС по установленной мощности','Энергетыка — найбуйнейшыя ГЭС паводле ўсталяванай магутнасці','Energy — largest hydropower stations by installed capacity',[
 site('ГЭС «Три ущелья»',30.82,111.00,'Гидроэлектростанция','SRC:HYDRO:2025'),
 site('ГЭС «Байхэтань»',27.10,102.90,'Гидроэлектростанция','SRC:HYDRO:2025'),
 site('ГЭС «Итайпу»',-25.41,-54.59,'Гидроэлектростанция','SRC:HYDRO:2025')]),
-group('Энергетика — крупнейшие АЭС по установленной мощности','Энергетыка — найбуйнейшыя АЭС паводле ўсталяванай магутнасці','Energy — largest nuclear power plants by installed capacity',[
+group('Энергетика — крупные АЭС: примеры','Энергетыка — буйныя АЭС: прыклады','Energy — examples of large nuclear power plants',[
 site('АЭС «Касивадзаки-Карива»',37.43,138.60,'Атомная электростанция','SRC:NUCLEAR:2026'),
-site('АЭС «Кори»',35.32,129.30,'Атомная электростанция','SRC:NUCLEAR:2026'),
-site('АЭС «Хануль»',37.10,129.38,'Атомная электростанция','SRC:NUCLEAR:2026')]),
+site('АЭС «Кори»',35.32,129.30,'Атомная электростанция','SRC:KHNP:KORI'),
+site('АЭС «Хануль»',37.10,129.38,'Атомная электростанция','SRC:KHNP:HANUL')]),
 group('Металлургия — производство чугуна (2024)','Металургія — вытворчасць чыгуну (2024)','Metallurgy — pig iron production (2024)',[
-country('Китай','SRC:WORLDSTEEL:2024'),country('Индия','SRC:WORLDSTEEL:2024'),country('Япония','SRC:WORLDSTEEL:2024')]),
+country('Китай','SRC:WORLDSTEEL:PIGIRON:2024'),country('Индия','SRC:WORLDSTEEL:PIGIRON:2024'),country('Япония','SRC:WORLDSTEEL:PIGIRON:2024')]),
 group('Металлургия — производство стали (2024)','Металургія — вытворчасць сталі (2024)','Metallurgy — crude steel production (2024)',[
-country('Китай','SRC:WORLDSTEEL:2024'),country('Индия','SRC:WORLDSTEEL:2024'),country('Япония','SRC:WORLDSTEEL:2024')]),
+country('Китай','SRC:WORLDSTEEL:CRUDE:2024'),country('Индия','SRC:WORLDSTEEL:CRUDE:2024'),country('Япония','SRC:WORLDSTEEL:CRUDE:2024')]),
 group('Металлургия — производство первичного алюминия (2024)','Металургія — вытворчасць першаснага алюмінію (2024)','Metallurgy — primary aluminium production (2024)',[
-country('Китай','SRC:BGS:2024'),country('Индия','SRC:BGS:2024'),country('Россия','SRC:BGS:2024')]),
+country('Китай','SRC:BGS:AL:2024'),country('Индия','SRC:BGS:AL:2024'),country('Россия','SRC:BGS:AL:2024')]),
 group('Цветная металлургия — производство рафинированной меди (2024)','Каляровая металургія — вытворчасць рафінаванай медзі (2024)','Non-ferrous metallurgy — refined copper production (2024)',[
-country('Китай','SRC:BGS:2024'),country('Демократическая Республика Конго','SRC:BGS:2024'),country('Чили','SRC:BGS:2024')]),
+country('Китай','SRC:BGS:CU:2024'),country('Демократическая Республика Конго','SRC:BGS:CU:2024'),country('Чили','SRC:BGS:CU:2024')]),
 group('Цветная металлургия — производство рафинированного цинка (2023)','Каляровая металургія — вытворчасць рафінаванага цынку (2023)','Non-ferrous metallurgy — refined zinc production (2023)',[
 country('Китай','SRC:ILZSG:2023'),country('Южная Корея','SRC:ILZSG:2023'),country('Индия','SRC:ILZSG:2023')]),
 group('Цветная металлургия — производство рафинированного свинца (2024)','Каляровая металургія — вытворчасць рафінаванага свінцу (2024)','Non-ferrous metallurgy — refined lead production (2024)',[
@@ -183,28 +183,28 @@ group('Машиностроение — производство автомоб�
 country('Китай','SRC:OICA:2024'),country('США','SRC:OICA:2024'),country('Япония','SRC:OICA:2024')]),
 group('Дополнительная номенклатура — установки промышленных роботов (2024)','Дадатковая наменклатура — устаноўкі прамысловых робатаў (2024)','Supplementary catalogue — industrial robot installations (2024)',[
 country('Китай','SRC:IFR:2024'),country('Япония','SRC:IFR:2024'),country('США','SRC:IFR:2024')]),
-group('Машиностроение — производство промышленных роботов (2024)','Машынабудаванне — вытворчасць прамысловых робатаў (2024)','Engineering — industrial robot production (2024)',[
-country('Китай','SRC:NBS:2024'),country('Япония','SRC:JARA:2024'),country('Германия','SRC:IFR:2024')]),
+group('Машиностроение — производство промышленных роботов: примеры (2024)','Машынабудаванне — вытворчасць прамысловых робатаў: прыклады (2024)','Engineering — industrial robot production: examples (2024)',[
+country('Китай','SRC:NBS:2024'),country('Япония','SRC:JARA:2024'),country('Германия','SRC:IFR:PRODUCTION:2024')]),
 group('Машиностроение — производство станков (2025)','Машынабудаванне — вытворчасць станкоў (2025)','Engineering — machine tool production (2025)',[
 country('Китай','SRC:VDW:2025'),country('Германия','SRC:VDW:2025'),country('Япония','SRC:VDW:2025')]),
 group('Химическая промышленность — производство калийных удобрений (2024)','Хімічная прамысловасць — вытворчасць калійных угнаенняў (2024)','Chemical industry — potash fertilizer production (2024)',[
-country('Канада','SRC:FAO:2024'),country('Россия','SRC:FAO:2024'),country('Беларусь','SRC:FAO:2024')]),
+country('Канада','SRC:FAO:POTASH:2024'),country('Россия','SRC:FAO:POTASH:2024'),country('Беларусь','SRC:FAO:POTASH:2024')]),
 group('Химическая промышленность — производство азотных удобрений (2024)','Хімічная прамысловасць — вытворчасць азотных угнаенняў (2024)','Chemical industry — nitrogen fertilizer production (2024)',[
-country('Китай','SRC:FAO:2024'),country('Индия','SRC:FAO:2024'),country('США','SRC:FAO:2024')]),
+country('Китай','SRC:FAO:NITROGEN:2024'),country('Индия','SRC:FAO:NITROGEN:2024'),country('США','SRC:FAO:NITROGEN:2024')]),
 group('Химическая промышленность — производство фосфатных удобрений (2024)','Хімічная прамысловасць — вытворчасць фасфатных угнаенняў (2024)','Chemical industry — phosphate fertilizer production (2024)',[
-country('Китай','SRC:TFI:2024'),country('Марокко','SRC:TFI:2024'),country('Россия','SRC:TFI:2024')]),
-group('Химическая промышленность — производство химических волокон (2023)','Хімічная прамысловасць — вытворчасць хімічных валокнаў (2023)','Chemical industry — man-made fibre production (2023)',[
+country('Китай','SRC:FAO:PHOSPHATE:2024'),country('Марокко','SRC:FAO:PHOSPHATE:2024'),country('Индия','SRC:FAO:PHOSPHATE:2024')]),
+group('Химическая промышленность — доли выпуска химических волокон (2019–2023)','Хімічная прамысловасць — долі выпуску хімічных валокнаў (2019–2023)','Chemical industry — shares of man-made fibre production (2019–2023)',[
 country('Китай','SRC:UNCTAD:FIBRE'),country('Индия','SRC:UNCTAD:FIBRE'),country('США','SRC:UNCTAD:FIBRE')]),
-group('Лёгкая промышленность — ведущие страны по экспорту текстиля и текстильных изделий (2024)','Лёгкая прамысловасць — вядучыя краіны паводле экспарту тэкстылю і тэкстыльных вырабаў (2024)','Light industry — leading textile and textile-article exporters (2024)',[
-country('Китай','SRC:TEXTILE:2024'),country('Бангладеш','SRC:TEXTILE:2024'),country('Вьетнам','SRC:TEXTILE:2024')]),
+group('Лёгкая промышленность — ведущие страны по экспорту текстиля без одежды (2024)','Лёгкая прамысловасць — вядучыя краіны паводле экспарту тэкстылю без адзення (2024)','Light industry — leading textile exporters, excluding apparel (2024)',[
+country('Китай','SRC:TEXTILE:2024'),country('Индия','SRC:TEXTILE:2024'),country('Турция','SRC:TEXTILE:2024')]),
 group('Пищевая промышленность — производство мяса (2024)','Харчовая прамысловасць — вытворчасць мяса (2024)','Food industry — meat production (2024)',[
-country('Китай','SRC:FAO:2024'),country('США','SRC:FAO:2024'),country('Бразилия','SRC:FAO:2024')]),
+country('Китай','SRC:FAO:MEAT:2024'),country('США','SRC:FAO:MEAT:2024'),country('Бразилия','SRC:FAO:MEAT:2024')]),
 group('Пищевая промышленность — производство молока (2024)','Харчовая прамысловасць — вытворчасць малака (2024)','Food industry — milk production (2024)',[
-country('Индия','SRC:FAO:2024'),country('США','SRC:FAO:2024'),country('Пакистан','SRC:FAO:2024')]),
+country('Индия','SRC:FAO:MILK:2024'),country('США','SRC:FAO:MILK:2024'),country('Пакистан','SRC:FAO:MILK:2024')]),
 group('Мировая торговля услугами — ведущие экспортёры (2024)','Сусветны гандаль паслугамі — вядучыя экспарцёры (2024)','World trade in services — leading exporters (2024)',[
-country('США','SRC:WTO:2024'),country('Великобритания','SRC:WTO:2024'),country('Ирландия','SRC:WTO:2024')]),
+country('США','SRC:WTO:EXPORT:2024'),country('Великобритания','SRC:WTO:EXPORT:2024'),country('Ирландия','SRC:WTO:EXPORT:2024')]),
 group('Мировая торговля услугами — ведущие импортёры (2024)','Сусветны гандаль паслугамі — вядучыя імпарцёры (2024)','World trade in services — leading importers (2024)',[
-country('США','SRC:WTO:2024'),country('Китай','SRC:WTO:2024'),country('Германия','SRC:WTO:2024')]),
+country('США','SRC:WTO:IMPORT:2024'),country('Китай','SRC:WTO:IMPORT:2024'),country('Германия','SRC:WTO:IMPORT:2024')]),
 group('Дополнительная номенклатура — крупнейшие контейнерные порты (2024)','Дадатковая наменклатура — найбуйнейшыя кантэйнерныя парты (2024)','Supplementary catalogue — largest container ports (2024)',[
 site('Порт Шанхай',31.23,121.47,'Морской порт','SRC:PORTS:2024'),
 site('Порт Сингапур',1.26,103.82,'Морской порт','SRC:PORTS:2024'),
@@ -256,26 +256,26 @@ site('Сахель — опустынивание и деградация зем
 site('Амазония — обезлесение и изменение землепользования',-3.00,-60.00,'Геоэкологический объект','ECO:ANTHRO'),
 site('Центральная Азия — деградация почв',42.00,65.00,'Геоэкологический объект','ECO:MIXED')]),
 group('Демографическая проблема — высокие темпы роста населения (2024)','Дэмаграфічная праблема — высокія тэмпы росту насельніцтва (2024)','Demographic challenge — rapid population growth (2024)',[
-country('Катар','SRC:WB:2024'),country('Чад','SRC:WB:2024'),country('ОАЭ','SRC:WB:2024')]),
+country('Катар','SRC:WB:POP:GROWTH:2024'),country('Чад','SRC:WB:POP:GROWTH:2024'),country('ОАЭ','SRC:WB:POP:GROWTH:2024')]),
 group('Демографическая проблема — отрицательная динамика населения (2024)','Дэмаграфічная праблема — адмоўная дынаміка насельніцтва (2024)','Demographic challenge — population decline (2024)',[
-country('Маршалловы Острова','SRC:WB:2024'),country('Молдова','SRC:WB:2024'),country('Албания','SRC:WB:2024')]),
+country('Маршалловы Острова','SRC:WB:POP:GROWTH:2024'),country('Молдова','SRC:WB:POP:GROWTH:2024'),country('Албания','SRC:WB:POP:GROWTH:2024')]),
 group('Продовольственная проблема — высокая доля недоедающего населения (2024)','Харчовая праблема — высокая доля насельніцтва з недаяданнем (2024)','Food challenge — high prevalence of undernourishment (2024)',[
-country('Сомали','SRC:WB:2024'),country('Гаити','SRC:WB:2024'),country('Мадагаскар','SRC:WB:2024'),country('Замбия','SRC:WB:2024'),country('Сирия','SRC:WB:2024')]),
-group('Минерально-сырьевая проблема — ресурсоизбыточные страны','Мінеральна-сыравінная праблема — рэсурса-залішнія краіны','Mineral-resource challenge — resource-surplus countries',[
+country('Сомали','SRC:WB:HUNGER:2024'),country('Гаити','SRC:WB:HUNGER:2024'),country('Мадагаскар','SRC:WB:HUNGER:2024'),country('Замбия','SRC:WB:HUNGER:2024'),country('Сирия','SRC:WB:HUNGER:2024')]),
+group('Минерально-сырьевая проблема — ресурсоизбыточные страны','Мінеральна-сыравінная праблема — краіны з лішкам мінеральных рэсурсаў','Mineral-resource challenge — resource-surplus countries',[
 country('Канада','SRC:RESOURCE:CLASS'),country('Россия','SRC:RESOURCE:CLASS'),country('Австралия','SRC:RESOURCE:CLASS')]),
 group('Минерально-сырьевая проблема — ресурсообеспеченные страны','Мінеральна-сыравінная праблема — рэсурсазабяспечаныя краіны','Mineral-resource challenge — resource-endowed countries',[
-country('Норвегия','SRC:RESOURCE:CLASS'),country('Бразилия','SRC:RESOURCE:CLASS'),country('Чили','SRC:RESOURCE:CLASS')]),
+country('США','SRC:RESOURCE:CLASS'),country('Китай','SRC:RESOURCE:CLASS'),country('Бразилия','SRC:RESOURCE:CLASS')]),
 group('Минерально-сырьевая проблема — ресурсодефицитные страны','Мінеральна-сыравінная праблема — рэсурсадэфіцытныя краіны','Mineral-resource challenge — resource-deficient countries',[
-country('Япония','SRC:RESOURCE:CLASS'),country('Южная Корея','SRC:RESOURCE:CLASS'),country('Сингапур','SRC:RESOURCE:CLASS')]),
+country('Япония','SRC:RESOURCE:CLASS'),country('Южная Корея','SRC:RESOURCE:CLASS'),country('Италия','SRC:RESOURCE:CLASS')]),
 group('Энергетическая проблема — снижение потребления первичной энергии (2005–2024)','Энергетычная праблема — зніжэнне спажывання першаснай энергіі (2005–2024)','Energy challenge — declining primary energy consumption (2005–2024)',[
 country('Греция','SRC:EEA:2005-2024'),country('Германия','SRC:EEA:2005-2024'),country('Италия','SRC:EEA:2005-2024')]),
-group('Энергетическая проблема — крупнейшие потребители первичной энергии (2024)','Энергетычная праблема — найбуйнейшыя спажыўцы першаснай энергіі (2024)','Energy challenge — largest primary energy consumers (2024)',[
-country('Китай','SRC:EI:2024'),country('США','SRC:EI:2024'),country('Индия','SRC:EI:2024')]),
+group('Энергетическая проблема — наибольший объём энергоснабжения по первичной энергии (TES) (2024)','Энергетычная праблема — найбольшы аб’ём забеспячэння першаснай энергіяй (TES) (2024)','Energy challenge — largest total energy supply (TES) (2024)',[
+country('Китай','SRC:EI:TES:2024'),country('США','SRC:EI:TES:2024'),country('Индия','SRC:EI:TES:2024')]),
 group('Геополитические проблемы — региональные конфликты','Геапалітычныя праблемы — рэгіянальныя канфлікты','Geopolitical challenges — regional conflicts',[
 site('Арабо-израильский конфликт',31.50,35.00,'Региональный конфликт','SRC:CURRICULUM'),
 site('Индо-пакистанский конфликт',33.80,74.90,'Региональный конфликт','SRC:CURRICULUM'),
 site('Корейский конфликт',38.00,127.00,'Региональный конфликт','SRC:CURRICULUM'),
-site('Тайваньский конфликт',24.00,121.00,'Региональный конфликт','SRC:CURRICULUM')]),
+site('Тайваньский конфликт',24.00,119.50,'Региональный конфликт','SRC:CURRICULUM')]),
 group('Геополитические проблемы — международный терроризм и безопасность','Геапалітычныя праблемы — міжнародны тэрарызм і бяспека','Geopolitical challenges — international terrorism and security',[
 site('Сахель — региональная проблема безопасности',15.00,2.00,'Геополитическая проблема','SRC:CURRICULUM'),
 site('Афганистан — региональная проблема безопасности',34.50,66.00,'Геополитическая проблема','SRC:CURRICULUM'),
@@ -289,9 +289,9 @@ site('Тимор-Лешти',-8.55,125.58,'Государство','SRC:CURRICUL
 site('Черногория',42.43,19.26,'Государство','SRC:CURRICULUM'),
 site('Южный Судан',4.85,31.58,'Государство','SRC:CURRICULUM')]),
 group('Рациональное природопользование и устойчивое развитие','Рацыянальнае прыродакарыстанне і ўстойлівае развіццё','Rational resource use and sustainable development',[
-site('Штаб-квартира ООН — Цели устойчивого развития',40.75,-73.97,'Геополитическая проблема','SRC:SDG:2030'),
-site('Найроби — Программа ООН по окружающей среде',-1.29,36.82,'Геополитическая проблема','SRC:SDG:2030'),
-site('Минск — Национальная стратегия устойчивого развития Беларуси до 2035 года',53.90,27.56,'Геополитическая проблема','SRC:SDG:2035')])
+site('Штаб-квартира ООН — Цели устойчивого развития',40.75,-73.97,'Международная или национальная стратегия','SRC:SDG:2030'),
+site('Найроби — Программа ООН по окружающей среде',-1.29,36.82,'Международная организация','SRC:SDG:2030'),
+site('Минск — Национальная стратегия устойчивого развития Беларуси до 2035 года',53.90,27.56,'Международная или национальная стратегия','SRC:SDG:2035')])
 ];
 window.GLOBE_PROGRAM_NOMENCLATURE={10:G10,11:G11};
 const names={
@@ -329,6 +329,7 @@ const names={
 'Европейский союз (ЕС)':['Еўрапейскі саюз (ЕС)','European Union (EU)'],'Североамериканское соглашение (ЮСМКА / USMCA)':['Паўночнаамерыканскае пагадненне (ЮСМКА / USMCA)','North American Trade Agreement (USMCA)'],'Южноамериканский общий рынок (МЕРКОСУР)':['Паўднёваамерыканскі агульны рынак (МЕРКАСУР)','Southern Common Market (MERCOSUR)'],
 'ГЭС «Три ущелья»':['ГЭС «Тры цясніны»','Three Gorges Dam'],'ГЭС «Байхэтань»':['ГЭС «Байхэтань»','Baihetan Dam'],'ГЭС «Итайпу»':['ГЭС «Ітайпу»','Itaipu Dam'],
 'АЭС «Хануль»':['АЭС «Хануль»','Hanul Nuclear Power Plant'],'АЭС «Касивадзаки-Карива»':['АЭС «Касівадзакі-Карыва»','Kashiwazaki-Kariwa Nuclear Power Plant'],'АЭС «Кори»':['АЭС «Коры»','Kori Nuclear Power Plant'],
+'Порт Таншань (Цаофэйдянь)':['Порт Таншань (Цаафэйдзянь)','Port of Tangshan (Caofeidian)'],
 'Порт Шанхай':['Порт Шанхай','Port of Shanghai'],'Порт Сингапур':['Порт Сінгапур','Port of Singapore'],'Порт Нинбо-Чжоушань':['Порт Нінбо-Чжоушань','Port of Ningbo-Zhoushan'],
 'Аэропорт Атланта':['Аэрапорт Атланта','Atlanta Airport'],'Аэропорт Дубай':['Аэрапорт Дубай','Dubai Airport'],'Аэропорт Токио Ханэда':['Аэрапорт Токіа Ханэда','Tokyo Haneda Airport'],
 'Лондон':['Лондан','London'],'Гонконг':['Ганконг','Hong Kong'],'Карьер Чукикамата':['Кар’ер Чукікамата','Chuquicamata open-pit mine'],
@@ -336,7 +337,7 @@ const names={
 'Исландская вулканическая зона':['Ісландская вулканічная зона','Icelandic volcanic zone'],'Гималайский горный пояс':['Гімалайскі горны пояс','Himalayan mountain belt'],
 'Арктика':['Арктыка','Arctic'],'Сахель':['Сахель','Sahel'],'Северный Китай':['Паўночны Кітай','North China'],'Антарктида — озоновая дыра':['Антарктыда — азонавая дзірка','Antarctica — ozone hole'],
 'Аральское море':['Аральскае мора','Aral Sea'],'Озеро Чад':['Возера Чад','Lake Chad'],'Река Ганг':['Рака Ганг','Ganges River'],'Большой Барьерный риф':['Вялікі Бар’ерны рыф','Great Barrier Reef'],
-'Большое тихоокеанское мусорное пятно':['Вялікае ціхаакіянскае смеццевае пляма','Great Pacific Garbage Patch'],'Эль-Ниньо — экваториальная часть Тихого океана':['Эль-Ніньё — экватарыяльная частка Ціхага акіяна','El Niño — equatorial Pacific'],
+'Большое тихоокеанское мусорное пятно':['Вялікая ціхаакіянская смеццевая пляма','Great Pacific Garbage Patch'],'Эль-Ниньо — экваториальная часть Тихого океана':['Эль-Ніньё — экватарыяльная частка Ціхага акіяна','El Niño — equatorial Pacific'],
 'Амазонские леса':['Амазонскія лясы','Amazon rainforest'],'Остров Борнео':['Востраў Барнэа','Borneo'],'Бассейн реки Конго':['Басейн ракі Конга','Congo Basin'],
 'Экосистема Серенгети':['Экасістэма Серэнгеці','Serengeti ecosystem'],'Мадагаскарские экосистемы':['Экасістэмы Мадагаскара','Madagascar ecosystems'],
 'Мексика — США':['Мексіка — ЗША','Mexico–United States corridor'],'Афганистан — Иран':['Афганістан — Іран','Afghanistan–Iran corridor'],
@@ -373,6 +374,7 @@ const names={
 'Найроби — Программа ООН по окружающей среде':['Найробі — Праграма ААН па навакольным асяроддзі','Nairobi — UN Environment Programme'],
 'Минск — Национальная стратегия устойчивого развития Беларуси до 2035 года':['Мінск — Нацыянальная стратэгія ўстойлівага развіцця Беларусі да 2035 года','Minsk — Belarus National Sustainable Development Strategy to 2035'],};
 const types={
+'Международная или национальная стратегия':['Міжнародная або нацыянальная стратэгія','International or national strategy'],
 'Государство':['Дзяржава','Country'],'Зависимая территория':['Залежная тэрыторыя','Dependent territory'],
 'Самопровозглашённое государственное образование':['Самаабвешчанае дзяржаўнае ўтварэнне','Self-proclaimed state entity'],
 'Государственная граница':['Дзяржаўная мяжа','State border'],
@@ -392,63 +394,427 @@ const types={
 'Региональный конфликт':['Рэгіянальны канфлікт','Regional conflict']
 };
 const detail={
-'SRC:WB:2025':['Крыніца: Сусветны банк, ацэнкі 2025 года','Source: World Bank, 2025 estimates'],
-'SRC:WB:2024':['Крыніца: Сусветны банк, паказчык за 2024 год','Source: World Bank, 2024 indicator'],
-'SRC:WPP:2024':['Крыніца: ААН, World Population Prospects 2024; доля насельніцтва ва ўзросце 60+','Source: UN, World Population Prospects 2024; population aged 60+'],
-'SRC:WPP:2024':['Крыніца: ААН, World Population Prospects 2024','Source: UN, World Population Prospects 2024'],
-'SRC:UNHCR:2026':['Крыніца: УВКБ ААН, чэрвень 2026 года','Source: UNHCR, June 2026'],
-'SRC:UNMIG:2024':['Крыніца: IOM World Migration Report 2026, калідоры 2024 года. Лінія на глобусе — схема паміж цэнтрамі краін, не дакладны шлях перамяшчэння','Source: IOM World Migration Report 2026, 2024 corridors. Globe line is a schematic link between country centres, not an exact travel path'],
-'SRC:FAO:2024':['Крыніца: FAOSTAT, 2024 год','Source: FAOSTAT, 2024'],
-'SRC:EIA:2024':['Крыніца: U.S. Energy Information Administration, 2024 год','Source: U.S. Energy Information Administration, 2024'],
-'SRC:EI:2024':['Крыніца: Energy Institute, 2024 год','Source: Energy Institute, 2024'],
-'SRC:IEA:2024':['Крыніца: International Energy Agency, 2024 год','Source: International Energy Agency, 2024'],
-'SRC:EMBER:2024':['Крыніца: Ember, 2024 год','Source: Ember, 2024'],
-'SRC:HYDRO:2025':['Крыніца: International Commission on Large Dams; магутнасць у МВт','Source: International Commission on Large Dams; capacity in MW'],
-'SRC:NUCLEAR:2026':['Крыніца: IAEA PRIS і рэгулятарныя звесткі за 2026 год. Касівадзакі-Карыва: блок 6 аднавіў камерцыйную працу ў красавіку 2026 года; блокі 1–5 і 7 заставаліся спыненымі на 16.11.2026','Source: IAEA PRIS and 2026 regulator data. Kashiwazaki-Kariwa Unit 6 returned to commercial operation in April 2026; Units 1–5 and 7 remained suspended as of 16 Nov 2026'],
-'SRC:USGS:2024':['Крыніца: USGS Mineral Commodity Summaries 2026, даныя за 2024 год','Source: USGS Mineral Commodity Summaries 2026, 2024 data'],
-'SRC:WORLDSTEEL:2024':['Крыніца: World Steel Association, 2024 год','Source: World Steel Association, 2024'],
-'SRC:BGS:2024':['Крыніца: British Geological Survey, World Mineral Production, 2024 год','Source: British Geological Survey, World Mineral Production, 2024'],
-'SRC:ILZSG:2023':['Крыніца: International Lead and Zinc Study Group, 2023 год — апошні супастаўны зрэз у выкарыстанай табліцы','Source: International Lead and Zinc Study Group, 2023 — latest comparable table used'],
-'SRC:ILZSG:2025':['Крыніца: International Lead and Zinc Study Group, 2025 год','Source: International Lead and Zinc Study Group, 2025'],
-'SRC:UNCTAD:2024':['Крыніца: UNCTAD Review of Maritime Transport 2025, даныя за 2024 год','Source: UNCTAD Review of Maritime Transport 2025, 2024 data'],
-'SRC:UNCTAD:FIBRE':['Крыніца: UNCTAD, Trends in natural and man-made fibres trade, вытворчасць за 2023 год','Source: UNCTAD, Trends in natural and man-made fibres trade, production data for 2023'],
+'SRC:WB:POP:GROWTH:2024':['Источник: Всемирный банк (WDI), годовые темпы общего изменения численности, включая миграцию','Крыніца: Сусветны банк (WDI), гадавыя тэмпы агульнай змены колькасці, уключаючы міграцыю','Source: World Bank (WDI), annual population growth including migration'],
+'SRC:WB:HUNGER:2024':['Источник: Всемирный банк, годовой ряд WDI на данных ФАО','Крыніца: Сусветны банк, гадавы шэраг WDI на даных ФАО','Source: World Bank, WDI annual series based on FAO data'],
+'SRC:EI:TES:2024':['Источник: Energy Institute, общий объём энергоснабжения (метод физического содержания энергии)','Крыніца: Energy Institute, агульны аб’ём энергазабеспячэння (метад фізічнага змесціва энергіі)','Source: Energy Institute, total energy supply (physical energy content method)'],
+'SRC:WB:2025':["Источник: Всемирный банк, оценки 2025 года",'Крыніца: Сусветны банк, ацэнкі 2025 года','Source: World Bank, 2025 estimates'],
+'SRC:WB:2024':["Источник: Всемирный банк, показатель за 2024 год",'Крыніца: Сусветны банк, паказчык за 2024 год','Source: World Bank, 2024 indicator'],
+'SRC:WPP:2024':["Источник: ООН, World Population Prospects 2024; доля населения в возрасте 60 лет и старше",'Крыніца: ААН, World Population Prospects 2024; доля насельніцтва ва ўзросце 60+','Source: UN, World Population Prospects 2024; population aged 60+'],
+'SRC:UNHCR:2026':["Источник: УВКБ ООН, июнь 2026 года",'Крыніца: УВКБ ААН, чэрвень 2026 года','Source: UNHCR, June 2026'],
+'SRC:UNMIG:2024':["Источник: МОМ, World Migration Report 2026, коридоры 2024 года. Линия соединяет центры стран и не показывает точный маршрут",'Крыніца: IOM World Migration Report 2026, калідоры 2024 года. Лінія на глобусе — схема паміж цэнтрамі краін, не дакладны шлях перамяшчэння','Source: IOM World Migration Report 2026, 2024 corridors. Globe line is a schematic link between country centres, not an exact travel path'],
+'SRC:FAO:2024':["Источник: FAOSTAT, данные за 2024 год",'Крыніца: FAOSTAT, 2024 год','Source: FAOSTAT, 2024'],
+'SRC:EIA:2024':["Источник: Управление энергетической информации США, данные за 2024 год",'Крыніца: U.S. Energy Information Administration, 2024 год','Source: U.S. Energy Information Administration, 2024'],
+'SRC:EI:2024':["Источник: Energy Institute, данные за 2024 год",'Крыніца: Energy Institute, 2024 год','Source: Energy Institute, 2024'],
+'SRC:IEA:2024':["Источник: Международное энергетическое агентство, данные за 2024 год",'Крыніца: International Energy Agency, 2024 год','Source: International Energy Agency, 2024'],
+'SRC:EMBER:2024':["Источник: Ember, данные за 2024 год",'Крыніца: Ember, 2024 год','Source: Ember, 2024'],
+'SRC:HYDRO:2025':["Источник: Международная комиссия по большим плотинам; установленная мощность в МВт",'Крыніца: International Commission on Large Dams; магутнасць у МВт','Source: International Commission on Large Dams; capacity in MW'],
+'SRC:KHNP:KORI':['Источник: Korea Hydro & Nuclear Power. Кори и Сэуль показаны оператором как отдельные площадки.','Крыніца: Korea Hydro & Nuclear Power. Коры і Сэўль паказаны аператарам як асобныя пляцоўкі.','Source: Korea Hydro & Nuclear Power. The operator lists Kori and Saeul as separate sites.'],
+'SRC:KHNP:HANUL':['Источник: Korea Hydro & Nuclear Power; Хануль и Син-Хануль перечислены оператором отдельно.','Крыніца: Korea Hydro & Nuclear Power; Хануль і Сін-Хануль пададзены аператарам асобна.','Source: Korea Hydro & Nuclear Power; Hanul and Shin Hanul are listed separately by the operator.'],
+'SRC:NUCLEAR:2026':["Источник: МАГАТЭ PRIS и данные регуляторов на 16.11.2026. Блок 6 АЭС Касивадзаки-Карива возобновил коммерческую эксплуатацию в апреле 2026 года; блоки 1–5 и 7 были остановлены.",'Крыніца: IAEA PRIS і рэгулятарныя звесткі за 2026 год. Касівадзакі-Карыва: блок 6 аднавіў камерцыйную працу ў красавіку 2026 года; блокі 1–5 і 7 заставаліся спыненымі на 16.11.2026','Source: IAEA PRIS and 2026 regulator data. Kashiwazaki-Kariwa Unit 6 returned to commercial operation in April 2026; Units 1–5 and 7 remained suspended as of 16 Nov 2026'],
+'SRC:USGS:2024':["Источник: Геологическая служба США, Mineral Commodity Summaries 2026, данные за 2024 год",'Крыніца: USGS Mineral Commodity Summaries 2026, даныя за 2024 год','Source: USGS Mineral Commodity Summaries 2026, 2024 data'],
+'SRC:WORLDSTEEL:2024':["Источник: Всемирная ассоциация стали, данные за 2024 год",'Крыніца: World Steel Association, 2024 год','Source: World Steel Association, 2024'],
+'SRC:BGS:2024':["Источник: Британская геологическая служба, World Mineral Production, данные за 2024 год",'Крыніца: British Geological Survey, World Mineral Production, 2024 год','Source: British Geological Survey, World Mineral Production, 2024'],
+'SRC:ILZSG:2023':["Источник: Международная исследовательская группа по свинцу и цинку, данные за 2023 год",'Крыніца: International Lead and Zinc Study Group, 2023 год — апошні супастаўны зрэз у выкарыстанай табліцы','Source: International Lead and Zinc Study Group, 2023 — latest comparable table used'],
+'SRC:ILZSG:2025':["Источник: Международная исследовательская группа по свинцу и цинку, данные за 2025 год",'Крыніца: International Lead and Zinc Study Group, 2025 год','Source: International Lead and Zinc Study Group, 2025'],
+'SRC:UNCTAD:2024':["Источник: ЮНКТАД, Review of Maritime Transport 2025, данные за 2024 год",'Крыніца: UNCTAD Review of Maritime Transport 2025, даныя за 2024 год','Source: UNCTAD Review of Maritime Transport 2025, 2024 data'],
+'SRC:UNCTAD:FIBRE':['Источник: ЮНКТАД, Trends in natural and man-made fibres trade, таблица A.2, объём производства сырого химического волокна, 2019–2023','Крыніца: ЮНКТАД, табліца A.2, аб’ём вытворчасці сырога хімічнага валакна, 2019–2023','Source: UNCTAD, Table A.2, raw man-made fibre production volume, 2019–2023'],
 
-'SRC:OICA:2024':['Крыніца: OICA, вытворчасць легкавых аўтамабіляў за 2024 год','Source: OICA, passenger car production, 2024'],
-'SRC:VDW:2025':['Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
-'SRC:TFI:2024':['Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
-'SRC:ILO:2022':['Крыніца: ILO, звесткі аб сусветных экспартных ланцужках адзення, 2022 год','Source: ILO, global apparel export-chain data, 2022'],
-'SRC:WTO:2024':['Крыніца: WTO Global Trade Outlook and Statistics, 2025; гандаль паслугамі за 2024 год','Source: WTO Global Trade Outlook and Statistics, 2025; 2024 services trade'],
-'SRC:TEXTILE:2024':['Крыніца: WTO / UN Comtrade, гандлёвая статыстыка за 2024 год; тэкстыль і тэкстыльныя вырабы — HS XI','Source: WTO / UN Comtrade, 2024 trade statistics; textiles and textile articles — HS XI'],
-'SRC:IFR:2024':['Крыніца: International Federation of Robotics, World Robotics 2025; устаноўкі прамысловых робатаў за 2024 год','Source: International Federation of Robotics, World Robotics 2025; industrial robot installations in 2024'],
-'SRC:ASEAN:2026':['Крыніца: ASEAN Charter, рэдакцыя лістапада 2026 года; 11 паўнапраўных дзяржаў-удзельніц, уключаючы Усходні Тымор','Source: ASEAN Charter, November 2026 edition; 11 full member states, including Timor-Leste'],
-'SRC:SOMALILAND:2026':['Крыніца: Міністэрства замежных спраў Ізраіля, заява аб прызнанні ад 26.12.2025; статус аспрэчваецца Самалі і не прызнаны большасцю дзяржаў — членаў ААН','Source: Israel Ministry of Foreign Affairs, recognition statement of 26 Dec 2025; status is disputed by Somalia and not recognised by most UN member states'],
-'SRC:SDG:2030':['Крыніца: ААН, Мэты ўстойлівага развіцця да 2030 года і Праграма ААН па навакольным асяроддзі','Source: UN Sustainable Development Goals 2030 and UN Environment Programme'],
-'SRC:SDG:2035':['Крыніца: Нацыянальная стратэгія ўстойлівага сацыяльна-эканамічнага развіцця Рэспублікі Беларусь на перыяд да 2035 года','Source: National Strategy for Sustainable Socio-Economic Development of the Republic of Belarus through 2035'],
-'SRC:PORTS:2024':['Крыніца: Lloyd’s List One Hundred Container Ports 2025, абарот за 2024 год, TEU','Source: Lloyd’s List One Hundred Container Ports 2025, 2024 throughput, TEU'],
-'SRC:ACI:2025':['Крыніца: Airports Council International, пасажырапаток за 2025 год','Source: Airports Council International, passenger traffic, 2025'],
-'SRC:UNTOUR:2024':['Крыніца: UN Tourism; міжнародныя турыстычныя прыбыцці за 2024 год','Source: UN Tourism; international tourist arrivals, 2024'],
-'SRC:GFCI:2026':['Крыніца: Global Financial Centres Index 40, верасень 2026 года','Source: Global Financial Centres Index 40, September 2026'],
-'SRC:ITU:2026':['Крыніца: International Telecommunication Union, ICT Development Index 2026','Source: International Telecommunication Union, ICT Development Index 2026'],
-'SRC:MEMBERSHIP':['Склад паказаны толькі для паўнапраўных дзяржаў-удзельніц; кандыдаты і асацыяваныя ўдзельнікі не ўключаны','Only full member states are highlighted; candidates and associate members are excluded'],
-'SRC:USMCA:2026':['Паводле USTR, на ліпень 2026 года пагадненне заставалася ў сіле, але не было падоўжана ў цяперашнім выглядзе; працягваўся сумесны перагляд і перамовы','According to USTR, as of July 2026 the agreement remained in force but was not renewed in its current form; joint review and negotiations continued'],
-'SRC:MERCOSUR:2026':['Балівія з’яўляецца дзяржавай-удзельніцай пасля ратыфікацыі ў ліпені 2024 года і мае пераходны тэрмін да чатырох гадоў для ўкаранення нарматыўнага acquis. Венесуэла прыпынена і не падсвечваецца','Bolivia is a State Party following ratification in July 2024 and has up to four years to incorporate the bloc’s acquis. Venezuela is suspended and is not highlighted'],
-'SRC:CURRICULUM':['Абавязковы прыклад з вучэбнай праграмы','Required example from the curriculum'],
-'SRC:TNC:CURRICULUM':['Прыклад транснацыянальнай карпарацыі з вучэбнай праграмы. Daimler — назва, выкарыстаная ў праграме; з 2022 года група называецца Mercedes-Benz Group','Transnational corporation example from the curriculum. Daimler is the name used in the curriculum; since 2022 the group has been named Mercedes-Benz Group'],
-'SRC:URBAN:2025':['Дадатковы прыклад для параўнання гарадскіх рэгіёнаў; не замяняе абавязковы спіс праграмы','Additional example for comparing urban regions; does not replace the required curriculum list'],
-'SRC:URBAN:EXTRA':['Дадатковы вучэбны прыклад','Additional teaching example'],
-'ECO:ANTHRO':['Антрапагеннае ўздзеянне: здабыча, прамысловасць або змяненне землекарыстання','Anthropogenic impact: extraction, industry or land-use change'],
-'ECO:NATURAL':['Прыродны працэс або з’ява','Natural process or phenomenon'],
-'ECO:CLIMATE':['Прыродныя і антрапагенныя фактары змен клімату і атмасферных працэсаў','Natural and human drivers of climate and atmospheric change'],
-'ECO:MIXED':['Спалучэнне прыродных ваганняў і антрапагеннага ўздзеяння','Combination of natural variability and human impact'],
-'SRC:RESOURCE:CLASS':['Вучэбная тыпалогія: прыклады паводле агульнай забяспечанасці рэсурсамі і залежнасці ад імпарту; гэта не афіцыйны сусветны рэйтынг','Teaching typology: examples based on broad resource endowment and import dependence; not an official global ranking'],
-'SRC:EEA:2005-2024':['Крыніца: European Environment Agency, змяненне спажывання першаснай энергіі за 2005–2024 гады','Source: European Environment Agency, change in primary energy consumption, 2005–2024']
+'SRC:OICA:2024':["Источник: OICA, выпуск автотранспортных средств всех видов за 2024 год",'Крыніца: OICA, вытворчасць аўтамабіляў усіх відаў за 2024 год','Source: OICA, motor vehicle production, all types, 2024'],
+'SRC:VDW:2025':["Источник: VDW, Machine Tool Production 2025, предварительные данные",'Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
+'SRC:TFI:2024':["Источник: The Fertilizer Institute, производство фосфатных удобрений за 2024 год",'Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
+'SRC:ILO:2022':["Источник: МОТ, мировые цепочки экспорта одежды, данные за 2022 год",'Крыніца: ILO, звесткі аб сусветных экспартных ланцужках адзення, 2022 год','Source: ILO, global apparel export-chain data, 2022'],
+'SRC:WTO:2024':["Источник: ВТО, Global Trade Outlook and Statistics, торговля услугами за 2024 год",'Крыніца: WTO Global Trade Outlook and Statistics, 2025; гандаль паслугамі за 2024 год','Source: WTO Global Trade Outlook and Statistics, 2025; 2024 services trade'],
+'SRC:TEXTILE:2024':['Источник: ЮНИДО, таблица 1, экспорт текстиля без одежды за 2024 год','Крыніца: ЮНІДА, табліца 1, экспарт тэкстылю без адзення за 2024 год','Source: UNIDO, Table 1, 2024 textile exports excluding apparel'],
+'SRC:IFR:2024':["Источник: Международная федерация робототехники, World Robotics 2025; установки промышленных роботов за 2024 год",'Крыніца: International Federation of Robotics, World Robotics 2025; устаноўкі прамысловых робатаў за 2024 год','Source: International Federation of Robotics, World Robotics 2025; industrial robot installations in 2024'],
+'SRC:NBS:2024':["Источник: Национальное бюро статистики Китая; выпуск промышленных роботов за 2024 год на предприятиях выше установленного порога",'Крыніца: Нацыянальнае бюро статыстыкі Кітая, вытворчасць прамысловых робатаў за 2024 год (прамысловыя прадпрыемствы вышэй за вызначаны парог)','Source: National Bureau of Statistics of China, 2024 industrial robot production (industrial enterprises above the designated size)'],
+'SRC:JARA:2024':["Источник: Японская ассоциация робототехники; выпуск промышленных роботов за 2024 год (члены и не члены ассоциации)",'Крыніца: Japan Robot Association, вытворчасць прамысловых робатаў за 2024 год (удзельнікі і неўдзельнікі асацыяцыі)','Source: Japan Robot Association, 2024 industrial robot production (members and non-members)'],
+'SRC:IFR:PRODUCTION:2024':["Источник: Международная федерация робототехники, World Robotics 2025; производство промышленных роботов в Германии за 2024 год",'Крыніца: IFR, World Robotics 2025, вытворчасць прамысловых робатаў у Германіі за 2024 год','Source: IFR, World Robotics 2025, 2024 industrial robot production in Germany'],
+'SRC:PORTS:CARGO:2024':["Источник: Министерство транспорта КНР; общий грузооборот морского порта за 2024 год",'Крыніца: Міністэрства транспарту КНР, агульны грузаабарот марскога порта за 2024 год','Source: Ministry of Transport of China, total seaport cargo throughput in 2024'],
+'SRC:ASEAN:2026':["Источник: Устав АСЕАН, редакция ноября 2026 года; 11 полноправных участников, включая Тимор-Лешти",'Крыніца: ASEAN Charter, рэдакцыя лістапада 2026 года; 11 паўнапраўных дзяржаў-удзельніц, уключаючы Усходні Тымор','Source: ASEAN Charter, November 2026 edition; 11 full member states, including Timor-Leste'],
+'SRC:SOMALILAND:2026':["Источник: МИД Израиля, заявление о признании от 26.12.2025; статус оспаривается Сомали и не признан большинством государств — членов ООН",'Крыніца: Міністэрства замежных спраў Ізраіля, заява аб прызнанні ад 26.12.2025; статус аспрэчваецца Самалі і не прызнаны большасцю дзяржаў — членаў ААН','Source: Israel Ministry of Foreign Affairs, recognition statement of 26 Dec 2025; status is disputed by Somalia and not recognised by most UN member states'],
+'SRC:SDG:2030':["Источники: Цели устойчивого развития ООН до 2030 года и Программа ООН по окружающей среде",'Крыніца: ААН, Мэты ўстойлівага развіцця да 2030 года і Праграма ААН па навакольным асяроддзі','Source: UN Sustainable Development Goals 2030 and UN Environment Programme'],
+'SRC:SDG:2035':["Источник: Стратегия Беларуси до 2035 года приведена по школьной программе; более поздний документ Минэкономики рассчитан до 2040 года.",'Стратэгія Беларусі да 2035 года прыведзена паводле вучэбнай праграмы; пазнейшы дакумент Мінэканомікі разлічаны да 2040 года.','The curriculum refers to the Belarus strategy through 2035; the Ministry of Economy has since published a strategy through 2040.'],
+'SRC:PORTS:2024':["Источники: Министерство транспорта КНР и Морская и портовая администрация Сингапура; контейнерооборот за 2024 год",'Крыніца: Міністэрства транспарту КНР і Марская і партовая адміністрацыя Сінгапура; кантэйнерны абарот за 2024 год','Source: Ministry of Transport of China and Maritime and Port Authority of Singapore; 2024 container throughput'],
+'SRC:ACI:2025':["Источник: Международный совет аэропортов, пассажиропоток за 2025 год",'Крыніца: Airports Council International, пасажырапаток за 2025 год','Source: Airports Council International, passenger traffic, 2025'],
+'SRC:UNTOUR:2024':["Источник: UN Tourism, международные туристические прибытия за 2024 год",'Крыніца: UN Tourism; міжнародныя турыстычныя прыбыцці за 2024 год','Source: UN Tourism; international tourist arrivals, 2024'],
+'SRC:GFCI:2026':["Источник: Global Financial Centres Index 40, сентябрь 2026 года",'Крыніца: Global Financial Centres Index 40, верасень 2026 года','Source: Global Financial Centres Index 40, September 2026'],
+'SRC:ITU:2026':["Источник: Международный союз электросвязи, ICT Development Index 2026",'Крыніца: International Telecommunication Union, ICT Development Index 2026','Source: International Telecommunication Union, ICT Development Index 2026'],
+'SRC:MEMBERSHIP':["Подсвечены только полноправные участники, без кандидатов и ассоциированных членов",'Склад паказаны толькі для паўнапраўных дзяржаў-удзельніц; кандыдаты і асацыяваныя ўдзельнікі не ўключаны','Only full member states are highlighted; candidates and associate members are excluded'],
+'SRC:USMCA:2026':["По данным USTR на июль 2026 года, соглашение продолжало действовать, но не было продлено в текущем виде; совместный пересмотр и переговоры продолжались",'Паводле USTR, на ліпень 2026 года пагадненне заставалася ў сіле, але не было падоўжана ў цяперашнім выглядзе; працягваўся сумесны перагляд і перамовы','According to USTR, as of July 2026 the agreement remained in force but was not renewed in its current form; joint review and negotiations continued'],
+'SRC:MERCOSUR:2026':["Боливия стала участницей после ратификации в июле 2024 года. Для переноса норм МЕРКОСУР предусмотрен переходный период до четырёх лет. Членство Венесуэлы приостановлено.",'Балівія з’яўляецца дзяржавай-удзельніцай пасля ратыфікацыі ў ліпені 2024 года і мае пераходны тэрмін да чатырох гадоў для ўкаранення нарматыўнага acquis. Венесуэла прыпынена і не падсвечваецца','Bolivia is a State Party following ratification in July 2024 and has up to four years to incorporate the bloc’s acquis. Venezuela is suspended and is not highlighted'],
+'SRC:CURRICULUM':["Учебная программа: объект или иллюстрация к теме",'Вучэбная праграма: аб’ект або ілюстрацыя да тэмы','Curriculum: named object or illustration of a topic'],
+'SRC:TNC:CURRICULUM':["Пример ТНК из программы. Daimler — название в программе; с 2022 года группа называется Mercedes-Benz Group.",'Прыклад транснацыянальнай карпарацыі з вучэбнай праграмы. Daimler — назва, выкарыстаная ў праграме; з 2022 года група называецца Mercedes-Benz Group','Transnational corporation example from the curriculum. Daimler is the name used in the curriculum; since 2022 the group has been named Mercedes-Benz Group'],
+'SRC:URBAN:2025':["Дополнительный пример для сравнения городских регионов; не заменяет перечень из программы",'Дадатковы прыклад для параўнання гарадскіх рэгіёнаў; не замяняе абавязковы спіс праграмы','Additional example for comparing urban regions; does not replace the required curriculum list'],
+'SRC:URBAN:EXTRA':["Дополнительный учебный пример",'Дадатковы вучэбны прыклад','Additional teaching example'],
+'ECO:ANTHRO':["Антропогенное воздействие: добыча, промышленность или изменение землепользования",'Антрапагеннае ўздзеянне: здабыча, прамысловасць або змяненне землекарыстання','Anthropogenic impact: extraction, industry or land-use change'],
+'ECO:NATURAL':["Природный процесс или явление",'Прыродны працэс або з’ява','Natural process or phenomenon'],
+'ECO:CLIMATE':["Природные и антропогенные причины изменений климата и атмосферных процессов",'Прыродныя і антрапагенныя фактары змен клімату і атмасферных працэсаў','Natural and human drivers of climate and atmospheric change'],
+'ECO:MIXED':["Сочетание природных колебаний и антропогенного воздействия",'Спалучэнне прыродных ваганняў і антрапагеннага ўздзеяння','Combination of natural variability and human impact'],
+'SRC:RESOURCE:CLASS':["Учебные примеры обеспеченности ресурсами и зависимости от импорта, а не мировой рейтинг",'Вучэбная тыпалогія: прыклады паводле агульнай забяспечанасці рэсурсамі і залежнасці ад імпарту; гэта не афіцыйны сусветны рэйтынг','Teaching typology: examples based on broad resource endowment and import dependence; not an official global ranking'],
+'SRC:EEA:2005-2024':['Источник: Eurostat, nrg_ind_eff; сравниваются 2005 и 2024 годы, не динамика каждого года','Крыніца: Eurostat, nrg_ind_eff; параўноўваюцца 2005 і 2024 гады, а не дынаміка за кожны год','Source: Eurostat, nrg_ind_eff; compares the 2005 and 2024 endpoints, not year-by-year change']
 };
+// Each metric belongs to one source/measure and one catalogue name, never to the name alone.
+const mot='https://xxgk.mot.gov.cn/2020/jigou/zhghs/202503/P020250326508512684765.pdf';
+const ifr='https://ifr.org/news/global-robot-demand-in-factories-doubles-over-10-years';
+const fao='https://www.fao.org/statistics/highlights-archive/highlights-detail/agricultural-production-statistics-2010-2024/en';
+const worldsteel='https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2026.pdf#page=10';
+const textile='https://www.unido.org/sites/default/files/unido-publications/2025-12/DPP-Report-V_1.6-lr.pdf#page=20';
+const wdi='https://data.worldbank.org/indicator/';
+const death=wdi+'SP.DYN.CDRT.IN', birth=wdi+'SP.DYN.CBRT.IN';
+const eea='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_ind_eff?lang=en&freq=A&nrg_bal=PEC_EED&unit=MTOE&geo=EL&geo=DE&geo=IT&time=2005&time=2024';
+const ei='https://www.energyinst.org/__data/assets/pdf_file/0007/1658077/Statistical-Review-of-World-Energy.pdf#page=15';
+const fertilizers='https://www.fao.org/statistics/highlights-archive/highlights-detail/inorganic-fertilizers.-2015-2024/';
+const oica='https://www.oica.net/wp-content/uploads/By-country-region-2024.pdf#page=1';
+const wto='https://www.wto.org/english/news_e/news25_e/stat_07oct25_e.pdf#page=32';
+const aci='https://aci.aero/resources/busiest-airports-in-the-world/';
+const gfci='https://www.longfinance.net/programmes/financial-centre-futures/global-financial-centres-index/gfci-publications/the-global-financial-centres-index-40/';
+const itu='https://www.itu.int/itu-d/reports/statistics/IDI2026/';
+const tourism='https://wtr.untourism.int/destinations/';
+const irena='https://testing.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_DAT_RE_Statistics_2026.pdf#page=94';
+const vdw='https://vdw.de/wp-content/uploads/2026/06/VDW-Marktbericht-2025.pdf#page=42';
+const tepco='https://www.tepco.co.jp/en/corpinfo/illustrated/electricity-supply/nuclear-e.html';
+const ember='https://ember-energy.org/data/yearly-electricity-data/';
+const bgs='https://nora.nerc.ac.uk/id/eprint/541620/1/WMP_2020%20to%202024.pdf';
+const iea='https://www.iea.org/files/113a8274-500c-4684-951f-947d25bef3c9/Coal2025.pdf#page=110';
+const measurements={
+ 'SRC:EMBER:TOTAL:2024':{'Китай':[10025.008,'generation',ember],'США':[4391.02,'generation',ember],'Индия':[2052.667,'generation',ember]},
+ 'SRC:EMBER:SOLAR:2024':{'Китай':[839.04,'generation',ember],'США':[303.75,'generation',ember],'Индия':[153.167,'generation',ember]},
+ 'SRC:EMBER:WIND:2024':{'Китай':[997.04,'generation',ember],'США':[451.9,'generation',ember],'Германия':[137.429,'generation',ember]},
+ 'SRC:BGS:AL:2024':{'Китай':[44.005,'harvest',bgs],'Индия':[4.199,'harvest',bgs],'Россия':[4.182,'harvest',bgs]},
+ 'SRC:BGS:CU:2024':{'Китай':[13.644,'harvest',bgs+'#page=29'],'Демократическая Республика Конго':[2.55803,'harvest',bgs+'#page=29'],'Чили':[1.9403,'harvest',bgs+'#page=29']},
+ 'SRC:IEA:2024':{'Китай':[4666,'harvest',iea],'Индия':[1082,'harvest',iea],'Индонезия':[836,'harvest',iea]},
+
+ 'SRC:NUCLEAR:2026':{'АЭС «Касивадзаки-Карива»':[8212,'installed',tepco]},
+ 'SRC:VDW:2025':{'Китай':[37,'machineTools',vdw],'Германия':[12,'machineTools',vdw],'Япония':[10,'machineTools',vdw]},
+
+ 'SRC:WB:POP:2024':{'Индия':[1450.935791,'population',wdi+'SP.POP.TOTL'],'Китай':[1408.975,'population',wdi+'SP.POP.TOTL'],'США':[340.003797,'population',wdi+'SP.POP.TOTL'],'Индонезия':[283.487931,'population',wdi+'SP.POP.TOTL'],'Пакистан':[251.269164,'population',wdi+'SP.POP.TOTL']},
+ 'SRC:WB:BIRTH:2024':{'Центральноафриканская Республика':[46.193,'birth',birth],'Сан-Марино':[4.2,'birth',birth],'Южная Корея':[4.7,'birth',birth],'Украина':[5.466,'birth',birth]},
+ 'SRC:WB:DEATH:2024':{'Монако':[20.141,'death',death],'ОАЭ':[.972,'death',death]},
+ 'SRC:WB:NATURAL:2024':{'Центральноафриканская Республика':[36.814,'natural',birth],'Монако':[-10.583,'natural',birth]},
+
+ 'SRC:IRENA:2024':{'США':[18535,'energyGWh',irena],'Индонезия':[16763,'energyGWh',irena],'Турция':[11140,'energyGWh',irena]},
+ 'SRC:UNCTAD:FIBRE':{'Китай':[73,'fibre','https://unctad.org/system/files/official-document/ditccom2025d2_en.pdf#page=57'],'Индия':[7,'fibre','https://unctad.org/system/files/official-document/ditccom2025d2_en.pdf#page=57'],'США':[3,'fibre','https://unctad.org/system/files/official-document/ditccom2025d2_en.pdf#page=57']},
+ 'SRC:OICA:2024':{'Китай':[31.281592,'vehicles',oica],'США':[10.562188,'vehicles',oica],'Япония':[8.234681,'vehicles',oica]},
+ 'SRC:WTO:EXPORT:2024':{'США':[1122,'serviceExport',wto],'Великобритания':[645,'serviceExport',wto],'Ирландия':[519,'serviceExport',wto]},
+ 'SRC:WTO:IMPORT:2024':{'США':[815,'serviceImport',wto],'Китай':[608,'serviceImport',wto],'Германия':[550,'serviceImport',wto]},
+ 'SRC:ACI:2025':{'Аэропорт Атланта':[106.3,'passengers',aci],'Аэропорт Дубай':[95.2,'passengers',aci],'Аэропорт Токио Ханэда':[91.7,'passengers',aci]},
+ 'SRC:UNTOUR:2024':{'Франция':[102.2,'tourists',tourism+'france/'],'Испания':[93.8,'tourists',tourism+'spain/'],'США':[72.3,'tourists',tourism+'united-states/']},
+ 'SRC:GFCI:2026':{'Нью-Йорк':[1,'rank',gfci],'Лондон':[2,'rank',gfci],'Гонконг':[3,'rank',gfci]},
+ 'SRC:ITU:2026':{'Саудовская Аравия':[99.8,'index',itu],'ОАЭ':[98.8,'index',itu],'Эстония':[98.5,'index',itu]},
+
+ 'SRC:FAO:PHOSPHATE:2024':{'Китай':[13.216641,'phosphate',fertilizers],'Марокко':[6.2,'phosphate',fertilizers],'Индия':[5.0986,'phosphate',fertilizers]},
+ 'SRC:FAO:POTASH:2024':{'Канада':[13.5519,'potash',fertilizers],'Россия':[11.453579,'potash',fertilizers],'Беларусь':[7.562153,'potash',fertilizers]},
+ 'SRC:FAO:NITROGEN:2024':{'Китай':[30.161179,'nitrogen',fertilizers],'Индия':[16.9974,'nitrogen',fertilizers],'США':[13.816258,'nitrogen',fertilizers]},
+
+ 'SRC:WB:POP:GROWTH:2024':{'Катар':[7.32265,'growth',wdi+'SP.POP.GROW'],'Чад':[4.94853,'growth',wdi+'SP.POP.GROW'],'ОАЭ':[4.68316,'growth',wdi+'SP.POP.GROW'],'Маршалловы Острова':[-3.34958,'growth',wdi+'SP.POP.GROW'],'Молдова':[-2.28306,'growth',wdi+'SP.POP.GROW'],'Албания':[-1.44214,'growth',wdi+'SP.POP.GROW']},
+ 'SRC:WB:HUNGER:2024':{'Сомали':[56.5,'hunger',wdi+'SN.ITK.DEFC.ZS'],'Гаити':[51.4,'hunger',wdi+'SN.ITK.DEFC.ZS'],'Мадагаскар':[41.8,'hunger',wdi+'SN.ITK.DEFC.ZS'],'Замбия':[41.0,'hunger',wdi+'SN.ITK.DEFC.ZS'],'Сирия':[40.8,'hunger',wdi+'SN.ITK.DEFC.ZS']},
+ 'SRC:EI:TES:2024':{'Китай':[158.88,'energy',ei],'США':[91.83,'energy',ei],'Индия':[38.76,'energy',ei]},
+ 'SRC:EEA:2005-2024':{'Греция':[[30.29,21.20],'energyChange',eea],'Германия':[[321.62,227.54],'energyChange',eea],'Италия':[[180.83,130.85],'energyChange',eea]},
+
+ 'SRC:TEXTILE:2024':{'Китай':[141.57,'exports',textile],'Индия':[18.76,'exports',textile],'Турция':[13.35,'exports',textile]},
+ 'SRC:WORLDSTEEL:CRUDE:2024':{'Китай': [1005.1, 'harvest', worldsteel], 'Индия': [149.4, 'harvest', worldsteel], 'Япония': [84, 'harvest', worldsteel]},
+ 'SRC:FAO:MILK:2024':{'Индия': [247.844, 'harvest', fao], 'США': [102.478, 'harvest', fao], 'Пакистан': [66.671, 'harvest', fao]},
+ 'SRC:FAO:MEAT:2024':{'Китай': [97.859, 'harvest', fao], 'США': [47.794, 'harvest', fao], 'Бразилия': [29.643, 'harvest', fao]},
+ 'SRC:FAO:SHEEP:2024':{'Китай': [182939000, 'herd', fao], 'Индия': [114624000, 'herd', fao], 'Австралия': [79330000, 'herd', fao]},
+ 'SRC:FAO:PIG:2024':{'Китай': [427430000, 'herd', fao], 'США': [74905000, 'herd', fao], 'Бразилия': [43915000, 'herd', fao]},
+ 'SRC:FAO:CATTLE:2024':{'Бразилия': [238180757, 'herd', fao], 'Индия': [194753479, 'herd', fao], 'США': [87157400, 'herd', fao]},
+ 'SRC:FAO:RICE:2024':{'Индия': [217.868, 'rice', fao], 'Китай': [207.53, 'rice', fao], 'Бангладеш': [60.57, 'rice', fao]},
+ 'SRC:FAO:MAIZE:2024':{'США': [377.633, 'harvest', fao], 'Китай': [294.92, 'harvest', fao], 'Бразилия': [114.953, 'harvest', fao]},
+ 'SRC:FAO:WHEAT:2024':{'Китай': [140.1, 'harvest', fao], 'Индия': [113.292, 'harvest', fao], 'Россия': [82.588, 'harvest', fao]},
+ 'SRC:PORTS:CARGO:2024':{'Порт Нинбо-Чжоушань':[1377.09,'tonnes',mot],'Порт Таншань (Цаофэйдянь)':[862.16,'tonnes',mot],'Порт Шанхай':[789.59,'tonnes',mot]},
+ 'SRC:PORTS:2024':{'Порт Шанхай':[51.51,'teu',mot],'Порт Нинбо-Чжоушань':[39.30,'teu',mot],'Порт Сингапур':[41.12,'teu','https://www.mpa.gov.sg/media-centre/details/strong-growth-momentum-for-maritime-singapore']},
+ 'SRC:IFR:2024':{'Китай':[295000,'install',ifr],'Япония':[44500,'install',ifr],'США':[34200,'install',ifr]},
+ 'SRC:NBS:2024':{'Китай':[556369,'production','https://www.stats.gov.cn/english/PressRelease/202501/t20250124_1958448.html']},
+ 'SRC:JARA:2024':{'Япония':[176215,'production','https://www.jara.jp/e/data/dl/year/IR_CY2024_e.pdf']},
+ 'SRC:IFR:PRODUCTION:2024':{'Германия':[31200,'production','https://ifr.org/downloads/press_docs/2025-09-25-IFR_Pressemeldung_deutscher_Markt_-_deutsch.pdf']}
+};
+detail['SRC:FAO:WHEAT:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:MAIZE:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:RICE:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:CATTLE:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:PIG:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:SHEEP:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:MEAT:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:MILK:2024']=detail['SRC:FAO:2024'];
+detail['SRC:WORLDSTEEL:CRUDE:2024']=detail['SRC:WORLDSTEEL:2024'];
+detail['SRC:FAO:PHOSPHATE:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:POTASH:2024']=detail['SRC:FAO:2024'];
+detail['SRC:FAO:NITROGEN:2024']=detail['SRC:FAO:2024'];
+detail['SRC:WTO:EXPORT:2024']=detail['SRC:WTO:2024'];
+detail['SRC:WTO:IMPORT:2024']=detail['SRC:WTO:2024'];
+detail['SRC:IRENA:2024']=['Источник: IRENA Renewable Energy Statistics 2026, валовая выработка электроэнергии за 2024 год','Крыніца: IRENA Renewable Energy Statistics 2026, валавая выпрацоўка электраэнергіі за 2024 год','Source: IRENA Renewable Energy Statistics 2026, gross electricity generation in 2024'];
+detail['SRC:WB:POP:2024']=detail['SRC:WB:2024'];
+detail['SRC:WB:BIRTH:2024']=detail['SRC:WB:2024'];
+detail['SRC:WB:DEATH:2024']=detail['SRC:WB:2024'];
+detail['SRC:WB:NATURAL:2024']=['Источник: WDI; рождаемость минус смертность, на 1000 жителей, 2024 год. Миграция не учитывается.','Крыніца: WDI; нараджальнасць мінус смяротнасць, на 1000 жыхароў, 2024 год. Міграцыя не ўлічваецца.','Source: WDI; crude birth rate minus crude death rate per 1,000 residents, 2024. Excludes migration.'];
+for(const [family,variants] of Object.entries({EMBER:['TOTAL','SOLAR','WIND'],BGS:['AL','CU']})){
+ for(const variant of variants)detail['SRC:'+family+':'+variant+':2024']=detail['SRC:'+family+':2024'];
+}
+detail['SRC:WORLDSTEEL:PIGIRON:2024']=detail['SRC:WORLDSTEEL:2024'];
+const units={
+ generation:[['Выработка электроэнергии','ТВт·ч'],['Выпрацоўка электраэнергіі','ТВт·г'],['Electricity generation','TWh']],
+
+ installed:[['Суммарная проектная мощность','МВт'],['Сумарная праектная магутнасць','МВт'],['Total nameplate capacity','MW']],
+ machineTools:[['Доля мировой стоимости выпуска станков','%'],['Доля ў сусветным кошце выпуску станкоў','%'],['Share of global machine tool production value','%']],
+
+ population:[['Численность населения (ряд WDI)','млн чел.'],['Колькасць насельніцтва (шэраг WDI)','млн чал.'],['Population (WDI series)','million people']],
+ birth:[['Рождаемость','на 1000 жителей'],['Нараджальнасць','на 1000 жыхароў'],['Crude birth rate','per 1,000 residents']],
+ death:[['Смертность','на 1000 жителей'],['Смяротнасць','на 1000 жыхароў'],['Crude death rate','per 1,000 residents']],
+ natural:[['Естественное изменение населения','на 1000 жителей'],['Натуральная змена насельніцтва','на 1000 жыхароў'],['Natural population change','per 1,000 residents']],
+
+ energyGWh:[['Валовая выработка','ГВт·ч'],['Валавая выпрацоўка','ГВт·г'],['Gross electricity generation','GWh']],
+ fibre:[['Доля в мировом выпуске','%'],['Доля ў сусветным выпуску','%'],['Share of world production','%']],
+ vehicles:[['Произведено автотранспортных средств','млн ед.'],['Выраблена аўтатранспартных сродкаў','млн адз.'],['Motor vehicles produced','million units']],
+ serviceExport:[['Экспорт коммерческих услуг','млрд долл. США'],['Экспарт камерцыйных паслуг','млрд дол. ЗША'],['Commercial services exports','billion USD']],
+ serviceImport:[['Импорт коммерческих услуг','млрд долл. США'],['Імпарт камерцыйных паслуг','млрд дол. ЗША'],['Commercial services imports','billion USD']],
+ passengers:[['Пассажиропоток','млн чел.'],['Пасажырапаток','млн чал.'],['Passenger traffic','million passengers']],
+ tourists:[['Международные туристические прибытия','млн'],['Міжнародныя турыстычныя прыбыцці','млн'],['International tourist arrivals','million']],
+ rank:[['Место в GFCI 40',''],['Месца ў GFCI 40',''],['GFCI 40 rank','']],
+ index:[['Индекс развития ИКТ (данные за 2024 год)','из 100'],['Індэкс развіцця ІКТ (даныя за 2024 год)','са 100'],['ICT Development Index (2024 data)','out of 100']],
+
+ phosphate:[['Производство в пересчёте на P₂O₅','млн т'],['Вытворчасць у пераліку на P₂O₅','млн т'],['Production in P₂O₅ equivalent','million tonnes']],
+ potash:[['Производство в пересчёте на K₂O','млн т'],['Вытворчасць у пераліку на K₂O','млн т'],['Production in K₂O equivalent','million tonnes']],
+ nitrogen:[['Производство в пересчёте на N','млн т'],['Вытворчасць у пераліку на N','млн т'],['Production in N equivalent','million tonnes']],
+
+ growth:[['Изменение численности населения за год','%'],['Змена колькасці насельніцтва за год','%'],['Annual population change','%']],
+ hunger:[['Доля недоедающего населения','%'],['Доля насельніцтва з недаяданнем','%'],['Prevalence of undernourishment','%']],
+ energy:[['Общий объём энергоснабжения (TES)','ЭДж'],['Агульны аб’ём энергазабеспячэння (TES)','ЭДж'],['Total energy supply (TES)','EJ']],
+ energyChange:[['Потребление первичной энергии','млн т н. э.'],['Спажыванне першаснай энергіі','млн т н. э.'],['Primary energy consumption','Mtoe']],
+
+ exports:[['Экспорт текстиля без одежды','млрд долл. США'],['Экспарт тэкстылю без адзення','млрд дол. ЗША'],['Textile exports excluding apparel','billion USD']],
+ harvest:[['Объём производства','млн т'],['Аб’ём вытворчасці','млн т'],['Production volume','million tonnes']],
+ rice:[['Производство риса-сырца','млн т'],['Вытворчасць неабчышчанага рысу','млн т'],['Paddy rice production','million tonnes']],
+ herd:[['Поголовье','млн голов'],['Пагалоўе','млн галоў'],['Livestock population','million head']],
+ tonnes:[['Общий грузооборот','млн т'],['Агульны грузаабарот','млн т'],['Total cargo throughput','million tonnes']],
+ teu:[['Контейнерооборот','млн TEU'],['Кантэйнерны абарот','млн TEU'],['Container throughput','million TEU']],
+ install:[['Установлено промышленных роботов','ед.'],['Усталявана прамысловых робатаў','адз.'],['Industrial robot installations','units']],
+ production:[['Выпущено промышленных роботов','ед.'],['Выпушчана прамысловых робатаў','адз.'],['Industrial robots produced','units']]
+};
+const ecoFacts={
+ "Карьер Чукикамата": [
+  "Открытая добыча меди изменила рельеф: карьер расширялся за счёт выемки горных пород.",
+  "Адкрытая здабыча медзі змяніла рэльеф: кар’ер пашыраўся праз выманне горных парод.",
+  "Open-pit copper mining has transformed the relief by excavating bedrock.",
+  "https://eros.usgs.gov/earthshots/chuquicamata-mine-chile"
+ ],
+ "Кузнецкий угольный бассейн": [
+  "Угольные разрезы и отвалы нарушают земли. После добычи часть участков рекультивируют.",
+  "Вугальныя разрэзы і адвалы парушаюць землі. Пасля здабычы частку ўчасткаў рэкультывуюць.",
+  "Open-pit coal mining and spoil heaps disturb the land. Some sites are reclaimed after mining.",
+  "https://journals.rcsi.science/0205-9614/article/view/449442"
+ ],
+ "Рурский промышленный район": [
+  "После закрытия угольных шахт сохраняется необходимость отводить шахтные воды и управлять последствиями оседания поверхности.",
+  "Пасля закрыцця вугальных шахтаў па-ранейшаму трэба адводзіць шахтавыя воды і ўлічваць наступствы прасядання паверхні.",
+  "Coal mine closures left long-term obligations to manage mine water and subsidence.",
+  "https://www.rag-stiftung.de/en/perpetual-obligations/ruhr-region/"
+ ],
+ "Исландская вулканическая зона": [
+  "На границе расходящихся плит магма выходит на поверхность; извержения формируют новые лавовые поля.",
+  "На мяжы пліт, якія разыходзяцца, магма выходзіць на паверхню; вывяржэнні ўтвараюць новыя лававыя палі.",
+  "Magma rises where tectonic plates diverge; eruptions form new lava fields.",
+  "https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/how-volcanoes-form-2/"
+ ],
+ "Гималайский горный пояс": [
+  "Столкновение Индийской и Евразийской плит поднимает горы и вызывает землетрясения. Маркер показывает часть горного пояса.",
+  "Сутыкненне Індыйскай і Еўразійскай пліт узнімае горы і выклікае землетрасенні. Маркер паказвае частку горнага пояса.",
+  "Collision between the Indian and Eurasian plates uplifts mountains and causes earthquakes. The marker indicates part of the range.",
+  "https://www.bgs.ac.uk/discovering-geology/plate-tectonics/"
+ ],
+ "Арктика": [
+  "Потепление воздуха и сокращение снежного и ледового покрова усиливают друг друга: тёмная поверхность поглощает больше солнечной энергии.",
+  "Пацяпленне паветра і скарачэнне снежнага і ледзянога покрыва ўзмацняюць адно аднаго: цёмная паверхня паглынае больш сонечнай энергіі.",
+  "Warming and the loss of snow and ice reinforce one another because darker surfaces absorb more solar energy.",
+  "https://unfccc.int/sites/default/files/resource/Arctic-Climate-Change-Update-2024-Key-Trends-and-Impacts.-Summary-for-Policy-makers..pdf"
+ ],
+ "Сахель": [
+  "Количество осадков резко меняется между сезонами и годами. Засухи и нагрузка на земли не означают, что весь Сахель необратимо высыхает.",
+  "Колькасць ападкаў моцна змяняецца ад сезона да сезона і ад года да года. Засухі і нагрузка на землі не азначаюць незваротнага высыхання ўсяго Сахеля.",
+  "Rainfall varies sharply by season and year. Drought and land pressure do not mean the whole Sahel is drying irreversibly.",
+  "https://www.unccd.int/resources/unccd-library/drought-desertification-and-regreening-sahel"
+ ],
+ "Северный Китай": [
+  "Ориентир показывает район Пекин — Тяньцзинь — Хэбэй: загрязнение воздуха связано с региональными выбросами и переносом аэрозолей.",
+  "Арыенцір паказвае раён Пекін — Цяньцзінь — Хэбэй: забруджванне паветра звязана з рэгіянальнымі выкідамі і пераносам аэразоляў.",
+  "The marker represents Beijing–Tianjin–Hebei, where regional emissions and transported aerosols contribute to air pollution.",
+  "https://wedocs.unep.org/items/3e70d8e5-a90a-4b64-a7d2-bf49fcd6222a"
+ ],
+ "Дели": [
+  "Высокая концентрация мелких частиц PM₂.₅ в городе зависит от выбросов и погодных условий, затрудняющих рассеивание.",
+  "Высокая канцэнтрацыя дробных часціц PM₂.₅ у горадзе залежыць ад выкідаў і ўмоў надвор’я, якія ўскладняюць рассейванне.",
+  "High urban PM₂.₅ levels depend on both emissions and weather conditions that trap pollution.",
+  "https://www.sciencedirect.com/science/article/pii/S1364682626002208"
+ ],
+ "Антарктида — озоновая дыра": [
+  "Разрушение озона в стратосфере усиливается весной Южного полушария. Размер и форма озоновой дыры меняются; точка не обозначает её границу.",
+  "Разбурэнне азону ў стратасферы ўзмацняецца вясной Паўднёвага паўшар’я. Памер і форма азонавай дзіркі змяняюцца; кропка не паказвае яе мяжу.",
+  "Stratospheric ozone depletion intensifies in Southern Hemisphere spring. The ozone hole varies in size and shape; the marker is not a boundary.",
+  "https://science.nasa.gov/earth/climate-change/ozone-layer/2026-ozone-hole/"
+ ],
+ "Аральское море": [
+  "Отвод речной воды на орошение привёл к усыханию моря. После строительства плотины северная часть частично восстановилась.",
+  "Адвод рачной вады на арашэнне прывёў да высыхання мора. Пасля будаўніцтва плаціны паўночная частка часткова аднавілася.",
+  "River diversion for irrigation shrank the sea. The North Aral partially recovered after a dam was built.",
+  "https://science.nasa.gov/earth/earth-observatory/world-of-change/aral-sea/"
+ ],
+ "Озеро Чад": [
+  "Размер озера заметно меняется от сезона к сезону и от десятилетия к десятилетию, в том числе из-за осадков и водопользования.",
+  "Памер возера істотна змяняецца ад сезона да сезона і ад дзесяцігоддзя да дзесяцігоддзя, у тым ліку праз ападкі і водакарыстанне.",
+  "The lake varies greatly by season and decade, partly owing to rainfall and water use.",
+  "https://science.nasa.gov/earth/earth-observatory/lake-chad/"
+ ],
+ "Река Ганг": [
+  "Неочищенные сточные воды ухудшают состояние реки. Очистные сооружения уменьшают поступление загрязнений.",
+  "Неачышчаныя сцёкавыя воды пагаршаюць стан ракі. Ачышчальныя збудаванні змяншаюць паступленне забруджванняў.",
+  "Untreated wastewater degrades river water. Wastewater treatment reduces the pollution entering it.",
+  "https://www.nmcg.nic.in/external_funding.aspx"
+ ],
+ "Большой Барьерный риф": [
+  "Морские тепловые волны вызывают массовое обесцвечивание кораллов. Сильный или продолжительный нагрев может привести к их гибели.",
+  "Марскія хвалі спёкі выклікаюць масавае абясколерванне каралаў. Моцнае або працяглае награванне можа прывесці да іх гібелі.",
+  "Marine heatwaves trigger widespread coral bleaching. Severe or prolonged heat can kill corals.",
+  "https://science.nasa.gov/earth/earth-observatory/great-barrier-reef-mass-bleaching-event-149666/"
+ ],
+ "Большое тихоокеанское мусорное пятно": [
+  "Течения концентрируют рассеянные пластиковые обломки, в том числе микропластик. Это не сплошной остров и не область с постоянной границей.",
+  "Плыні канцэнтруюць рассеяныя пластыкавыя абломкі, у тым ліку мікрапластык. Гэта не суцэльны востраў і не зона са сталай мяжой.",
+  "Ocean currents concentrate scattered plastic debris, including microplastics. It is not a solid island or a fixed-boundary area.",
+  "https://oceanservice.noaa.gov/facts/garbagepatch.html"
+ ],
+ "Эль-Ниньо — экваториальная часть Тихого океана": [
+  "Во время Эль-Ниньо центральная и восточная части экваториального Тихого океана теплеют, меняя осадки и циркуляцию воздуха.",
+  "Падчас Эль-Ніньё цэнтральная і ўсходняя часткі экватарыяльнага Ціхага акіяна цяплеюць, змяняючы ападкі і цыркуляцыю паветра.",
+  "El Niño warms the central and eastern equatorial Pacific, affecting rainfall and atmospheric circulation.",
+  "https://www.noaa.gov/understanding-el-nino"
+ ],
+ "Амазонские леса": [
+  "Обширный тропический лес поддерживает биоразнообразие и водный цикл. Утрата и фрагментация леса нарушают эти функции.",
+  "Шырокі трапічны лес падтрымлівае біяразнастайнасць і водны цыкл. Страта і фрагментацыя лесу парушаюць гэтыя функцыі.",
+  "The vast rainforest supports biodiversity and the water cycle; loss and fragmentation impair these functions.",
+  "https://digitallibrary.un.org/record/3972346/files/GLO_Full_Report_low_res.pdf"
+ ],
+ "Остров Борнео": [
+  "Вырубка и расширение сельскохозяйственных угодий фрагментируют низинные тропические леса.",
+  "Высечка і пашырэнне сельскагаспадарчых угоддзяў фрагментуюць нізінныя трапічныя лясы.",
+  "Logging and expansion of farmland fragment lowland tropical forests.",
+  "https://digitallibrary.un.org/record/3972346/files/GLO_Full_Report_low_res.pdf"
+ ],
+ "Бассейн реки Конго": [
+  "Тропические леса меняются под воздействием землепользования. В окрестностях Кисангани один из факторов — расширение мелких хозяйств.",
+  "Трапічныя лясы змяняюцца праз землекарыстанне. Каля Кісангані адзін з фактараў — пашырэнне дробных гаспадарак.",
+  "Land use is reshaping tropical forests. Around Kisangani, one driver is the expansion of smallholder farming.",
+  "https://science.nasa.gov/earth/earth-observatory/reshaping-the-forests-around-kisangani-154817/"
+ ],
+ "Экосистема Серенгети": [
+  "Сезонные осадки меняют доступность воды и травы. За ними перемещаются крупные стада копытных.",
+  "Сезонныя ападкі змяняюць даступнасць вады і травы. За імі перамяшчаюцца вялікія статкі капытных.",
+  "Seasonal rainfall changes the availability of water and grass, driving large herds of ungulates to migrate.",
+  "https://whc.unesco.org/en/list/156/"
+ ],
+ "Мадагаскарские экосистемы": [
+  "На востоке острова утрата и фрагментация влажных лесов угрожают эндемичным видам.",
+  "На ўсходзе вострава страта і фрагментацыя вільготных лясоў пагражаюць эндэмічным відам.",
+  "Loss and fragmentation of eastern rainforests threaten endemic species.",
+  "https://whc.unesco.org/en/list/1257/"
+ ],
+ "Сахель — опустынивание и деградация земель": [
+  "Засухи и неустойчивое использование земель приводят к их деградации. Инициатива «Великая зелёная стена» поддерживает восстановление.",
+  "Засухі і няўстойлівае выкарыстанне зямель вядуць да іх дэградацыі. Ініцыятыва «Вялікая зялёная сцяна» падтрымлівае аднаўленне.",
+  "Drought and unsustainable land use contribute to degradation. The Great Green Wall initiative supports restoration.",
+  "https://www.unccd.int/resources/unccd-library/great-green-wall"
+ ],
+ "Амазония — обезлесение и изменение землепользования": [
+  "Преобразование лесов в пастбища и пашню — один из главных факторов обезлесения Амазонии. Маркер указывает на регион, а не участок свежей вырубки.",
+  "Пераўтварэнне лясоў у пашы і раллю — адзін з галоўных фактараў абязлесення Амазоніі. Маркер паказвае рэгіён, а не ўчастак свежай высечкі.",
+  "Conversion of forest to pasture and cropland is a major driver of Amazon deforestation. The marker represents the region, not a particular clearing.",
+  "https://digitallibrary.un.org/record/3972346/files/GLO_Full_Report_low_res.pdf"
+ ],
+ "Центральная Азия — деградация почв": [
+  "В орошаемых районах недостаточный дренаж может вести к засолению почв; на других землях важны эрозия и перевыпас.",
+  "У арашаных раёнах недастатковы дрэнаж можа весці да засалення глеб; на іншых землях істотныя эрозія і празмерны выпас.",
+  "Poor drainage can cause salinisation of irrigated soils; erosion and overgrazing affect other lands.",
+  "https://www.unccd.int/resources/unccd-library/un-expert-warns-land-degradation-risks-central-asia"
+ ]
+};
+const contextFacts={
+ "Косово": [
+  "Косово провозгласило независимость в 2008 году. Его статус остаётся предметом разногласий; позиция по декларации не равнозначна признанию государства.",
+  "Косава абвясціла незалежнасць у 2008 годзе. Яго статус застаецца спрэчным; пазіцыя адносна дэкларацыі не раўназначная прызнанню дзяржавы.",
+  "Kosovo declared independence in 2008. Its status remains disputed; a position on the declaration is not the same as recognition of statehood.",
+  "https://www.icj-cij.org/case/141"
+ ],
+ "Северный Кипр": [
+  "В 1983 году на севере Кипра провозгласили отдельное образование. Совет Безопасности ООН не признал юридической силы декларации.",
+  "У 1983 годзе на поўначы Кіпра абвясцілі асобнае ўтварэнне. Савет Бяспекі ААН не прызнаў юрыдычнай сілы дэкларацыі.",
+  "A separate entity was proclaimed in northern Cyprus in 1983. The UN Security Council considered the declaration legally invalid.",
+  "https://digitallibrary.un.org/record/58970"
+ ],
+ "Приднестровье": [
+  "В переговорах ОБСЕ предполагается особый статус Приднестровья в международно признанных границах Республики Молдова. Маркер показывает регион, а не государственную границу.",
+  "На перамовах АБСЕ прадугледжваецца асаблівы статус Прыднястроўя ў міжнародна прызнаных межах Рэспублікі Малдова. Маркер паказвае рэгіён, а не дзяржаўную мяжу.",
+  "The OSCE settlement framework envisages special status for Transnistria within Moldova’s internationally recognised borders. The marker denotes the region, not a state border.",
+  "https://moldova.osce.org/mission-to-moldova/105897"
+ ],
+ "Сомалиленд": [
+  "Сомалиленд провозгласил независимость в 1991 году. Израиль объявил о признании в декабре 2025 года; Африканский союз подтвердил поддержку территориальной целостности Сомали.",
+  "Самаліленд абвясціў незалежнасць у 1991 годзе. Ізраіль абвясціў пра прызнанне ў снежні 2025 года; Афрыканскі саюз пацвердзіў падтрымку тэрытарыяльнай цэласнасці Самалі.",
+  "Somaliland declared independence in 1991. Israel announced recognition in December 2025; the African Union reaffirmed its support for Somalia’s territorial integrity.",
+  "https://au.int/sw/node/45828"
+ ],
+ "Тайваньский конфликт": [
+  "Название сохранено по учебной программе. Маркер в Тайваньском проливе показывает район политической напряжённости, а не границу или позицию о суверенитете.",
+  "Назва захавана паводле вучэбнай праграмы. Маркер у Тайваньскім праліве паказвае раён палітычнага напружання, а не мяжу ці пазіцыю аб суверэнітэце.",
+  "The curriculum name is retained. The marker in the Taiwan Strait locates cross-strait tensions; it is not a boundary or a statement on sovereignty.",
+  "https://www.consilium.europa.eu/en/press/press-releases/2023/06/30/european-council-conclusions-on-china-30-june-2023/"
+ ],
+ "Корейский конфликт": [
+  "Соглашение 1953 года — перемирие, а не мирный договор. Точка условно показывает район разделения полуострова.",
+  "Пагадненне 1953 года — перамір’е, а не мірны дагавор. Кропка ўмоўна паказвае раён падзелу паўвострава.",
+  "The 1953 agreement was an armistice, not a peace treaty. The marker shows the approximate area of the peninsula’s division.",
+  "https://peacemaker.un.org/en/node/9209"
+ ],
+ "Индо-пакистанский конфликт": [
+  "Показан ориентир в Кашмире, где ООН наблюдает за ситуацией через миссию UNMOGIP. Точка не устанавливает границу или суверенитет.",
+  "Паказаны арыенцір у Кашміры, дзе ААН назірае за сітуацыяй праз місію UNMOGIP. Кропка не вызначае мяжу або суверэнітэт.",
+  "The marker represents Kashmir, where the UN monitors the situation through UNMOGIP. It does not establish a boundary or sovereignty.",
+  "https://peacekeeping.un.org/en/factsheet/unmogip"
+ ],
+ "Арабо-израильский конфликт": [
+  "Точка ориентирует в регионе, где ООН с 1948 года поддерживает наблюдение за соблюдением перемирий. Она не очерчивает территорию конфликта.",
+  "Кропка арыентуе ў рэгіёне, дзе ААН з 1948 года падтрымлівае назіранне за выкананнем перамір’яў. Яна не акрэслівае тэрыторыю канфлікту.",
+  "The marker locates the region where UN truce observation began in 1948. It does not delimit the area affected by the conflict.",
+  "https://www.un.org/en/events/peacekeepersday/2008/1948.shtml"
+ ]
+};
+const locales={ru:'ru-RU',be:'be-BY',en:'en-GB'};
+Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(name,code,lang){
+ const i=lang==='be'?1:lang==='en'?2:0, entry=measurements[code]?.[name];
+ const result={info:detail[code]?.[i]||''};
+ const context=code.startsWith('ECO:')?ecoFacts[name]:contextFacts[name];
+ if(context)Object.assign(result,{description:context[i],url:context[3]});
+ if(code.startsWith('SRC:KHNP:'))result.url='https://www.khnp.co.kr/eng/contents.do?key=414';
+ if(code==='SRC:SDG:2035')result.url='https://economy.gov.by/uploads/files/NSUR/natsionalnaja-strategija-ustojchivogo-razvitija-respubliki-belarus-na-period-do-2040-goda.pdf';
+ if(code==='SRC:PORTS:CARGO:2024'&&name==='Порт Таншань (Цаофэйдянь)')result.description=[
+  'Грузооборот относится ко всему порту Таншань. На карте отмечен его район Цаофэйдянь.',
+  'Грузаабарот пададзены для ўсяго порта Таншань. На карце адзначаны яго раён Цаафэйдзянь.',
+  'Throughput covers the whole Port of Tangshan. The map marker is at its Caofeidian port area.'
+ ][i];
+ if(entry){
+  const [value,unit,url]=entry, [label,unitLabel]=units[unit][i];
+  const year=unit==='fibre'?2023:Number(code.split(':').at(-1));
+  const format=v=>new Intl.NumberFormat(locales[lang],{maximumFractionDigits:2}).format(unit==='herd'?v/1e6:v);
+  const formatted=Array.isArray(value)?format(value[0])+' (2005) → '+format(value[1])+' (2024) '+unitLabel:format(value)+(unitLabel?' '+unitLabel:'')+' ('+(unit==='fibre'?'2019–2023':year)+')';
+  Object.assign(result,{url,year:Array.isArray(value)?2024:year,value,unit,label,formatted});
+ }
+ return result;
+}});
+
 const T=window.GLOBE_TRANSLATIONS;
 if(T){
  const oldName=T.name,oldGroup=T.group,oldType=T.type,oldDetail=T.detail;
  T.name=function(n,l){const v=names[n];return v?(l==='be'?v[0]:l==='en'?v[1]:n):oldName(n,l)};
  T.group=function(n,b,l){const v=groupLabels[n];return v?(l==='be'?v.be:l==='en'?v.en:n):oldGroup(n,b,l)};
  T.type=function(n,l){const v=types[n];return v?(l==='be'?v[0]:l==='en'?v[1]:n):oldType(n,l)};
- T.detail=function(n,l){const v=detail[n];return v?(l==='be'?v[0]:l==='en'?v[1]:n):oldDetail(n,l)};
+ T.detail=function(n,l){const v=detail[n];return v?v[l==='be'?1:l==='en'?2:0]:oldDetail(n,l)};
 }
 })();

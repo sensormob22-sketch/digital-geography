@@ -60,6 +60,7 @@
 .fact-title p{font-size:12px;color:#756c88;margin:0;line-height:1.4}
 .fact-close{border:0;background:#f3edff;color:#644d95;width:30px;height:30px;flex:none;border-radius:8px;font-size:21px;line-height:1}
 .fact-meta{display:grid;grid-template-columns:minmax(105px,34%) minmax(0,1fr);column-gap:12px;row-gap:10px;margin:14px 0 0;border-block:1px solid #eee9f4;padding:13px 0;font-size:12px;line-height:1.45}
+#factProgram[hidden]{display:none}
 .fact-meta dt{color:#6f6484;line-height:1.45}.fact-meta dd{font-weight:650;margin:0;line-height:1.45;overflow-wrap:anywhere}
 .fact-description{line-height:1.65;font-size:13px;margin:14px 0 0;overflow-wrap:anywhere}
 .fact-extra{font-size:12px;line-height:1.55;margin-top:12px;padding:11px 12px;border-radius:10px;background:#f6f1ff;overflow-wrap:anywhere}
@@ -181,7 +182,7 @@ body.geo-no-scroll{overflow:hidden}
 <section class="fact-card" id="factPanel" aria-label="Справка по объекту" hidden>
 <div class="fact-top"><span class="fact-avatar" id="factIcon" aria-hidden="true">🌍</span>
 <div class="fact-title"><small id="factHeading">Справка по объекту</small><h2 id="factName"></h2><p id="factKind"></p></div><button type="button" class="fact-close" id="factClose" aria-label="Закрыть справку">×</button></div>
-<dl class="fact-meta" id="factMeta"></dl><p class="fact-description" id="factDescription"></p><div class="fact-extra" id="factExtra" hidden></div><p class="fact-footnote" id="factFootnote"></p>
+<dl class="fact-meta" id="factMeta"></dl><dl class="fact-meta" id="factProgram" hidden></dl><p class="fact-description" id="factDescription"></p><div class="fact-extra" id="factExtra" hidden></div><p class="fact-footnote" id="factFootnote"></p>
 </section>
 <details class="feature-legend geo-disclosure" id="legendPanel"><summary id="legendTitle">Условные обозначения</summary><div class="map-legend" id="mapLegend" aria-live="polite"></div><div class="map-legend" id="climateBeltsControls" hidden></div><div class="map-legend" id="tectonicControls" hidden></div><div class="map-legend" id="belarusTectonicControls" hidden></div><div class="map-legend" id="belarusLayersControls" hidden></div></details>
 <div class="map-legend deposit-panel" id="belarusDepositsControls" hidden></div>
@@ -323,6 +324,7 @@ function renderFact(){
  const panel=$('factPanel');panel.hidden=!chosen;
  if(!chosen)return;
  const d=refStrings[lang],country8=grade8Country(chosen),city8=grade8City(chosen),country=country8?null:COUNTRIES.get?.(chosen.rawName,lang),city=grade===9?BELARUS_CITIES.get?.(chosen.rawName,lang):null,urban=grade>=10&&(/агломерац|мегалополис|≈\s*\d/i.test(chosen.rawType||''))?URBAN_FACTS.get?.(chosen.rawName,lang,chosen.rawType):null,group=groups.find(g=>g.id===chosen.group)?.name||'';
+ const programCard=grade>=10?PROGRAM.card?.(chosen.rawName,chosen.infoCode,lang):null;
  const named9=grade===9?BY_NAMES.get?.(chosen.rawName):null;
  const deposit=regionalDeposit(chosen),depositWords=deposit?BY_DEPOSITS.text(lang):null;
  const regionTect=regionalTectonic(chosen),regionWords=regionTect?BY_TECTONIC.text(lang):null;
@@ -355,7 +357,11 @@ function renderFact(){
   :deposit?[[d.type,depositWords[deposit.kind]],[depositWords.region,deposit.region[lang]],[depositWords.reference,coords]]
   :regionTect?[[d.type,chosen.type],[d.topic,regionWords[regionTect.kind]],[regionWords.level,regionWords.basement],[regionWords.point,coords]]
   :[[d.type,chosen.type],[d.topic,group],[d.coordinate,coords]];
- $('factMeta').innerHTML=rows.map(([key,value])=>'<dt>'+escape(key)+'</dt><dd>'+escape(value)+'</dd>').join('');
+ const factRows=items=>items.map(([key,value])=>'<dt>'+escape(key)+'</dt><dd>'+escape(value)+'</dd>').join('');
+ $('factMeta').innerHTML=factRows(rows);
+ const metric=$('factProgram');
+ metric.hidden=!programCard?.formatted;
+ metric.innerHTML=metric.hidden?'':factRows([[programCard.label,programCard.formatted]]);
  const grade7Outline=grade===7&&AREAS.get?.(chosen.rawName)
   ?({ru:'На глобусе показаны точка-ориентир и упрощённый учебный контур, а не точные границы.',
     be:'На глобусе паказаны кропка-арыенцір і спрошчаны вучэбны контур, а не дакладныя межы.',
@@ -367,9 +373,17 @@ function renderFact(){
   ? (chosen.rawType==='Литосферная плита'?tectonicText.plateFact:tectonicText.beltFact)
   : (chosen.rawType==='Платформа'?tectonicText.platform:null));
  $('factDescription').textContent=country8?d.countryDescription:
-  (deposit?deposit.description[lang]:null)||(regionTect?BY_TECTONIC.localized(regionTect.description,lang):null)||tectonicFact||desc8||(named9?BY_NAMES.description(chosen.rawName,lang):null)||FACTS.get?.(chosen.rawName,lang)||(country?d.countryDescription:grade7Outline||d.default);
+  (deposit?deposit.description[lang]:null)||(regionTect?BY_TECTONIC.localized(regionTect.description,lang):null)||tectonicFact||desc8||programCard?.description||(named9?BY_NAMES.description(chosen.rawName,lang):null)||(!programCard?.formatted?FACTS.get?.(chosen.rawName,lang):null)||(country?d.countryDescription:grade7Outline||d.default);
+ const osmOutline=grade===9?AREAS.get?.(chosen.rawName):null;
  const extra=$('factExtra');extra.hidden=Boolean(country||city||urban)||!chosen.info;
- extra.textContent=country||city||urban?'':chosen.info?d.extra+': '+chosen.info:'';
+ extra.textContent='';
+ if(programCard?.info){
+  extra.hidden=false;
+  if(programCard.url){
+   const source=document.createElement('a');source.href=programCard.url;source.target='_blank';source.rel='noopener';
+   source.textContent=programCard.info;extra.append(source);
+  }else extra.textContent=programCard.info;
+ }else if(!extra.hidden)extra.textContent=d.extra+': '+chosen.info;
  function showLinks(list,heading){
   extra.hidden=false;extra.textContent='';
   const title=document.createElement('strong');title.textContent=heading;extra.append(title);
@@ -381,6 +395,11 @@ function renderFact(){
    links.append(b);
   }
   extra.append(links);
+ }
+ if(osmOutline?.quality==='osm'&&osmOutline.source){
+  extra.hidden=false;
+  const link=document.createElement('a');link.href=osmOutline.source;link.target='_blank';link.rel='noopener';
+  link.textContent=osmOutline.attribution;extra.replaceChildren(link);
  }
  if(country8&&country8.cities.length)showLinks(country8.cities,words.related);
  else if(country8){extra.hidden=false;extra.textContent=words.noCities;}
@@ -414,11 +433,11 @@ function renderFact(){
   }
  }
  $('factFootnote').hidden=Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
- $('factFootnote').textContent=regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
+ $('factFootnote').textContent=osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
 }
 function compileGroups(){
  const catalog=PROGRAM[grade]||RAW[grade]||[];
- groups=catalog.map((v,i)=>({id:i,name:TR.group(v[0].split('|')[0],v[0].split('|')[1],lang),objects:v[1].split(';').map((s,j)=>{const p=s.split('|');return {id:i+'-'+j,rawName:p[0],rawType:p[3],name:TR.name(p[0],lang),lat:+p[1],lon:+p[2],type:TR.type(p[3],lang),info:TR.detail(p[4]||'',lang),integrationKey:p[5]||null,group:i}})}));
+ groups=catalog.map((v,i)=>({id:i,name:TR.group(v[0].split('|')[0],v[0].split('|')[1],lang),objects:v[1].split(';').map((s,j)=>{const p=s.split('|');return {id:i+'-'+j,rawName:p[0],rawType:p[3],name:TR.name(p[0],lang),lat:+p[1],lon:+p[2],type:TR.type(p[3],lang),info:TR.detail(p[4]||'',lang),infoCode:p[4]||'',integrationKey:p[5]||null,group:i}})}));
 }
 function all(){return groups.flatMap(g=>g.objects)}
 function visible(){
@@ -868,10 +887,10 @@ async function loadBelarusProtected(){
   let total=0;
   for(const [name,shape] of Object.entries(regions)){
    if(!authoritativeOnly.includes(name)||shape.quality!=='osm')continue;
-   if(shape.rings?.some(r=>r.length>=8)){AREAS.shapes[name]=shape;total++}
+   if(shape.rings?.some(r=>r.length>=3)){AREAS.shapes[name]=shape;total++}
   }
   document.documentElement.dataset.protectedContours=String(total);
-  if(chosen)redraw();
+  renderList();renderFact();if(chosen)redraw();
  }catch(error){
   console.warn('OSM protected region contours unavailable',error);
   document.documentElement.dataset.protectedContours='0';

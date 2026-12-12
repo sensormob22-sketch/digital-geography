@@ -13,10 +13,43 @@ assert.equal(programCount(10),219,'Grade 10 must register 219 catalogue records'
 assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
 const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
 assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
-assert.deepEqual(grade10Groups.get('Машиностроение — производство промышленных роботов (2024)'),['Китай','Япония','Германия'],'Grade 10 must include robot-producing countries, not only installation markets');
+assert.deepEqual(grade10Groups.get('Машиностроение — производство промышленных роботов: примеры (2024)'),['Китай','Япония','Германия'],'Grade 10 must include robot-producing countries, not only installation markets');
 assert(grade10Groups.has('Дополнительная номенклатура — крупнейшие контейнерные порты (2024)'),'Container throughput must remain explicitly supplementary');
 assert(grade10Groups.has('Дополнительная номенклатура — установки промышленных роботов (2024)'),'Robot installations must remain explicitly supplementary');
 
+const programmeTranslations=window.GLOBE_TRANSLATIONS, technicalCode=/\b(?:SRC|ECO):/;
+let auditedProgramme=0;
+for(const grade of [10,11]){
+ const labels=new Set();
+ for(const [label, rows] of program[grade]){
+  const [ru,be]=label.split('|'), names=new Set();
+  assert(!labels.has(ru),'Duplicate group '+ru);labels.add(ru);
+  assert(ru&&be&&programmeTranslations.group(ru,be,'en')!==ru,ru);
+  for(const row of rows.split(';')){
+   const [name,lat,lon,type,code]=row.split('|');
+   assert(!names.has(name),ru+': '+name);names.add(name);
+   assert(lat&&lon&&Number.isFinite(+lat)&&Number.isFinite(+lon)&&Math.abs(+lat)<=90&&Math.abs(+lon)<=180,name);
+   assert(type&&technicalCode.test(code),ru+': '+name);
+   for(const lang of ['ru','be','en']){
+    const detail=programmeTranslations.detail(code,lang), card=program.card(name,code,lang);
+    assert(detail&&detail===card.info&&!technicalCode.test(detail),name+' missing source translation '+code+' '+lang);
+    const display=programmeTranslations.name(name,lang),displayType=programmeTranslations.type(type,lang);
+    assert(display&&displayType,name+' missing translation '+lang);
+    if(lang==='en')assert(!/\p{Script=Cyrillic}/u.test(display+displayType),name+' missing English name or type');
+    if(card.formatted)assert(/^https:\/\//.test(card.url)&&card.formatted.includes(String(card.year))&&card.label,name+' missing source or year');
+   }
+   auditedProgramme++;
+  }
+ }
+}
+assert.equal(auditedProgramme,285);
+assert.equal(program.card('Германия','SRC:IFR:PRODUCTION:2024','ru').value,31200);
+assert.equal(program.card('Япония','SRC:IFR:2024','en').unit,'install');
+assert.equal(program.card('Япония','SRC:JARA:2024','en').unit,'production');
+assert.equal(program.card('Порт Шанхай','SRC:PORTS:2024','en').unit,'teu');
+assert.equal(program.card('Порт Шанхай','SRC:PORTS:CARGO:2024','en').value,789.59);
+assert.equal(program.card('Гаити','SRC:WB:HUNGER:2024','en').value,51.4);
+assert.notEqual(programmeTranslations.detail('SRC:WPP:2024','ru'),programmeTranslations.detail('SRC:WB:2024','ru'));
 assert.equal(window.GLOBE_TRANSLATIONS.name('Сомалиленд','en'),'Somaliland');
 assert.equal(window.GLOBE_TRANSLATIONS.type('Государственная граница','be'),'Дзяржаўная мяжа');
 const catalog=window.GLOBE_CATALOG,translations=window.GLOBE_TRANSLATIONS,facts=window.GLOBE_FACTS,countries=window.GLOBE_COUNTRIES,cities=window.GLOBE_BELARUS_CITIES,oblasts=window.GLOBE_BELARUS_REGIONS,view=window.GLOBE_BELARUS_VIEW,urban=window.GLOBE_URBAN_FACTS;
@@ -112,7 +145,11 @@ assert.deepEqual(Array.from(cities.names()).sort(),Array.from(gradeNineCities).s
 for(const name of cities.names())for(const lang of ['ru','be','en']){
  const info=cities.get(name,lang);
  assert(info.region&&info.population&&info.populationYear===2026,'Missing region/population/year '+name);
- assert(info.emblemUrl.includes('commons.wikimedia.org/wiki/Special:FilePath/'),'Real Wikimedia coat of arms required: '+name);
+ assert(info.emblemSource.startsWith('https://commons.wikimedia.org/wiki/File:'),'Real Wikimedia coat of arms required: '+name);
+ assert.match(info.emblemUrl,/^\.\.\/assets\/city-arms\/[a-z]+\.png$/);
+ const emblem=fs.readFileSync(path.resolve(root,info.emblemUrl));
+ assert.equal(emblem.subarray(0,8).toString('hex'),'89504e470d0a1a0a',name+' local coat not PNG');
+ assert(fs.readFileSync(path.resolve(root,'../sw.js'),'utf8').includes(info.emblemUrl.slice(3)),name+' local coat not cached');
 }
 assert.equal(cities.get('Минск','ru').regionKey,'minsk-city','Minsk must be distinct from Minsk Oblast');
 assert(cities.get('Бобруйск','ru').region.includes('Могилёв'));

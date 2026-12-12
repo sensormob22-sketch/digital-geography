@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
+import { auditRelease } from './visual_release_audit.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -508,7 +509,8 @@ try{
  assert.match(await page.locator('#mapMode').innerText(),/Палітычны/);
  assert.deepEqual(await page.locator('#factMeta dt').allInnerTexts(),['Тып аб’екта','Вобласць','Насельніцтва горада']);
  assert.equal(await page.locator('#factMeta dd').nth(2).innerText(),new Intl.NumberFormat('be-BY').format(1995091)+' (2026)');
- assert(await page.locator('#factIcon img').count()===1,'Minsk city heraldic pictogram missing');
+ await page.waitForFunction(()=>document.querySelector('#factIcon img')?.naturalWidth>0);
+ assert.match(await page.locator('#factIcon img').getAttribute('src'),/assets\/city-arms\/minsk\.png$/,'Minsk city heraldic pictogram must be local');
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.belarusOblasts),'ready','Belarus six oblasts + Minsk city were not loaded');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  const regionLegend=await page.locator('#legendPanel .legend-row').allTextContents();
@@ -593,6 +595,9 @@ try{
  assert.equal(embeddedState.legacyBadgeCount,0,'HostFly embedded globe must not contain a retired Netlify badge');
  console.log('COUNTRY_REFERENCE_AND_HOSTFLY_EMBEDDED_OK',JSON.stringify({desktopTall,embeddedState}));
  assert.equal(errors.length,0,'JavaScript page errors:\n'+errors.join('\n'));
+ await page.close();
+ page=null;
+ await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));
