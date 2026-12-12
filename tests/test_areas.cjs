@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -96,3 +96,21 @@ for(const file of ['areas.js','area-renderer.js','vector-map.js'])assert(html.in
 assert(html.includes('AREA_RENDER.draw')&&html.includes('AREA_RENDER.nearContour'),'Renderer must be used for drawing and hit-testing');
 assert(!html.includes('data-area-layer')&&!html.includes('legend-controls'),'Manual outline toggles must be absent');
 console.log('Contour tests passed:',natural,'natural areas,',urban,'urban zones,',nodes,'vertices; antimeridian, selection, projection, visibility and local imports OK');
+
+const yelnia=window.GLOBE_GRADE9_RAMSAR_AREAS['Ельня'];
+assert(yelnia&&yelnia.quality==='ramsar'&&yelnia.license==='CC BY 4.0'&&yelnia.rsisId===27723514);
+assert.equal(yelnia.rings.length,1);
+assert.equal(yelnia.rings[0].length,744);
+assert.equal(yelnia.source,'https://rsis.ramsar.org/ris/1218');
+const item=cat[9].flatMap(([,rows])=>rows.split(';')).find(row=>row.startsWith('Ельня|'));
+assert(item,'Keep the existing nomenclature record');
+const [,lat,lon]=item.split('|');
+let inside=false;
+for(let i=0,j=yelnia.rings[0].length-1;i<yelnia.rings[0].length;j=i++){
+ const [a,b]=yelnia.rings[0][i],[c,d]=yelnia.rings[0][j];
+ if((a>+lat)!==(c>+lat)&&+lon<(d-b)*(+lat-a)/(c-a)+b)inside=!inside;
+}
+assert(inside,'Yelnia catalogue anchor must remain inside the verified boundary');
+assert.equal(window.GLOBE_GRADE9_AREAS['Налибокский'].quality,'osm','Keep the OSM registry separate');
+assert.equal(render.activeArea({rawName:'Ельня'},{get:()=>yelnia},'physical'),yelnia);
+assert.equal(render.activeArea({rawName:'Ельня'},{get:()=>yelnia},'political'),null);
