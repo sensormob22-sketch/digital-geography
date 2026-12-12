@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js','power-plant-markers.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
 assert.equal(program[10].length,63,'Grade 10 must register 63 thematic groups');
@@ -16,6 +16,30 @@ assert.deepEqual(grade10Groups.get('Морской транспорт — вед
 assert.deepEqual(grade10Groups.get('Машиностроение — производство промышленных роботов: примеры (2024)'),['Китай','Япония','Германия'],'Grade 10 must include robot-producing countries, not only installation markets');
 assert(grade10Groups.has('Дополнительная номенклатура — крупнейшие контейнерные порты (2024)'),'Container throughput must remain explicitly supplementary');
 assert(grade10Groups.has('Дополнительная номенклатура — установки промышленных роботов (2024)'),'Robot installations must remain explicitly supplementary');
+
+const powerMarkers=window.GLOBE_POWER_PLANT_MARKERS;
+const powerCatalogue=Object.fromEntries([6,7,8,9,10,11].map(grade=>{
+ const types=(program[grade]||window.GLOBE_CATALOG[grade]).flatMap(([,rows])=>rows.split(';').map(r=>r.split('|')[3]));
+ const counts={};
+ for(const rawType of types){const kind=powerMarkers.kindFor({rawType});if(kind)counts[kind]=(counts[kind]||0)+1;}
+ return [grade,counts];
+}));
+assert.deepEqual(powerCatalogue,{6:{},7:{},8:{},9:{},10:{hydro:3,nuclear:5},11:{}});
+for(const [rawType,kind,color] of [
+ ['Гидроэлектростанция','hydro','#135db7'],['Атомная электростанция','nuclear','#000000'],
+ ['Тепловая электростанция','thermal','#bd1e28'],['Геотермальная электростанция','alternative','#14764a'],
+ ['ВЭС','alternative','#14764a'],['Солнечная электростанция','alternative','#14764a']]){
+ assert.equal(powerMarkers.kindFor({rawType}),kind);
+ const fills=[],circles=[];
+ const ctx={save(){},restore(){},translate(){},beginPath(){},arc(x,y,r){circles.push(r);},
+  stroke(){},moveTo(){},lineTo(){},closePath(){},fill(){fills.push(this.fillStyle);}};
+ assert(powerMarkers.draw(ctx,10,10,kind,true));
+ assert.deepEqual(fills,['#fff',color],kind+' bolt keeps its type color when selected');
+ assert.deepEqual(circles,[15,9.5],kind+' gets one selection halo and one marker circle');
+}
+for(const rawType of ['Государство','Гейзер','Геотермальный источник','Территория','Район ветроэнергетики','Тепловая станция (не электростанция)']){
+ assert.equal(powerMarkers.kindFor({rawType}),null,'Not a generating plant: '+rawType);
+}
 
 const programmeTranslations=window.GLOBE_TRANSLATIONS, technicalCode=/\b(?:SRC|ECO):/;
 let auditedProgramme=0;

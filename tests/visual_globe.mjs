@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
 import { auditRelease } from './visual_release_audit.mjs';
+import { auditPowerPlantMarkers } from './visual_power_plant_markers.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -601,6 +602,7 @@ try{
  assert.equal(errors.length,0,'JavaScript page errors:\n'+errors.join('\n'));
  await page.close();
  page=null;
+ await auditPowerPlantMarkers(browser,BASE);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
