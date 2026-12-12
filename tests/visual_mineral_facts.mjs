@@ -49,12 +49,12 @@ export async function auditMineralFacts(browser,base){
    const metrics=frame.locator('#factProgram');
    assert(await metrics.getByText(expected.iron,{exact:true}).isVisible());
    assert.match(await metrics.innerText(),/2025.*Rio Tinto/);
-   assert.equal(await frame.locator('#factExtra a').count(),2);
+   assert.equal(await frame.locator('#factPanel a[href]').count(),0);
    await frame.locator('#factClose').click();
    await pick('Западно-Африканская нефтегазоносная провинция');
    assert(await frame.locator('#factMeta').getByText(expected.africa,{exact:true}).isVisible());
    assert(!(await metrics.isVisible()),'A speculative resource figure must not be shown as reserves');
-   assert.equal(await frame.locator('#factExtra a').count(),2);
+   assert.equal(await frame.locator('#factPanel a[href]').count(),0);
    await marker('Западно-Африканская нефтегазоносная провинция',['oil','gas']);
    if(width===1365){
     await frame.locator('#factClose').click();

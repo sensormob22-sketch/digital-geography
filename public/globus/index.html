@@ -437,14 +437,6 @@ function renderFact(){
    link.textContent=caption;const row=document.createElement('div');row.append(link);extra.append(row);
   }
  }
- if(mineral){
-  extra.hidden=false;
-  for(const entry of mineral.links){
-   const row=document.createElement('div'),link=document.createElement('a');
-   link.href=entry.url;link.target='_blank';link.rel='noopener';link.textContent=entry.label;
-   row.append(link);extra.append(row);
-  }
- }
  $('factFootnote').hidden=Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
  $('factFootnote').textContent=osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
 }
