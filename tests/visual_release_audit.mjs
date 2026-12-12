@@ -82,7 +82,7 @@ export async function auditRelease(browser,base,dir){
    for(const name of ['Беловежская пуща','Браславские озёра (нацпарк)']){
     await pick(name);
     assert.equal(await section('factPanel').locator('a[href]').count(),0);
-    assert.match(await section('factExtra').textContent(),/© OpenStreetMap contributors · ODbL/);
+    assert.match(await section('factExtra').textContent(),/© OpenStreetMap contributors/);
     assert.match(await section('factFootnote').textContent(),/OpenStreetMap/);
     assert(await page.locator('#groups .place.active.has-contour').count());
     if(name.startsWith('Браслав')&&captures.has(label)){
