@@ -249,11 +249,11 @@ function controls(root,getState,redraw,nameOf){
    ctx.strokeStyle='#f9c2a8';ctx.lineWidth=1.1;ctx.stroke();
   }
   ctx.restore();
-  function drawLabels(pointBoxes=[]){
+  function drawLabels(pointBoxes=[],reservedBoxes=[]){
   ctx.save();
   // Reserve the map header, controls and actual catalogue dots before placing
   // captions. The text pass happens after the geographic marker pass.
-  const labelBoxes=[[0,0,Math.min(w*.53,220),100],[Math.max(0,w-58),0,58,224]];
+  const labelBoxes=[[0,0,Math.min(w*.53,220),100],[Math.max(0,w-58),0,58,224],...reservedBoxes];
   if(selected)labelBoxes.push([4,Math.max(0,h-86),Math.min(w*.77,540),86]);
   const records=[],seenKeys=new Set(),seenText=new Set();
   ctx.font='700 11px system-ui,"Segoe UI",sans-serif';ctx.textBaseline='middle';
