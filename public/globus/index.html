@@ -305,9 +305,8 @@ function updateLegend(){
  $('mapLegend').innerHTML='<div class="map-legend-title">'+escape(mapMode==='physical'&&grade===9?({ru:'Рельеф Беларуси • высоты',be:'Рэльеф Беларусі • вышыні',en:'Belarus elevation zones'}[lang]):mapMode==='physical'?physicalTitle:politicalTitle)+'</div><div class="map-legend-scale">'+palette.map(c=>'<b style="background:'+c+'"></b>').join('')+'</div><div class="map-legend-axis">'+axis.map(z=>'<span>'+escape(z)+'</span>').join('')+'</div><div class="legend-key">'+symbols.map(([kind,label,color])=>'<div class="legend-row"><i class="legend-mark '+kind+'"'+(color?' style="background:'+color+'"':'')+'></i><span>'+escape(label)+'</span></div>').join('')+'</div><span class="map-legend-note">'+escape(mapMode==='physical'?labels.colorNote+' '+(grade===9&&belarusImage?regionSource:reliefImage?credit:offline):labels.placeNote+(grade===9?' '+oblastCredit:''))+'</span>';
  if(activeIntegration) $('mapLegend').insertAdjacentHTML('beforeend',INTEGRATION_MAP.legendHTML(activeIntegration,lang));
  if(chosen?.rawType==='Миграционный коридор'){
-  const routeLabel={ru:'Миграционный коридор — схематическая линия',be:'Міграцыйны калідор — схематычная лінія',en:'Migration corridor — schematic line'}[lang];
-  const routeNote={ru:'Линия соединяет центры стран происхождения и назначения и не обозначает точный маршрут перемещения.',be:'Лінія злучае цэнтры краін паходжання і прызначэння і не паказвае дакладны маршрут перамяшчэння.',en:'The line links origin and destination country centres; it is not an exact migration route.'}[lang];
-  $('mapLegend').insertAdjacentHTML('beforeend','<div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(120,150,180,.45);font-size:12px"><div style="display:flex;align-items:center;gap:7px"><i style="display:inline-block;width:20px;height:3px;background:#ff8b45;border-radius:3px"></i><b>'+escape(routeLabel)+'</b></div><small style="display:block;margin-top:5px;line-height:1.35;opacity:.82">'+escape(routeNote)+'</small></div>');
+  const routeLabel={ru:'Миграционный коридор',be:'Міграцыйны калідор',en:'Migration corridor'}[lang];
+  $('mapLegend').insertAdjacentHTML('beforeend','<div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(120,150,180,.45);font-size:12px"><div style="display:flex;align-items:center;gap:7px"><span aria-hidden="true" style="color:#ff8b45">→</span><b>'+escape(routeLabel)+'</b></div></div>');
  }
  climateBelts?.sync();
  tectonic?.sync();
@@ -441,7 +440,10 @@ function compileGroups(){
 }
 function all(){return groups.flatMap(g=>g.objects)}
 function visible(){
- if(grade!==8)return all().filter(o=>o.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase()));
+ if(grade!==8){
+  const search=filter.toLocaleLowerCase(),routeSearch=v=>v.replace(/(?:[-–—→]+|\s+)/g,' ').trim();
+  return all().filter(o=>o.name.toLocaleLowerCase().includes(search)||(o.rawType==='Миграционный коридор'&&routeSearch(o.name.toLocaleLowerCase()).includes(routeSearch(search))));
+ }
  const normalize=v=>v.normalize('NFKD').toLocaleLowerCase().replace(/\p{M}/gu,'');
  const search=normalize(filter);
  return all().filter(o=>{

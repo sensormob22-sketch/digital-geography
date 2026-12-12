@@ -78,11 +78,11 @@ group('Высокая доля населения в возрасте 60 лет 
 country('Ватикан','SRC:WPP:2024'),country('Япония','SRC:WPP:2024')]),
 group('Демография — страны с положительной и отрицательной динамикой населения','Дэмаграфія — краіны з дадатнай і адмоўнай дынамікай насельніцтва','Demography — population growth and decline',[
 country('Катар','SRC:WB:POP:GROWTH:2024'),country('Чад','SRC:WB:POP:GROWTH:2024'),country('ОАЭ','SRC:WB:POP:GROWTH:2024'),country('Маршалловы Острова','SRC:WB:POP:GROWTH:2024'),country('Молдова','SRC:WB:POP:GROWTH:2024'),country('Албания','SRC:WB:POP:GROWTH:2024')]),
-group('Международная миграция — крупнейшие миграционные коридоры (2024)','Міжнародная міграцыя — найбуйнейшыя міграцыйныя калідоры (2024)','International migration — largest corridors (2024)',[
+group('Международная миграция — миграционные коридоры (2024)','Міжнародная міграцыя — міграцыйныя калідоры (2024)','International migration — migration corridors (2024)',[
 site('Мексика — США',29.00,-99.00,'Миграционный коридор','SRC:UNMIG:2024'),
 site('Афганистан — Иран',35.00,60.00,'Миграционный коридор','SRC:UNMIG:2024'),
 site('Сирия — Турция',36.50,34.50,'Миграционный коридор','SRC:UNMIG:2024'),
-site('Россия — Украина',53.00,35.00,'Миграционный коридор','SRC:UNMIG:2024'),
+site('Украина — Россия',53.00,35.00,'Миграционный коридор','SRC:UNMIG:UA-RU:2024'),
 site('Индия — ОАЭ',26.00,63.00,'Миграционный коридор','SRC:UNMIG:2024')]),
 group('Международная миграция — страны происхождения беженцев и других лиц, нуждающихся в международной защите (середина 2026 года)','Міжнародная міграцыя — краіны паходжання бежанцаў і іншых асоб, якім патрэбна міжнародная абарона (сярэдзіна 2026 года)','International migration — origins of refugees and others in need of international protection (mid-2026)',[
 country('Венесуэла','SRC:UNHCR:2026'),country('Украина','SRC:UNHCR:2026'),country('Сирия','SRC:UNHCR:2026'),
@@ -346,7 +346,7 @@ const names={
 'Амазонские леса':['Амазонскія лясы','Amazon rainforest'],'Остров Борнео':['Востраў Барнэа','Borneo'],'Бассейн реки Конго':['Басейн ракі Конга','Congo Basin'],
 'Экосистема Серенгети':['Экасістэма Серэнгеці','Serengeti ecosystem'],'Мадагаскарские экосистемы':['Экасістэмы Мадагаскара','Madagascar ecosystems'],
 'Мексика — США':['Мексіка — ЗША','Mexico–United States corridor'],'Афганистан — Иран':['Афганістан — Іран','Afghanistan–Iran corridor'],
-'Сирия — Турция':['Сірыя — Турцыя','Syria–Türkiye corridor'],'Россия — Украина':['Расія — Украіна','Russia–Ukraine corridor'],
+'Сирия — Турция':['Сірыя — Турцыя','Syria–Türkiye corridor'],'Украина — Россия':['Украіна — Расія','Ukraine–Russia corridor'],
 'Индия — ОАЭ':['Індыя — ААЭ','India–UAE corridor'],
 'Арабо-израильский конфликт':['Араба-ізраільскі канфлікт','Arab–Israeli conflict'],'Индо-пакистанский конфликт':['Інда-пакістанскі канфлікт','India–Pakistan conflict'],
 'Корейский конфликт':['Карэйскі канфлікт','Korean conflict'],'Тайваньский конфликт':['Тайваньскі канфлікт','Taiwan conflict'],
@@ -406,7 +406,6 @@ const detail={
 'SRC:WB:2024':["Источник: Всемирный банк, показатель за 2024 год",'Крыніца: Сусветны банк, паказчык за 2024 год','Source: World Bank, 2024 indicator'],
 'SRC:WPP:2024':["Источник: ООН, World Population Prospects 2024; доля населения в возрасте 60 лет и старше",'Крыніца: ААН, World Population Prospects 2024; доля насельніцтва ва ўзросце 60+','Source: UN, World Population Prospects 2024; population aged 60+'],
 'SRC:UNHCR:2026':['Источник: УВКБ ООН, Mid-Year Trends 2026, рис. 4; не включает внутреннее перемещение','Крыніца: УВКБ ААН, Mid-Year Trends 2026, мал. 4; не ўключае ўнутранае перамяшчэнне','Source: UNHCR Mid-Year Trends 2026, Figure 4; excludes internal displacement'],
-'SRC:UNMIG:2024':["Источник: МОМ, World Migration Report 2026, коридоры 2024 года. Линия соединяет центры стран и не показывает точный маршрут",'Крыніца: IOM World Migration Report 2026, калідоры 2024 года. Лінія на глобусе — схема паміж цэнтрамі краін, не дакладны шлях перамяшчэння','Source: IOM World Migration Report 2026, 2024 corridors. Globe line is a schematic link between country centres, not an exact travel path'],
 'SRC:FAO:2024':["Источник: FAOSTAT, данные за 2024 год",'Крыніца: FAOSTAT, 2024 год','Source: FAOSTAT, 2024'],
 'SRC:EIA:2024':["Источник: Управление энергетической информации США, данные за 2024 год",'Крыніца: U.S. Energy Information Administration, 2024 год','Source: U.S. Energy Information Administration, 2024'],
 'SRC:EI:2024':["Источник: Energy Institute, данные за 2024 год",'Крыніца: Energy Institute, 2024 год','Source: Energy Institute, 2024'],
@@ -487,6 +486,7 @@ const unctad='https://unctadstat.unctad.org/datacentre/dataviewer/US.ShipBuildin
 const refugees='https://www.unhcr.org/sites/default/files/docs/default/2026-11/mid-year-trends-report-2026.pdf#page=14';
 const pris='https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/IAEA_World_Nuclear_Reactors/FeatureServer/0';
 const measurements={
+ 'SRC:UNMIG:UA-RU:2024':{'Украина — Россия':[2872612,'migrantStock','https://www.un.org/development/desa/pd/content/international-migrant-stock']},
  'SRC:PRIS:NET:2026':{'АЭС «Касивадзаки-Карива»':[7965,'netMW',pris],'АЭС «Тяньвань»':[7411,'netMW',pris],'АЭС «Брюс»':[6433,'netMW',pris]},
  'SRC:HYDRO:2025':{'ГЭС «Три ущелья»':[22500,'hydroMW',ctg],'ГЭС «Байхэтань»':[16000,'hydroMW',ctg],'ГЭС «Итайпу»':[14000,'hydroMW',ctg]},
  'SRC:UNCTAD:2024':{'Китай':[54.57,'ships',unctad],'Южная Корея':[28,'ships',unctad],'Япония':[12.6,'ships',unctad]},
@@ -567,6 +567,7 @@ for(const [family,variants] of Object.entries({EMBER:['TOTAL','SOLAR','WIND'],BG
 }
 detail['SRC:WORLDSTEEL:PIGIRON:2024']=detail['SRC:WORLDSTEEL:2024'];
 const units={
+ migrantStock:[['Международные мигранты на середину года','чел.'],['Міжнародныя мігранты на сярэдзіну года','чал.'],['International migrant stock at mid-year','people']],
  netMW:[['Суммарная нетто-мощность подключённых блоков','МВт'],['Сумарная нета-магутнасць падлучаных блокаў','МВт'],['Combined net capacity of grid-connected units','MW']],
  hydroMW:[['Установленная мощность','МВт'],['Усталяваная магутнасць','МВт'],['Installed capacity','MW']],
  ships:[['Доля валовой вместимости сданных судов','%'],['Доля валавой умяшчальнасці здадзеных суднаў','%'],['Share of delivered vessels by gross tonnage','%']],
@@ -757,6 +758,11 @@ const ecoFacts={
  ]
 };
 const contextFacts={
+ 'Украина — Россия':[
+  'Оценка численности международных мигрантов из Украины, проживавших в России на середину 2024 года. Это не число переездов за год.',
+  'Ацэнка колькасці міжнародных мігрантаў з Украіны, якія жылі ў Расіі на сярэдзіну 2024 года. Гэта не колькасць пераездаў за год.',
+  'Estimated number of international migrants from Ukraine living in Russia at mid-2024. This is not the number of moves during the year.'
+ ],
  "Косово": [
   "Косово провозгласило независимость в 2008 году. Признание Косова не является всеобщим. Позиция по декларации не равнозначна признанию государства.",
   "Косава абвясціла незалежнасць у 2008 годзе. Яго статус застаецца спрэчным; пазіцыя адносна дэкларацыі не раўназначная прызнанню дзяржавы.",
@@ -843,6 +849,9 @@ Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(n
 }});
 
 const T=window.GLOBE_TRANSLATIONS;
+// Migration references are internal: do not show source boilerplate in cards.
+detail['SRC:UNMIG:2024']=['','',''];
+detail['SRC:UNMIG:UA-RU:2024']=['','',''];
 if(T){
  const oldName=T.name,oldGroup=T.group,oldType=T.type,oldDetail=T.detail;
  T.name=function(n,l){const v=names[n];return v?(l==='be'?v[0]:l==='en'?v[1]:n):oldName(n,l)};

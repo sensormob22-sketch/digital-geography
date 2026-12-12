@@ -18,6 +18,25 @@ assert(grade10Groups.has('Дополнительная номенклатура 
 assert(grade10Groups.has('Дополнительная номенклатура — установки промышленных роботов (2024)'),'Robot installations must remain explicitly supplementary');
 
 const programmeTranslations=window.GLOBE_TRANSLATIONS, technicalCode=/\b(?:SRC|ECO):/;
+const migrationGroup='Международная миграция — миграционные коридоры (2024)';
+assert.deepEqual(grade10Groups.get(migrationGroup),['Мексика — США','Афганистан — Иран','Сирия — Турция','Украина — Россия','Индия — ОАЭ']);
+const migrationContext=vm.createContext({window:{}});
+vm.runInContext(fs.readFileSync(path.join(root,'migration-map.js'),'utf8'),migrationContext);
+const migrationMap=migrationContext.window.GLOBE_MIGRATION_MAP, arrow=[];
+const fakeCanvas=new Proxy({translate:(x,y)=>arrow.push([x,y])},{get:(target,key)=>target[key]||(()=>{}),set:(target,key,value)=>(target[key]=value,true)});
+const degree=180/Math.PI;
+const routeName='Украина — Россия';
+assert(!migrationMap.draw(fakeCanvas,()=>({x:0,y:0,vis:1}),'Россия — Украина'));
+migrationMap.draw(fakeCanvas,(lat,lon)=>({x:lon*degree,y:-lat*degree,vis:1}),routeName);
+assert.equal(arrow.length,1);
+assert(Math.abs(arrow[0][0]-37.62)<1e-8&&Math.abs(arrow[0][1]+55.75)<1e-8,'Migration arrowhead must point to Moscow');
+for(const [lang,name] of Object.entries({ru:'Украина — Россия',be:'Украіна — Расія',en:'Ukraine–Russia corridor'})){
+ const card=program.card(routeName,'SRC:UNMIG:UA-RU:2024',lang);
+ assert.equal(programmeTranslations.name(routeName,lang),name);
+ assert.equal(card.value,2872612);
+ assert.equal(card.info,'');
+ assert.match(card.description,/не число переездов|не колькасць пераездаў|not the number of moves/);
+}
 let auditedProgramme=0;
 for(const grade of [10,11]){
  const labels=new Set();
@@ -32,7 +51,8 @@ for(const grade of [10,11]){
    assert(type&&technicalCode.test(code),ru+': '+name);
    for(const lang of ['ru','be','en']){
     const detail=programmeTranslations.detail(code,lang), card=program.card(name,code,lang);
-    assert(detail&&detail===card.info&&!technicalCode.test(detail),name+' missing source translation '+code+' '+lang);
+    if(type==='Миграционный коридор')assert.equal(detail, '',name+' must not show source boilerplate');
+    else assert(detail&&detail===card.info&&!technicalCode.test(detail),name+' missing source translation '+code+' '+lang);
     const display=programmeTranslations.name(name,lang),displayType=programmeTranslations.type(type,lang);
     assert(display&&displayType,name+' missing translation '+lang);
     if(lang==='en')assert(!/\p{Script=Cyrillic}/u.test(display+displayType),name+' missing English name or type');
