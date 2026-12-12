@@ -46,8 +46,8 @@ export async function auditCountryProfiles(browser,base){
    assert((await sources.locator('a').count())>=4);
    await titleOnTop();
    if(lang==='en'){
-    await page.goto(base+'/#nomenclature/11');
-    await page.locator('iframe#geographyGlobe[src*="grade=11"]').waitFor({state:'attached'});
+    await page.goto(base+'/#nomenclature/10');
+    await page.locator('iframe#geographyGlobe[src*="grade=10"]').waitFor({state:'attached'});
     await pick('Ватикан');
     assert.equal(await rows.count(),6);
     assert.equal(await rows.nth(1).textContent(),'0.44 km²');
@@ -57,7 +57,7 @@ export async function auditCountryProfiles(browser,base){
    if(lang==='ru'){
     await page.goto(base+'/#nomenclature/7');
     await page.locator('iframe#geographyGlobe[src*="grade=7"]').waitFor({state:'attached'});
-    await pick('Гималаи');
+    await pick('Килиманджаро');
     assert.equal(await frame.locator('#factExtra .country-profile-sources').count(),0);
     await titleOnTop();
    }

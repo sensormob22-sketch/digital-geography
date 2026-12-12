@@ -45,7 +45,7 @@ for(const file of fs.readdirSync(path.join(root,'assets/flags')).filter(name=>na
  const flag=await event('fetch',{request:{method:'GET',url:base+'assets/flags/'+file,mode:'cors'}});
  if(!flag?.ok||!(await flag.text()).includes('<svg'))throw Error('Local country flag missing offline: '+file);
 }
-for(const file of ['country-profile-data.js','country-profiles.js']){
+for(const file of ['country-profile-data.js','country-profiles.js','country-flag-anchors.js']){
  const profile=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
  if(!profile?.ok||!(await profile.text()).length)throw Error('Country profile data unavailable offline: '+file);
 }

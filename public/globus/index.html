@@ -23,6 +23,7 @@
 .map-legend-title{font-weight:800;margin-bottom:5px}.map-legend-scale{display:flex;height:9px;overflow:hidden;border-radius:6px;margin:3px 0}.map-legend-scale b{flex:1}.map-legend-axis{display:flex;justify-content:space-between;font-size:9px;opacity:.85;gap:8px}.map-legend-note{display:block;opacity:.8;margin-top:4px}
 @media(max-width:570px){.map-mode{top:46px;left:10px;font-size:9px;padding:4px 7px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
 .selected{position:absolute;z-index:8;bottom:16px;left:16px;right:16px;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:450px;pointer-events:none;box-shadow:0 14px 25px #0003}
+.country-map-flag{position:absolute;z-index:6;left:0;top:0;width:26px;height:20px;transform:translate(-50%,-50%);pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 1px 3px #10223caa)}.country-map-flag[hidden]{display:none}.country-map-flag img{display:block;width:24px;height:18px;object-fit:contain;filter:drop-shadow(0 0 1px white)}.country-map-flag img[hidden]{display:none}.country-map-flag .fallback{color:white;line-height:1;font-size:17px}
 .selected[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}.selected{max-width:540px}.hint.up{bottom:195px}
 .hint{position:absolute;left:17px;bottom:15px;color:#bbd4e8;font-size:10px;pointer-events:none}.hint.up{bottom:129px}
 .status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#122f4be8;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center}
@@ -173,7 +174,7 @@ body.geo-no-scroll{overflow:hidden}
 <div class="grades" hidden><div class="grade-buttons" id="gradeButtons"></div><span class="source" id="source"></span></div>
 <main class="layout" id="globeLayout">
 <section class="stage" id="stage" aria-label="Интерактивный глобус">
-<canvas id="canvas"></canvas><canvas id="focusLayer"></canvas><canvas id="points"></canvas><div class="gesture" id="gesture" role="application" tabindex="0" aria-label="Глобус: перетаскивание для вращения, стрелки клавиатуры"></div>
+<canvas id="canvas"></canvas><canvas id="focusLayer"></canvas><canvas id="points"></canvas><span class="country-map-flag" id="countryMapFlag" aria-hidden="true" hidden><img alt=""><span class="fallback" hidden>⚑</span></span><div class="gesture" id="gesture" role="application" tabindex="0" aria-label="Глобус: перетаскивание для вращения, стрелки клавиатуры"></div>
 <div class="caption"><strong id="caption">ИССЛЕДУЙ ЗЕМЛЮ</strong><span id="captionSub">Выберите объект в списке</span></div><div class="map-mode" id="mapMode"></div>
 <div class="zoom"><button type="button" id="fullscreen" class="fullscreen-btn" aria-label="Развернуть на весь экран" title="Развернуть на весь экран" aria-pressed="false">⛶</button><button id="plus" aria-label="Увеличить">+</button><button id="minus" aria-label="Уменьшить">−</button><button id="reset" aria-label="Начальный вид">⌂</button></div>
 <div class="selected" id="selected" hidden><small id="selectedKind"></small><strong id="selectedName"></strong><span id="selectedCoords"></span><span class="selected-detail" id="selectedDetail" hidden></span></div><div class="hint" id="hint">⇄ Вращение · +/− Масштаб</div><div class="status" id="status">Загрузка глобуса…</div><a id="transsibCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
@@ -190,7 +191,7 @@ body.geo-no-scroll{overflow:hidden}
 </aside>
 </main>
 <script defer src="../assets/disclosures.js"></script><script>try{if(window.self!==window.top)document.documentElement.classList.add('in-platform-frame')}catch(e){document.documentElement.classList.add('in-platform-frame')}</script>
-<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-facts.js"></script><script src="./country-profile-data.js"></script><script src="./country-profiles.js"></script><script src="./grade8-map.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./areas.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belts.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-layers.js"></script><script src="./belarus-grade9-names.js"></script><script src="./belarus-grade9-areas.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./belarus-deposit-facts.js"></script><script src="./area-renderer.js"></script><script src="./vector-map.js"></script><script src="./program-nomenclature.js"></script><script src="./integration-map.js"></script><script src="./migration-map.js"></script>
+<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-facts.js"></script><script src="./country-profile-data.js"></script><script src="./country-profiles.js"></script><script src="./country-flag-anchors.js"></script><script src="./grade8-map.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./areas.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belts.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-layers.js"></script><script src="./belarus-grade9-names.js"></script><script src="./belarus-grade9-areas.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./belarus-deposit-facts.js"></script><script src="./area-renderer.js"></script><script src="./vector-map.js"></script><script src="./program-nomenclature.js"></script><script src="./integration-map.js"></script><script src="./migration-map.js"></script>
 <script>
 (function(){'use strict';
 const $=id=>document.getElementById(id),pars=new URLSearchParams(location.search),RAW=window.GLOBE_CATALOG||{},PROGRAM=window.GLOBE_PROGRAM_NOMENCLATURE||{},TR=window.GLOBE_TRANSLATIONS||{},FACTS=window.GLOBE_FACTS||{},COUNTRIES=window.GLOBE_COUNTRIES||{},G8=window.GLOBE_GRADE8_MAP||{},G8_DATA=window.GLOBE_GRADE8_DATA||{},TECTONIC=window.GLOBE_TECTONIC||{},BY_TECTONIC=window.GLOBE_BELARUS_TECTONICS||{},BY_LAYERS=window.GLOBE_BELARUS_LAYERS||{},BY_NAMES=window.GLOBE_GRADE9_NAMES||{},BY_DEPOSITS=window.GLOBE_BELARUS_DEPOSITS||{},BY_DEPOSIT_FACTS=window.GLOBE_BELARUS_DEPOSIT_FACTS||{},URBAN_FACTS=window.GLOBE_URBAN_FACTS||{},BELARUS_VIEW=window.GLOBE_BELARUS_VIEW||{},BELARUS_REGIONS=window.GLOBE_BELARUS_REGIONS||{},BELARUS_CITIES=window.GLOBE_BELARUS_CITIES||{},BASE_AREAS=window.GLOBE_AREAS||{},AREA_RENDER=window.GLOBE_AREA_RENDERER||{},VECTOR_MAP=window.GLOBE_VECTOR_MAP||{},INTEGRATIONS=window.GLOBE_INTEGRATIONS||{},INTEGRATION_MAP=window.GLOBE_INTEGRATION_MAP||{},MIGRATION_MAP=window.GLOBE_MIGRATION_MAP||{},HYDRO_RENDER=window.GLOBE_HYDROLOGY_RENDERER||{},WATER_FOCUS=window.GLOBE_WATER_FOCUS||{},RAD=Math.PI/180;
@@ -232,6 +233,34 @@ function isPolitical(o){return mapFor(o)==='political'}
 function isWater(o){return /^(Океан|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Водопад|Водохранилище|Течение|Артезианский бассейн|Ледник|Болото|Канал|Риф|Шельфовый ледник|Океаническая котловина)/.test(o.rawType||'')}
 function grade8Country(o){
  return grade===8&&o?.rawType==='Государство'?COUNTRIES.getGrade8?.(o.rawName,lang):null;
+}
+const countryFlagAnchors=window.GLOBE_COUNTRY_FLAG_ANCHORS||{},countryFlagElement=$('countryMapFlag');
+const countryFlagImage=countryFlagElement.querySelector('img'),countryFlagFallback=countryFlagElement.querySelector('.fallback');
+countryFlagImage.addEventListener('load',()=>{countryFlagImage.hidden=false;countryFlagFallback.hidden=true});
+countryFlagImage.addEventListener('error',()=>{countryFlagImage.hidden=true;countryFlagFallback.hidden=false});
+function countryIsoFor(o){
+ // A state may appear in a later-grade theme as a statistical example.
+ // A continent/archipelago with the same name is not that state.
+ if(!o||o.integrationKey||(!['Государство','Страна','Пространственная форма государства'].includes(o.rawType)
+    &&!(grade>=10&&/^(Производство|Сельское хозяйство|Нефть|Промышленность|Порт и финансы|Продовольственная безопасность|Демографические процессы|Уязвимость к наводнениям|Старение населения|Рост населения|Энергетические ресурсы)$/.test(o.rawType))))return null;
+ return COUNTRIES.isoFor?.(o.rawName)||null;
+}
+function countryFlagFor(o){
+ const iso=countryIsoFor(o),a=countryFlagAnchors[iso];
+ if(!a)return null;
+ return {iso,lat:a[0],lon:a[1],clearance:a[2],fineOutline:window.GLOBE_COUNTRY_FINE_OUTLINES?.[iso]};
+}
+function countryFlagDraw(record){
+ const p=record&&mapMode==='political'&&geo?project(record.lat*RAD,record.lon*RAD):null;
+ if(!p||p.vis<=0||p.x<0||p.y<0||p.x>w||p.y>h){countryFlagElement.hidden=true;return null}
+ if(countryFlagElement.dataset.iso!==record.iso){
+  countryFlagElement.dataset.iso=record.iso;
+  countryFlagImage.hidden=false;countryFlagFallback.hidden=true;
+  countryFlagImage.src='../assets/flags/'+record.iso+'.svg';
+ }
+ countryFlagElement.style.left=p.x+'px';countryFlagElement.style.top=p.y+'px';
+ countryFlagElement.hidden=false;
+ return {x:p.x-13,y:p.y-10,w:26,h:20};
 }
 function grade8City(o){return grade===8?G8_DATA.cities?.[o?.rawName]:null;}
 function grade8Links(o){return G8.links?.(grade8Country(o),all(),lang)||[];}
@@ -324,7 +353,7 @@ en:{urbanPeople:'Population',urbanCenters:'Principal cities',urbanNote:'Principa
 function renderFact(){
  const panel=$('factPanel');panel.hidden=!chosen;
  if(!chosen)return;
- const d=refStrings[lang],country8=grade8Country(chosen),city8=grade8City(chosen),country=country8?null:COUNTRIES.get?.(chosen.rawName,lang),city=grade===9?BELARUS_CITIES.get?.(chosen.rawName,lang):null,urban=grade>=10&&(/агломерац|мегалополис|≈\s*\d/i.test(chosen.rawType||''))?URBAN_FACTS.get?.(chosen.rawName,lang,chosen.rawType):null,group=groups.find(g=>g.id===chosen.group)?.name||'';
+ const d=refStrings[lang],country8=grade8Country(chosen),city8=grade8City(chosen),country=country8||!countryIsoFor(chosen)?null:COUNTRIES.get?.(chosen.rawName,lang),city=grade===9?BELARUS_CITIES.get?.(chosen.rawName,lang):null,urban=grade>=10&&(/агломерац|мегалополис|≈\s*\d/i.test(chosen.rawType||''))?URBAN_FACTS.get?.(chosen.rawName,lang,chosen.rawType):null,group=groups.find(g=>g.id===chosen.group)?.name||'';
  const profile=window.GLOBE_COUNTRY_PROFILES?.get((country8||country)?.iso,lang);
  const programCard=grade>=10?PROGRAM.card?.(chosen.rawName,chosen.infoCode,lang):null;
  const named9=grade===9?BY_NAMES.get?.(chosen.rawName):null;
@@ -557,7 +586,11 @@ function choose(o){
  const integrationEnd=activeIntegration?{lon:activeIntegration.focus.lon*RAD,lat:activeIntegration.focus.lat*RAD,zoom:activeIntegration.focus.zoom}:null;
  const migrationFocus=o.rawType==='Миграционный коридор'?MIGRATION_MAP.focus?.(o.rawName):null;
  const migrationEnd=migrationFocus?{lon:migrationFocus.lon*RAD,lat:migrationFocus.lat*RAD,zoom:migrationFocus.zoom}:null;
- const end=integrationEnd||migrationEnd||depositEnd||regionalEnd||agglomerationEnd||tectonicFocus||(rail?G8.camera(G8.railwayPoints(),w,h,ordinaryEnd):related.length?G8.camera([o,...related],w,h,ordinaryEnd):ordinaryEnd);
+ const flag=countryFlagFor(o);
+ const countryPoint=flag?{...o,lat:flag.lat,lon:flag.lon}:o;
+ const countryZoom=flag?Math.min(MAX_ZOOM,Math.max(ordinaryEnd.zoom,Math.min(95,13/(Math.min(w,h)*.445*Math.sin(Math.max(flag.clearance,.006)*RAD))))):0;
+ const countryEnd=flag?{lon:flag.lon*RAD,lat:flag.lat*RAD,zoom:countryZoom}:ordinaryEnd;
+ const end=integrationEnd||migrationEnd||depositEnd||regionalEnd||agglomerationEnd||tectonicFocus||(rail?G8.camera(G8.railwayPoints(),w,h,ordinaryEnd):related.length?G8.camera([countryPoint,...related],w,h,countryEnd):countryEnd);
  activeWater=focus?.hydro||WATER_FOCUS.matching?.(o,hydroData,grade===9?belarusHydro:null)||null;
  startPulse();
  const desiredMode=isWater(o)&&mapMode==='political'?'political':mapFor(o);
@@ -647,8 +680,14 @@ function drawFocus(){
 function drawPoints(){
  const cv=$('points');over.setTransform(dpr,0,0,dpr,0,0);over.clearRect(0,0,w,h);
  const camera={lon:longitude/RAD,lat:latitude/RAD};
+ const flag=countryFlagFor(chosen);
+ const polygons=vectorGeo||geo;
+ // The Vatican's tiny 1:50m polygon is displaced at that scale. On selection
+ // paint its more detailed 1:10m source shape last, never a made-up outline.
+ const fine=mapMode==='political'&&flag?.fineOutline;
+ const vectors=fine&&polygons?[...polygons.filter(p=>String(p.id)!==fine.id),fine]:polygons;
  climateBelts?.draw(over,w,h,zoom,longitude,latitude);
- VECTOR_MAP.draw?.(over,vectorGeo||geo,project,zoom,mapMode,w,h,camera,activeIntegration);
+ VECTOR_MAP.draw?.(over,vectors,project,zoom,mapMode,w,h,camera,activeIntegration);
  const tectonicPass=tectonic?.draw(over,w,h,zoom,longitude,latitude,chosen?.rawName);
  const stage=$('stage');
  const integrationFrame=INTEGRATION_MAP.draw?.(over,vectorGeo||geo,project,zoom,w,h,activeIntegration,lang);
@@ -671,6 +710,7 @@ function drawPoints(){
   if(!(chosen&&activeWater))AREA_RENDER.draw?.(over,visibleMap(),chosen,AREAS,project,zoom,mapMode);
  }
 
+ const flagBox=countryFlagDraw(flag);
  const state8=chosen&&mapMode==='political'?grade8Country(chosen):null;
  const related=state8?grade8Links(chosen):[];
  const relatedIds=new Set(related.map(o=>o.id));
@@ -683,6 +723,7 @@ function drawPoints(){
  const pinObstacles=[];
  visibleMap().forEach(o=>{if(relatedIds.has(o.id))return;const p=project(o.lat*RAD,o.lon*RAD);if(p.vis<.04)return;
  const active=chosen?.id===o.id;if(active)labelPoint=p;
+ if(active&&flagBox){labelPoint={x:flagBox.x+flagBox.w/2,y:flagBox.y+flagBox.h/2-8};return;}
  if(tectonicPass?.drawLabels&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h){const r=active?8:4.5;pinObstacles.push([p.x-r,p.y-r,2*r,2*r]);}
  if(grade===9&&o.rawType==='Агломерация'){
   over.beginPath();over.arc(p.x,p.y,12,0,Math.PI*2);over.strokeStyle=active?'#ffe0a3':'#d191fa';
@@ -708,7 +749,7 @@ function drawPoints(){
  stage.dataset.belarusTectonicLabels=JSON.stringify(belarusTectonic?.draw(over,project,w,h,chosen?.rawName,
   belarusDeposits?.markerBoxes(project,w,h),regionalLabelBoxes)||[]);
  stage.dataset.belarusDeposits=JSON.stringify(belarusDeposits?.draw(over,project,w,h,chosen?.rawName,regionalLabelBoxes)||[]);
- const linkedLabels=state8?G8.drawLinks(over,chosen,related,project,w,h):[];
+ const linkedLabels=state8?G8.drawLinks(over,flag?{...chosen,lat:flag.lat,lon:flag.lon}:chosen,related,project,w,h,flagBox):[];
  $('stage').dataset.grade8Labels=JSON.stringify(linkedLabels);
  $('stage').dataset.markerLabel=chosen&&(labelPoint||state8)?chosen.name:'';
  $('stage').dataset.waterMarkers=String(visibleMap().filter(isWater).length);

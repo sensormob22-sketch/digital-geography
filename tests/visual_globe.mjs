@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
+import { auditCountryFlags } from './visual_country_flags.mjs';
 import { auditCountryProfiles } from './visual_country_profiles.mjs';
 import { auditRelease } from './visual_release_audit.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
@@ -574,8 +575,8 @@ try{
  const indiaName=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Индия','be'));
  await choose(indiaName);
  assert.deepEqual(await page.locator('#factMeta dt').allInnerTexts(),
-  ['Плошча тэрыторыі','Сталіца','Насельніцтва','Форма кіравання','Тып дзяржаўнага ўладкавання']);
- assert.equal(await page.locator('#factMeta dd').count(),5,'State reference must show precisely five facts');
+  ['Сталіца','Агульная плошча','Насельніцтва','Форма кіравання','Адміністрацыйна-тэрытарыяльны лад','Валюта']);
+ assert.equal(await page.locator('#factMeta dd').count(),6,'State reference must show all six requested facts');
  assert.match(await page.locator('#factMeta').innerText(),/2025/,'Country population needs a dated estimate');
  assert.match(await page.locator('#factMeta').innerText(),/Нью-Дэлі/,'Country capital must be correct');
  assert(!/Кропка-арыенцір|Тэматычная група/.test(await page.locator('#factPanel').innerText()),
@@ -603,6 +604,7 @@ try{
  await page.close();
  page=null;
  await auditCountryProfiles(browser,BASE);
+ await auditCountryFlags(browser,BASE,dir);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){

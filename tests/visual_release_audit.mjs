@@ -48,7 +48,7 @@ export async function auditRelease(browser,base,dir){
    assert(await value.isVisible(),label+' statistic block is hidden');
    assert.equal(await value.locator('dt').textContent(),text);
    assert.match(await value.locator('dd').textContent(),pattern);
-   assert.match(await section('factExtra').locator('a').getAttribute('href'),/^https:\/\//);
+   assert.match(await section('factExtra').locator(':scope > a').getAttribute('href'),/^https:\/\//);
   }
   try{
    if(width===390&&theme==='dark'){
@@ -70,7 +70,7 @@ export async function auditRelease(browser,base,dir){
    await close();
    await pick('Германия',await lookupGroup('производство промышленных роботов:'));
    await metric(robot[i],/31[\s,\u00a0\u202f]?200.*2024/);
-   assert.equal(await section('factMeta').locator('dt').count(),5,'State profile must still show all five facts');
+   assert.equal(await section('factMeta').locator('dt').count(),6,'State profile must show all six requested facts');
    await close();
    // Check a separate class and an object-specific primary reference.
    await ready(11);

@@ -557,3 +557,4 @@ assert(urban.get('Дельта Жемчужной реки (Гуандун)','en
 console.log('Belarus responsive geographic 75% fit and all urban profiles validated');
 console.log('Map partition validated:',physicalCount,'physical and',politicalCount,'political instances');
 console.log('Globe tests passed:',count,'objects,',names.size,'unique names,',groups,'groups; RU/BE/EN coverage complete');
+require('./test_country_flags.cjs');

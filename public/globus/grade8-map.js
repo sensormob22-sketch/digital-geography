@@ -101,14 +101,18 @@ function drawRoute(ctx,project){
 }
 const palette={country:'#ffd38a',capital:'#fff2b0',economic:'#90dcff',rail:'#ffd494',port:'#77dce8',resource:'#b8d985',industry:'#f0b5ff'};
 function colors(role){return palette[role]||'#63e8d4';}
-function drawLinks(ctx,state,cityPoints,project,w,h){
+function drawLinks(ctx,state,cityPoints,project,w,h,flagBox=null){
  const list=[{...state,role:'country'},...cityPoints].sort((a,b)=>
   ['country','capital','economic'].indexOf(a.role)-['country','capital','economic'].indexOf(b.role));
  const points=list.map(o=>({o,p:project(o.lat*rad,o.lon*rad)})).filter(({p})=>p.vis>.04&&p.x>=5&&p.x<=w-5&&p.y>=5&&p.y<=h-5);
- const occupied=[];
+ // The four zoom buttons occupy the upper-right margin on mobile
+ // and desktop. Keep capital/city names away from these controls.
+ const occupied=[{x:w-62,y:5,w:60,h:202}];
+ if(flagBox)occupied.push(flagBox);
  const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
  ctx.save();ctx.font='700 12px system-ui,"Segoe UI",sans-serif';ctx.textBaseline='middle';
  for(const {o,p} of points){
+  if(flagBox&&o.role==='country')continue;
   ctx.beginPath();ctx.arc(p.x,p.y,o.role==='country'?7:o.role==='capital'?5.6:4,0,2*Math.PI);
   ctx.fillStyle=colors(o.role);ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#112941';ctx.stroke();
   if(o.role==='capital'){ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,2*Math.PI);ctx.fillStyle='#9e4f0e';ctx.fill();}
