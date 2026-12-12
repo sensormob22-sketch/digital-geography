@@ -45,6 +45,10 @@ for(const file of fs.readdirSync(path.join(root,'assets/flags')).filter(name=>na
  const flag=await event('fetch',{request:{method:'GET',url:base+'assets/flags/'+file,mode:'cors'}});
  if(!flag?.ok||!(await flag.text()).includes('<svg'))throw Error('Local country flag missing offline: '+file);
 }
+for(const file of ['country-profile-data.js','country-profiles.js']){
+ const profile=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
+ if(!profile?.ok||!(await profile.text()).length)throw Error('Country profile data unavailable offline: '+file);
+}
 const globeData=await event('fetch',{request:{method:'GET',url:base+'globus/world-110m.json',mode:'cors'}});
 const topology=JSON.parse(await globeData.text());if(topology.type!=='Topology')throw Error('Offline globe geometry missing');
 const detail=await event('fetch',{request:{method:'GET',url:base+'globus/world-50m.json',mode:'cors'}});

@@ -4,6 +4,38 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['country-profile-data.js','country-profiles.js'])
+ vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+const profiles=window.GLOBE_COUNTRY_PROFILE_DATA.profiles,countryProfiles=window.GLOBE_COUNTRY_PROFILES;
+const flagDir=path.join(root,'..','assets','flags');
+const flagCodes=fs.readdirSync(flagDir).filter(x=>x.endsWith('.svg')).map(x=>x.slice(0,-4)).sort();
+assert.deepEqual(Object.keys(profiles).sort(),flagCodes);
+assert.equal(flagCodes.length,99);
+for(const [iso,p] of Object.entries(profiles)){
+ assert(p.area>0&&p.population>0&&p.populationYear>=2024&&p.currencies.length);
+ for(const l of ['ru','be','en']){
+  const card=countryProfiles.get(iso,l);
+  assert.equal(card.metrics.length,6);
+  assert(card.metrics.every(x=>x[0]&&typeof x[1]==='string'&&x[1]&&!/undefined|\bNaN\b/.test(x[1])),iso+' '+l);
+  assert(card.sources.length>=4&&card.sources.every(x=>x.url.startsWith('https://')),iso+' lacks named sources');
+  if(l==='en')assert(!/\p{Script=Cyrillic}/u.test(card.metrics.flat().join(' ')),iso+' lacks English values');
+ }
+}
+assert.match(countryProfiles.get('za','en').metrics[0][1],/Pretoria.*Cape Town.*Bloemfontein/);
+assert.match(countryProfiles.get('bo','ru').metrics[0][1],/Сукре.*Ла-Пас/);
+assert.match(countryProfiles.get('bg','be').metrics[5][1],/EUR/);
+assert.equal(countryProfiles.get('va','en').metrics[1][1],'0.44 km²');
+assert.match(countryProfiles.get('af','en').metrics[3][1],/De facto/);
+assert.equal(countryProfiles.get('not-country','ru'),null);
+for(const grade of [6,7,8,9,10,11]){
+ const groups=window.GLOBE_PROGRAM_NOMENCLATURE[grade]||window.GLOBE_CATALOG[grade];
+ for(const row of groups.flatMap(([,r])=>r.split(';'))){
+  const [name,,,type]=row.split('|');
+  if(type!=='Государство')continue;
+  const iso=window.GLOBE_COUNTRIES.isoFor(name);
+  assert(iso&&profiles[iso],name+' missing complete country reference in grade '+grade);
+ }
+}
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
 assert.equal(program[10].length,63,'Grade 10 must register 63 thematic groups');
