@@ -24,6 +24,10 @@ for(const file of ['program-nomenclature.js','integration-map.js','migration-map
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
  if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 10-11 programme or card module missing offline: '+file);
 }
+for(const marker of ['gas','coal','lignite','iron-ore','manganese-ore']){
+ const svg=await event('fetch',{request:{method:'GET',url:base+'globus/mineral-symbols/'+marker+'.svg',mode:'cors'}});
+ if(!svg?.ok||!(await svg.text()).includes('viewBox="0 0 32 32"'))throw Error('Mineral marker missing offline: '+marker);
+}
 const offlineTectonic=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-geometry.json',mode:'cors'}});
 const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'globus/vendor/globe-geodesy.js',mode:'cors'}});
 const offlinePlateLabels=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-labels.json',mode:'cors'}});
@@ -36,7 +40,7 @@ if(!offlinePlatforms?.ok||JSON.parse(await offlinePlatforms.text()).platforms.le
 if(!offlineTectonic?.ok||JSON.parse(await offlineTectonic.text()).levels.length!==3||!offlineProjection?.ok)
  throw Error('Tectonic data or projection missing from offline cache');
 
-for(const asset of ['globus/grade8-data.js','globus/grade8-mineral-facts.js','globus/grade8-map.js','globus/transsib-route.json','assets/flags/ar.svg','assets/flags/az.svg','assets/flags/dz.svg']){
+for(const asset of ['globus/grade8-data.js','globus/grade8-mineral-facts.js','globus/mineral-markers.js','globus/grade8-map.js','globus/transsib-route.json','assets/flags/ar.svg','assets/flags/az.svg','assets/flags/dz.svg']){
  const cached=await event('fetch',{request:{method:'GET',url:base+asset,mode:'cors'}});
  if(!cached?.ok||!(await cached.text()).length)throw Error('Grade 8 offline asset missing: '+asset);
 }

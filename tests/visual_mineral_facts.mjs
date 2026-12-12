@@ -21,6 +21,18 @@ export async function auditMineralFacts(browser,base){
    }
    await page.goto(base+'/#nomenclature/8');
    const frame=page.frameLocator('iframe#geographyGlobe');
+   const stage=frame.locator('#stage');
+   await frame.locator('#legendPanel > summary').click();
+   const legend=frame.locator('#globalMineralLegend');
+   assert.equal(await legend.locator('img').count(),6);
+   assert.equal(await legend.locator('a').getAttribute('href'),'https://profiminer.ru/article/mineral-icons/');
+   assert(await legend.locator('[data-mineral-key="oil"] img').isVisible());
+   assert(await legend.locator('[data-mineral-key="gas"] img').isVisible());
+   const marker=async(name,keys)=>{
+    await frame.locator('#stage[data-flight="done"][data-global-minerals*="'+name+'"]').waitFor({timeout:20000});
+    const marks=JSON.parse(await stage.getAttribute('data-global-minerals'));
+    assert.deepEqual(marks[name],keys,name+' marker combination');
+   };
    await frame.locator('#grade8Filter').selectOption('resource');
    const pick=async raw=>{
     const translation=await frame.locator('html').evaluate((el,n)=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(n,el.lang),raw);
@@ -33,6 +45,7 @@ export async function auditMineralFacts(browser,base){
    await pick('Хамерсли');
    assert(await frame.locator('#factMeta').getByText(expected.countries,{exact:true}).isVisible());
    assert(await frame.locator('#factMeta').getByText(expected.hamersley,{exact:true}).isVisible());
+   await marker('Хамерсли',['iron-ore']);
    const metrics=frame.locator('#factProgram');
    assert(await metrics.getByText(expected.iron,{exact:true}).isVisible());
    assert.match(await metrics.innerText(),/2025.*Rio Tinto/);
@@ -42,6 +55,15 @@ export async function auditMineralFacts(browser,base){
    assert(await frame.locator('#factMeta').getByText(expected.africa,{exact:true}).isVisible());
    assert(!(await metrics.isVisible()),'A speculative resource figure must not be shown as reserves');
    assert.equal(await frame.locator('#factExtra a').count(),2);
+   await marker('Западно-Африканская нефтегазоносная провинция',['oil','gas']);
+   if(width===1365){
+    await frame.locator('#factClose').click();
+    await pick('Урукум');
+    await marker('Урукум',['iron-ore','manganese-ore']);
+    await frame.locator('#factClose').click();
+    await pick('Канско-Ачинский буроугольный бассейн');
+    await marker('Канско-Ачинский буроугольный бассейн',['lignite','coal']);
+   }
    assert.deepEqual(errors,[]);
    console.log('MINERAL_FACTS_OK',lang,width,width===390?'offline':'online');
   }finally{await context.close();}

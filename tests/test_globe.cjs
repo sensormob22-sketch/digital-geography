@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','grade8-mineral-facts.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','grade8-mineral-facts.js','mineral-markers.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const mineralFacts=window.GLOBE_GRADE8_MINERAL_FACTS;
 const mineralTypes=new Set(['Нефтегазоносная провинция','Угольный бассейн','Месторождение железных руд']);
 const class8Minerals=window.GLOBE_CATALOG[8].flatMap(([,rows])=>rows.split(';'))
@@ -23,6 +23,17 @@ for(const [name] of class8Minerals){
  }
 }
 assert.equal(mineralFacts.get('Аргентина','ru'),null);
+const mineralMarkers=window.GLOBE_MINERAL_MARKERS;
+const markerCounts={};
+for(const [rawName,,,rawType] of class8Minerals){
+ const keys=mineralMarkers.kinds({rawName,rawType});assert(keys.length,rawName+' must have mineral-specific glyphs');
+ const kind=keys.join('+');
+ markerCounts[kind]=(markerCounts[kind]||0)+1;
+}
+assert.deepEqual(markerCounts,{'oil+gas':7,'iron-ore':2,'iron-ore+manganese-ore':1,coal:3,'lignite+coal':1});
+assert.equal(mineralMarkers.kinds({rawName:'Россия',rawType:'Государство'}).length,0);
+assert.equal(mineralMarkers.kinds({rawName:'Старобинское',rawType:'Месторождение калийных солей'}).length,0,'Grade 9 Belarus keeps its own renderer');
+
 assert.equal(mineralFacts.get('Урукум','ru').stats.length,0,'A whole-company total is not an Urucum reserve');
 const african=mineralFacts.get('Западно-Африканская нефтегазоносная провинция','ru');
 assert.equal(african.stats.length,0,'USGS undiscovered resources are not reserve values');
