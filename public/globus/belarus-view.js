@@ -38,7 +38,7 @@ function fit(width,height,data,fraction=.75,desktop=false){
 }
 function cityTarget(city,camera){
  const scale=2;
- // Keep the selected marker roughly where it was on screen at the old scale.
+ // Keep the marker roughly where it was on screen at the old focus scale.
  const t=1-(1-.16)/scale;
  return {lon:camera.lon+(city.lon*DEG-camera.lon)*t,
   lat:camera.lat+(city.lat*DEG-camera.lat)*t,zoom:camera.zoom*1.08*scale};
