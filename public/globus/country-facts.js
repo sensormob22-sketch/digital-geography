@@ -52,11 +52,6 @@ const languages={ru:0,be:1,en:2},lookup=Object.create(null);
 for(const r of rows)lookup[r[0]]=r;
 const populationUnits={ru:'млн чел. (2025)',be:'млн чал. (2025)',en:'million (2025)'};
 const areaUnits={ru:'км²',be:'км²',en:'km²'};
-const note={
- ru:'Площадь — справочная (округлённая для небольших стран); население — оценка за 2025 г., Всемирный банк / ООН. Государственный строй — учебное обобщение на октябрь 2026 г.',
- be:'Плошча — даведачная (акругленая для невялікіх краін); насельніцтва — ацэнка за 2025 г., Сусветны банк / ААН. Дзяржаўны лад — вучэбнае абагульненне на кастрычнік 2026 г.',
- en:'Area is approximate (rounded for small states); population is a 2025 World Bank / UN estimate. Political system is a teaching summary as of October 2026.'
-};
 const nation={ru:'Государство',be:'Дзяржава',en:'Country'};
 const isoFor=name=>Object.hasOwn(flagCodes,name)?flagCodes[name]:window.GLOBE_GRADE8_DATA?.countries?.[name]?.iso||null;
 const flagURL=code=>'../assets/flags/'+code+'.svg';
@@ -64,12 +59,7 @@ function get(name,language){
  const r=lookup[name];
  if(!r){
   const code=isoFor(name);if(!code)return null;
-  const flagOnlyNote={
-   ru:'Для этой страны в номенклатуре показан реальный флаг. Площадь, население и государственно-правовые характеристики в этой карточке не приводятся.',
-   be:'Для гэтай краіны ў наменклатуры паказаны сапраўдны сцяг. Плошча, насельніцтва і дзяржаўна-прававыя характарыстыкі ў гэтай картцы не прыводзяцца.',
-   en:'The real national flag is shown for this country. Area, population and government details are not provided in this card.'
-  };
-  return {iso:code,flagUrl:flagURL(code),kind:nation[language]||nation.ru,note:flagOnlyNote[language]||flagOnlyNote.ru,complete:false};
+  return {iso:code,flagUrl:flagURL(code),kind:nation[language]||nation.ru,complete:false};
  }
  const i=languages[language]??0,loc=language==='en'?'en-US':language==='be'?'be-BY':'ru-RU';
  const fArea=new Intl.NumberFormat(loc,{maximumFractionDigits:0}).format(r[1]);
@@ -78,7 +68,7 @@ function get(name,language){
   iso:isoFor(r[0]),flagUrl:flagURL(isoFor(r[0])),
   population:'≈ '+fPop+' '+populationUnits[language],
   government:governments[r[6]][i],structure:structures[r[7]][i],
-  kind:nation[language]||nation.ru,note:note[language]||note.ru};
+  kind:nation[language]||nation.ru};
 }
 // Grade 8 needs a data-light academic profile for every listed state.
  // Do not fill omitted areas, population or government with estimates.

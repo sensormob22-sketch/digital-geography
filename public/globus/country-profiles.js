@@ -6,9 +6,9 @@ const fallbackPopulation='https://data.worldbank.org/indicator/SP.POP.TOTL';
 const fallbackArea='https://data.worldbank.org/indicator/AG.SRF.TOTL.K2';
 const currencySource='https://www.six-group.com/en/products-services/financial-information/data-standards.html';
 const labels={
- ru:['Столица','Общая площадь','Население','Форма правления','Административно-территориальное устройство','Валюта','Источники','Население — оценка за указанный год.','км²','Территория','Население','Столица','Государственное устройство','Валюта'],
- be:['Сталіца','Агульная плошча','Насельніцтва','Форма кіравання','Адміністрацыйна-тэрытарыяльны лад','Валюта','Крыніцы','Насельніцтва — ацэнка за пазначаны год.','км²','Тэрыторыя','Насельніцтва','Сталіца','Дзяржаўны лад','Валюта'],
- en:['Capital','Total area','Population','Form of government','Administrative-territorial organization','Currency','Sources','Population is an estimate for the stated year.','km²','Area','Population','Capital','Government','Currency']
+ ru:['Столица','Общая площадь','Население','Форма правления','Административно-территориальное устройство','Валюта','Источники','','км²','Территория','Население','Столица','Государственное устройство','Валюта'],
+ be:['Сталіца','Агульная плошча','Насельніцтва','Форма кіравання','Адміністрацыйна-тэрытарыяльны лад','Валюта','Крыніцы','','км²','Тэрыторыя','Насельніцтва','Сталіца','Дзяржаўны лад','Валюта'],
+ en:['Capital','Total area','Population','Form of government','Administrative-territorial organization','Currency','Sources','','km²','Area','Population','Capital','Government','Currency']
 };
 const forms={
  presidential:['Президентская республика','Прэзідэнцкая рэспубліка','Presidential republic'],
@@ -69,7 +69,7 @@ function get(iso,language){
  const sourceURLs=[p.areaSource||fallbackArea,p.populationSource||fallbackPopulation,p.capitalSource,p.governmentSource,p.currencySource||currencySource];
   const sources=[...new Map([...sourceURLs.map((url,k)=>[url,{url,label:d[9+k]}]),...(p.relatedCapitals||[]).filter(item=>capitalRoles[item.type]).map(({source:url,type})=>[url,{url,label:capitalRoles[type][i]}])].filter(([url])=>url)).values()];
  const note=lookup(p.note,lang,i);
- return {metrics,sources,sourceTitle:d[6],note:d[7]+(note?' '+note:'')};
+ return {metrics,sources,sourceTitle:d[6],note:note||''};
 }
 window.GLOBE_COUNTRY_PROFILES={get};
 })();

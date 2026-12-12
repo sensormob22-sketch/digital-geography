@@ -463,8 +463,10 @@ function renderFact(){
    link.textContent=caption;const row=document.createElement('div');row.append(link);extra.append(row);
   }
  }
- $('factFootnote').hidden=Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
- $('factFootnote').textContent=osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):profile?profile.note:country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
+ const footnote=osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):profile?(profile.note||''):(country8||country)?'':city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:d.note;
+ const footnoteElement=$('factFootnote');
+ footnoteElement.hidden=!footnote||Boolean(deposit)||Boolean(regionWords&&belarusTectonic?.hasOutline(chosen.rawName));
+ footnoteElement.textContent=footnote;
 }
 function compileGroups(){
  const catalog=PROGRAM[grade]||RAW[grade]||[];

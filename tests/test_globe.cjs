@@ -27,6 +27,13 @@ assert.match(countryProfiles.get('bg','be').metrics[5][1],/EUR/);
 assert.equal(countryProfiles.get('va','en').metrics[1][1],'0.44 km²');
 assert.match(countryProfiles.get('af','en').metrics[3][1],/De facto/);
 assert.equal(countryProfiles.get('not-country','ru'),null);
+for(const lang of ['ru','be','en']){
+ assert.equal(countryProfiles.get('ls',lang).note,'','No general country note');
+ assert(countryProfiles.get('va',lang).note,'Vatican’s specific constitutional note must remain');
+ assert(countryProfiles.get('af',lang).note,'Afghanistan’s specific recognition note must remain');
+ assert.match(countryProfiles.get('ls',lang).metrics[2][1],/2025/);
+}
+
 assert.deepEqual(Array.from(countryProfiles.get('ls','en').metrics,x=>x[1]),['Maseru','30,355 km²','2,363,325 (2025)','Parliamentary monarchy','Unitary state','Lesotho Loti (LSL), South African Rand (ZAR)']);
 for(const grade of [6,7,8,9,10,11]){
  const groups=window.GLOBE_PROGRAM_NOMENCLATURE[grade]||window.GLOBE_CATALOG[grade];
@@ -87,6 +94,15 @@ assert.equal(program.card('Гаити','SRC:WB:HUNGER:2024','en').value,51.4);
 assert.notEqual(programmeTranslations.detail('SRC:WPP:2024','ru'),programmeTranslations.detail('SRC:WB:2024','ru'));
 assert.equal(window.GLOBE_TRANSLATIONS.name('Сомалиленд','en'),'Somaliland');
 assert.equal(window.GLOBE_TRANSLATIONS.type('Государственная граница','be'),'Дзяржаўная мяжа');
+// Generic country disclaimers should not be emitted in any locale.
+for(const lang of ['ru','be','en']){
+ const card=window.GLOBE_COUNTRIES.get('Канада',lang);
+ assert(card.area&&card.capital&&card.government&&card.structure);
+ assert.match(card.population,/2025/);
+ assert.equal(card.note,undefined);
+ assert.equal(window.GLOBE_COUNTRIES.get('Чили',lang).note,undefined);
+ assert.equal(window.GLOBE_GRADE8_MAP.wording(lang).countryNote,undefined);
+}
 const catalog=window.GLOBE_CATALOG,translations=window.GLOBE_TRANSLATIONS,facts=window.GLOBE_FACTS,countries=window.GLOBE_COUNTRIES,cities=window.GLOBE_BELARUS_CITIES,oblasts=window.GLOBE_BELARUS_REGIONS,view=window.GLOBE_BELARUS_VIEW,urban=window.GLOBE_URBAN_FACTS;
 assert(facts&&facts.get,'Object reference descriptions must load');
 assert(facts.get('Гималаи','en').includes('Himalayas'),'English Himalayas reference missing');
@@ -162,9 +178,10 @@ assert.equal(expectedCountries.size,21,'Country name set unexpectedly changed');
 assert.deepEqual(Array.from(countries.names()).sort(),Array.from(expectedCountries).sort(),'Country metadata must exactly cover all 10–11 grade countries');
 for(const name of countries.names())for(const language of ['ru','be','en']){
  const info=countries.get(name,language);
- for(const field of ['area','capital','population','government','structure','kind','note'])
+ for(const field of ['area','capital','population','government','structure','kind'])
   assert(info[field]&&String(info[field]).length>2,'Missing '+language+' '+field+' for '+name);
  assert(info.population.includes('2025'),'Population year must be explicit');
+ assert.equal(info.note,undefined,'Generic footnote must not be emitted: '+name+' '+language);
 }
 assert.equal(countries.get('Индия','ru').capital,'Нью-Дели');
 assert.match(countries.get('Нигер','ru').government,/переходное военное/i);
