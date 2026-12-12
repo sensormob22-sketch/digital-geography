@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
+import { auditMineralFacts } from './visual_mineral_facts.mjs';
 import { auditRelease } from './visual_release_audit.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
@@ -601,6 +602,7 @@ try{
  assert.equal(errors.length,0,'JavaScript page errors:\n'+errors.join('\n'));
  await page.close();
  page=null;
+ await auditMineralFacts(browser,BASE);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){

@@ -3,7 +3,33 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','grade8-mineral-facts.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+const mineralFacts=window.GLOBE_GRADE8_MINERAL_FACTS;
+const mineralTypes=new Set(['Нефтегазоносная провинция','Угольный бассейн','Месторождение железных руд']);
+const class8Minerals=window.GLOBE_CATALOG[8].flatMap(([,rows])=>rows.split(';'))
+ .map(row=>row.split('|')).filter(row=>mineralTypes.has(row[3]));
+assert.equal(class8Minerals.length,14);
+assert.equal(new Set(class8Minerals.map(([name])=>name)).size,14);
+for(const [name] of class8Minerals){
+ for(const locale of ['ru','be','en']){
+  const card=mineralFacts.get(name,locale);
+  assert(card?.meta[0]?.[1],name+' missing countries in '+locale);
+  assert(card.links.length&&card.links.every(x=>/^https:\/\//.test(x.url)),name+' missing cited geographical source');
+  for(const [label,value] of card.stats){
+   assert(label&&/≈ .* \((20\d{2})\)/.test(value),name+' missing reserve unit or date');
+   assert.match(value,/ · /,name+' must state the scope of the reserve estimate');
+  }
+  if(locale==='en')assert(!/\p{Script=Cyrillic}/u.test(card.meta.flat().join(' ')),name+' lacks English localization');
+ }
+}
+assert.equal(mineralFacts.get('Аргентина','ru'),null);
+assert.equal(mineralFacts.get('Урукум','ru').stats.length,0,'A whole-company total is not an Urucum reserve');
+const african=mineralFacts.get('Западно-Африканская нефтегазоносная провинция','ru');
+assert.equal(african.stats.length,0,'USGS undiscovered resources are not reserve values');
+assert.match(african.meta[0][0],/изученных частях/);
+assert.match(mineralFacts.get('Каражас','be').stats[0][1],/5,48.*2025.*Vale/);
+assert.match(mineralFacts.get('Нефтегазоносная провинция Северного моря','en').stats[1][1],/822.*2025.*Norwegian sector/);
+
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
 assert.equal(program[10].length,63,'Grade 10 must register 63 thematic groups');
