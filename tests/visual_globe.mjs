@@ -325,7 +325,7 @@ try{
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
  assert.equal(await page.locator('#groups button.place').count(),221,'Grade 10 must expose all 221 catalogue records');
- assert.equal(await page.locator('#groups details').count(),62,'Grade 10 must expose 62 thematic groups');
+ assert.equal(await page.locator('#groups details').count(),63,'Grade 10 must expose 63 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
