@@ -404,7 +404,7 @@ try{
   const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
    stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
   assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
-  assert.equal(metrics.groups,grade===10?213:66,'Grade '+grade+' mobile catalogue count');
+  assert.equal(metrics.groups,grade===10?219:66,'Grade '+grade+' mobile catalogue count');
   await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
   const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
   await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});
