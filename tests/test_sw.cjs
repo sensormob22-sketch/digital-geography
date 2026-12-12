@@ -24,6 +24,11 @@ for(const file of ['program-nomenclature.js','integration-map.js','migration-map
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
  if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 10-11 programme or card module missing offline: '+file);
 }
+const volcano=await event('fetch',{request:{method:'GET',url:base+'globus/volcano-marker.png',mode:'cors'}});
+if(!volcano?.ok)throw Error('Volcano icon missing from offline cache');
+const volcanoPng=Buffer.from(await volcano.arrayBuffer());
+if(volcanoPng.toString('hex',0,8)!=='89504e470d0a1a0a'||volcanoPng.readUInt32BE(16)!==96||volcanoPng.readUInt32BE(20)!==96||!volcanoPng.includes('tRNS'))
+ throw Error('Volcano icon must be a transparent 96 px PNG');
 const offlineTectonic=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-geometry.json',mode:'cors'}});
 const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'globus/vendor/globe-geodesy.js',mode:'cors'}});
 const offlinePlateLabels=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-labels.json',mode:'cors'}});

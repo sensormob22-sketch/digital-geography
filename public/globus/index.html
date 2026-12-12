@@ -219,6 +219,13 @@ let groups=[],chosen=null,activeIntegration=null,filter='',grade8Filter='all',op
 let belarusOblasts=null,userMoved=false;let mapMode='physical',reliefImage=null,textureCanvas=null,vectorGeo=null,hydroData=null,belarusHydro=null,flight=null,flightFrame=0,activeWater=null,pulseRAF=0,pulseLast=0,belarusTexture=null,belarusImage=null,belarusMeta=null;
 
 const RELIEF_URL='./relief-nasa-8192.jpg';
+const volcanoSize=24;
+const volcanoIcon=new Image();
+volcanoIcon.decoding='async';
+volcanoIcon.onload=()=>redraw();
+volcanoIcon.src='./volcano-marker.png';
+const volcanoPoint=o=>/^Вулкан(?:, вершина)?$/.test(o.rawType||'');
+
 const modeStrings={ru:['Физический глобус','Политический глобус','Рельеф суши и водная сеть','Государства · условные цвета','Рельеф: NASA Blue Marble; реки и озёра: Natural Earth','Офлайн: упрощённый рельеф'],
 be:['Фізічны глобус','Палітычны глобус','Рэльеф сушы і водная сетка','Дзяржавы · умоўныя колеры','Рэльеф: NASA Blue Marble; рэкі і азёры: Natural Earth','Афлайн: спрошчаны рэльеф'],
 en:['Physical globe','Political globe','Land relief and hydrography','Countries · distinct colors','Relief: NASA Blue Marble; rivers and lakes: Natural Earth','Offline: simplified terrain']};
@@ -696,11 +703,18 @@ function drawPoints(){
  const railDrawn=onRail&&G8.drawRoute(over,project);
  $('transsibCredit').hidden=!railDrawn;
  $('stage').dataset.railLine=railDrawn?'visible':'';
- let labelPoint=null;
+ let labelPoint=null,volcanoMarkers=0;
  const pinObstacles=[];
  visibleMap().forEach(o=>{if(relatedIds.has(o.id))return;const p=project(o.lat*RAD,o.lon*RAD);if(p.vis<.04)return;
  const active=chosen?.id===o.id;if(active)labelPoint=p;
- if(tectonicPass?.drawLabels&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h){const r=active?8:4.5;pinObstacles.push([p.x-r,p.y-r,2*r,2*r]);}
+ const isVolcano=volcanoPoint(o)&&volcanoIcon.complete&&volcanoIcon.naturalWidth>0;
+ if(tectonicPass?.drawLabels&&p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h){const r=isVolcano?volcanoSize/2:active?8:4.5;pinObstacles.push([p.x-r,p.y-r,2*r,2*r]);}
+ if(isVolcano){
+  if(active){over.beginPath();over.arc(p.x,p.y,15,0,Math.PI*2);over.strokeStyle='#ffe0a3';over.lineWidth=2;over.stroke();}
+  over.drawImage(volcanoIcon,p.x-volcanoSize/2,p.y-volcanoSize/2,volcanoSize,volcanoSize);
+  if(p.x>=-volcanoSize/2&&p.x<=w+volcanoSize/2&&p.y>=-volcanoSize/2&&p.y<=h+volcanoSize/2)volcanoMarkers++;
+  return;
+ }
  if(grade===9&&o.rawType==='Агломерация'){
   over.beginPath();over.arc(p.x,p.y,12,0,Math.PI*2);over.strokeStyle=active?'#ffe0a3':'#d191fa';
   over.lineWidth=2.4;over.stroke();return;
@@ -708,6 +722,7 @@ function drawPoints(){
  over.beginPath();over.arc(p.x,p.y,active?8:4.5,0,Math.PI*2);over.fillStyle=active?'#ffd38a':grade===8?G8.colors(G8.type(o.rawType)):'#63e8d4';over.fill();over.strokeStyle='#07364e';over.lineWidth=1.7;over.stroke();
  if(active){over.beginPath();over.arc(p.x,p.y,15,0,Math.PI*2);over.strokeStyle='#ffe0a3';over.lineWidth=2.2;over.stroke();}
  });
+ stage.dataset.volcanoMarkers=String(volcanoMarkers);
  if(grade===9)BELARUS_REGIONS.drawNeighbors?.(over,project,zoom,lang);
  const tectonicFrame=tectonicPass?.drawLabels?.(pinObstacles)||tectonicPass;
  stage.dataset.tectonicFeatures=String(tectonicFrame?.n||0);
