@@ -23,7 +23,7 @@
 .map-legend-title{font-weight:800;margin-bottom:5px}.map-legend-scale{display:flex;height:9px;overflow:hidden;border-radius:6px;margin:3px 0}.map-legend-scale b{flex:1}.map-legend-axis{display:flex;justify-content:space-between;font-size:9px;opacity:.85;gap:8px}.map-legend-note{display:block;opacity:.8;margin-top:4px}
 @media(max-width:570px){.map-mode{top:46px;left:10px;font-size:9px;padding:4px 7px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
 .selected{position:absolute;bottom:16px;left:16px;right:16px;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:450px;pointer-events:none;box-shadow:0 14px 25px #0003}
-.selected[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}.selected{max-width:540px}.hint.up{bottom:195px}
+.selected[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0;overflow-wrap:anywhere}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}.selected{max-width:540px}.hint.up{bottom:195px}
 .hint{position:absolute;left:17px;bottom:15px;color:#bbd4e8;font-size:10px;pointer-events:none}.hint.up{bottom:129px}
 .status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#122f4be8;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center}
 .status[hidden]{display:none}
@@ -494,11 +494,20 @@ function labels(){
  }
  selectedLabel();renderList();updateLegend();renderFact();
 }
+const markerMetricCache=new WeakMap();
+function metricForMarker(o){
+ if(!o||grade<10)return '';
+ if(!markerMetricCache.has(o))markerMetricCache.set(o,PROGRAM.mapMetric?.(o,lang)||'');
+ return markerMetricCache.get(o);
+}
+function markerName(o,metric=metricForMarker(o)){
+ return o.name+(metric?' ('+metric+')':'');
+}
 function selectedLabel(){
  $('selected').hidden=!chosen;$('hint').classList.toggle('up',!!chosen);
  if(!chosen)return;
  $('selectedDetail').hidden=!chosen.info;$('selectedDetail').textContent=chosen.info;
- $('selectedKind').textContent=chosen.type;$('selectedName').textContent=chosen.name;
+ $('selectedKind').textContent=chosen.type;$('selectedName').textContent=markerName(chosen);
  $('selectedCoords').textContent=Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
 }
 function renderList(){
@@ -606,6 +615,29 @@ function drawMarkerLabel(ctx,x,y,value){
  ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(label,left+11,top+height/2);
  ctx.restore();
 }
+/* Full metric labels wrap instead of losing the value to an ellipsis or
+   compressing the letters on a phone. Keep the legacy marker and its API. */
+function drawMetricMarkerLabel(ctx,x,y,label){
+ const maxWidth=Math.min(370,w-16);
+ if(maxWidth<=22||h<36)return;
+ ctx.save();ctx.font='700 13px system-ui,"Segoe UI",sans-serif';
+ const lines=[];let line='';
+ for(const word of label.split(/ +/u)){
+  const next=line?line+' '+word:word;
+  if(ctx.measureText(next).width<=maxWidth-22){line=next;continue;}
+  if(line)lines.push(line);
+  line=word;
+ }
+ if(line)lines.push(line);
+ const width=Math.min(maxWidth,Math.max(...lines.map(row=>ctx.measureText(row).width))+22);
+ const lineHeight=17,height=lines.length*lineHeight+11;
+ const left=clamp(x+17,8,Math.max(8,w-width-8)),top=clamp(y-height-8,8,Math.max(8,h-height-8));
+ ctx.fillStyle='rgba(8,33,59,.94)';ctx.strokeStyle='#b4e5ff';ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.roundRect(left,top,width,height,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff';ctx.textBaseline='middle';
+ lines.forEach((row,i)=>ctx.fillText(row,left+11,top+5.5+lineHeight*(i+.5),width-22));
+ ctx.restore();
+}
 /* Animate the selected water outline only; throttle redraws to avoid
    loading slower phones with continuous full-resolution vector work. */
 function stopPulse(){if(pulseRAF)cancelAnimationFrame(pulseRAF);pulseRAF=0}
@@ -690,14 +722,18 @@ function drawPoints(){
  stage.dataset.tectonicMicroLabels=String(tectonicRecords.filter(r=>r.category==='micro').length);
  stage.dataset.tectonicPlatformLabels=String(tectonicRecords.filter(r=>r.category==='platform').length);
  stage.dataset.tectonicPlatformOutlineLabels=String(tectonicRecords.filter(r=>r.category==='platform-outline').length);
- if(chosen&&labelPoint&&!onRail&&!tectonicRecords.some(r=>r.rawName===chosen.rawName))drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name);
+ const selectedMetric=metricForMarker(chosen), selectedMarkerName=chosen?markerName(chosen,selectedMetric):'';
+ if(chosen&&labelPoint&&!onRail&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)){
+  if(selectedMetric)drawMetricMarkerLabel(over,labelPoint.x,labelPoint.y,selectedMarkerName);
+  else drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name);
+ }
  const regionalLabelBoxes=[];
  stage.dataset.belarusTectonicLabels=JSON.stringify(belarusTectonic?.draw(over,project,w,h,chosen?.rawName,
   belarusDeposits?.markerBoxes(project,w,h),regionalLabelBoxes)||[]);
  stage.dataset.belarusDeposits=JSON.stringify(belarusDeposits?.draw(over,project,w,h,chosen?.rawName,regionalLabelBoxes)||[]);
  const linkedLabels=state8?G8.drawLinks(over,chosen,related,project,w,h):[];
  $('stage').dataset.grade8Labels=JSON.stringify(linkedLabels);
- $('stage').dataset.markerLabel=chosen&&(labelPoint||state8)?chosen.name:'';
+ $('stage').dataset.markerLabel=chosen&&(labelPoint||state8)?selectedMarkerName:'';
  $('stage').dataset.waterMarkers=String(visibleMap().filter(isWater).length);
 }
 function redraw(){if(!queued){queued=true;requestAnimationFrame(draw)}}

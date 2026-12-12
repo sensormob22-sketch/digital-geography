@@ -837,9 +837,19 @@ Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(n
   const year=unit==='fibre'?2023:Number(code.split(':').at(-1));
   const format=v=>new Intl.NumberFormat(locales[lang],{maximumFractionDigits:2}).format(unit==='herd'?v/1e6:v);
   const formatted=Array.isArray(value)?format(value[0])+' (2005) → '+format(value[1])+' (2024) '+unitLabel:format(value)+(unitLabel?' '+unitLabel:'')+' ('+(unit==='fibre'?'2019–2023':year)+')';
-  Object.assign(result,{url,year:Array.isArray(value)?2024:year,value,unit,label,formatted});
+  Object.assign(result,{url,year:Array.isArray(value)?2024:year,value,unit,label,unitLabel,formatted});
  }
  return result;
+}});
+// Use the selected catalogue occurrence, never a country profile or a different topic.
+Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'mapMetric',{value:function(o,lang){
+ if(!o?.infoCode||o.integrationKey||!['Государство','Страна','Пространственная форма государства'].includes(o.rawType))return '';
+ const card=this.card(o.rawName,o.infoCode,lang);
+ const values=Array.isArray(card.value)?card.value:[card.value];
+ if(!values.length||!values.every(Number.isFinite))return '';
+ const fmt=new Intl.NumberFormat(locales[lang]||locales.ru,{maximumFractionDigits:12});
+ const unit=card.unit==='herd'?({ru:'голов',be:'галоў',en:'head'}[lang]||'голов'):card.unitLabel;
+ return values.map(v=>fmt.format(v)).join(' → ')+(unit?' '+unit:'');
 }});
 
 const T=window.GLOBE_TRANSLATIONS;

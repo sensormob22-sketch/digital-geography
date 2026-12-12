@@ -43,6 +43,30 @@ for(const grade of [10,11]){
  }
 }
 assert.equal(auditedProgramme,287);
+const included={10:0,11:0};
+for(const grade of [10,11])for(const [,rows] of program[grade])for(const row of rows.split(';')){
+ const [rawName,,,rawType,infoCode,integrationKey]=row.split('|');
+ const occurrence={rawName,rawType,infoCode,integrationKey};
+ for(const lang of ['ru','be','en']){
+  const metric=program.mapMetric(occurrence,lang);
+  const isState=rawType==='Государство'||rawType==='Пространственная форма государства';
+  assert.equal(Boolean(metric),isState&&program.card(rawName,infoCode,lang).value!==undefined,rawName+' · '+infoCode+' · '+lang);
+  assert(!metric.includes('undefined')&&!/\(20\d{2}\)/.test(metric),'Do not append dates or missing units');
+  if(metric&&lang==='ru')included[grade]++;
+ }
+}
+assert.equal(included[10]+included[11],132,'Map metrics for 132 measured country occurrences');
+const thematic=(rawName,infoCode,lang='en',rawType='Государство')=>program.mapMetric({rawName,infoCode,rawType},lang);
+assert.equal(thematic('Бразилия','SRC:FAO:CATTLE:2024'),'238,180,757 head');
+assert.match(thematic('Бразилия','SRC:FAO:CATTLE:2024','ru'),/^238\s180\s757 голов$/);
+assert.match(thematic('Бразилия','SRC:FAO:CATTLE:2024','be'),/^238\s180\s757 галоў$/);
+assert.equal(thematic('Бразилия','SRC:FAO:MEAT:2024'),'29.643 million tonnes');
+assert.equal(thematic('Китай','SRC:WORLDSTEEL:CRUDE:2024'),'1,005.1 million tonnes');
+assert.equal(thematic('Индия','SRC:WB:POP:2024'),'1,450.935791 million people');
+assert.equal(thematic('Греция','SRC:EEA:2005-2024'),'30.29 → 21.2 Mtoe');
+assert.equal(thematic('Лесото','SRC:CURRICULUM','en','Пространственная форма государства'),'');
+assert.equal(thematic('Порт Шанхай','SRC:PORTS:CARGO:2024','en','Морской порт'),'');
+assert.equal(thematic('АЭС «Тяньвань»','SRC:PRIS:NET:2026','en','Атомная электростанция'),'');
 assert.equal(program.card('Германия','SRC:IFR:PRODUCTION:2024','ru').value,31200);
 assert.equal(program.card('Япония','SRC:IFR:2024','en').unit,'install');
 assert.equal(program.card('Япония','SRC:JARA:2024','en').unit,'production');
