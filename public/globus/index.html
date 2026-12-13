@@ -1064,13 +1064,16 @@ function pointerFinish(e,cancel=false){
   if(province){const exact=all().find(o=>o.provinceId===province);if(exact){choose(exact);return;}}
   const regional=belarusTectonic?.hit(x,y,w,h,project,{zoom,lon:longitude,lat:latitude});
  if(regional){const exact=all().find(o=>o.rawName===regional);if(exact){choose(exact);return;}}
+  // Explicit thematic mode owns background hits; ordinary markers and
+  // grade-9 specialised layers retain their earlier pointer priority.
+  const belt=climateBelts?.hit(x,y,w,h,zoom,longitude,latitude);
+  if(belt){chooseClimate(belt);return;}
   const hit=AREA_RENDER.nearContour?.(x,y,visibleMap(),AREAS,project,zoom,mapMode,chosen);
   if(hit)choose(hit);
   else{
    const name=tectonic?.hit(x,y,w,h,zoom,longitude,latitude);
    const item=name&&all().find(o=>o.rawName===name);
    if(item)choose(item);
-   else{const belt=climateBelts?.hit(x,y,w,h,zoom,longitude,latitude);if(belt)chooseClimate(belt);}
   }
  }
 }

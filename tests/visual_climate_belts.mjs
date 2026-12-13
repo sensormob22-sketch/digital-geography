@@ -41,9 +41,52 @@ export async function auditClimateBelts(browser,base,out){
     if(id==='5s'&&out)await page.screenshot({path:path.join(out,'grade7_climate_'+lang+'.png')});
     await fact.locator('#factClose').click();
     await globe.locator('#stage[data-selected-climate-belt=""]').waitFor();
-    const box=await stage.boundingBox();
-    if(mobile)await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
-    else await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+    const gesture=globe.locator('#gesture');
+    // Find a genuinely interior cell not covered by a catalogue pin or HUD.
+    // Use known camera focus and an independent projection/cell lookup,
+    // not the climate layer's hit handler.
+    const point=await gesture.evaluate(async (el,id)=>{
+     const doc=el.ownerDocument,win=doc.defaultView;
+     const payload=await win.fetch('./climate-belts.json').then(r=>r.json());
+     const api=win.GLOBE_CLIMATE_BELTS;
+     const rows=payload.rows.map(row=>{
+      const result=[];
+      for(let i=0;i<row.length;i+=2)
+       for(let j=0;j<row[i+1];j++)result.push(row[i]);
+      return result;
+     });
+     const {lat,lon}=api.anchorFor(api.decode(payload),id),r=Math.PI/180;
+     const {width,height,left,top}=el.getBoundingClientRect();
+     const scale=.445*Math.min(width,height)*Number(doc.querySelector('#stage').dataset.zoom);
+     const sin0=Math.sin(lat*r),cos0=Math.cos(lat*r);
+     const project=(phi,lambda)=>{
+      const d=(lambda-lon)*r,p=phi*r;
+      const cos=Math.cos(p),sin=Math.sin(p),z=sin0*sin+cos0*cos*Math.cos(d);
+      return [width/2+scale*cos*Math.sin(d),height/2-scale*(cos0*sin-sin0*cos*Math.cos(d)),z];
+     };
+     const raw=win.GLOBE_CATALOG[7].flatMap(([,rows])=>rows.split(';').map(s=>s.split('|')))
+      .map(row=>project(+row[1],+row[2])).filter(p=>p[2]>.02);
+     const hit=(phi,lambda)=>{
+      const x=Math.floor(((lambda+180)%360+360)%360);
+      const y=Math.max(0,Math.min(179,Math.floor(90-phi)));
+      const c=rows[y][x];return c===1?'1':String(c)+(phi>=0?'n':'s');
+     };
+     for(let extent=0;extent<=30;extent+=2)for(let dy=-extent;dy<=extent;dy+=2)for(let dx=-extent;dx<=extent;dx+=2){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==extent)continue;
+      const phi=lat+dy,lambda=lon+dx;
+      if(Math.abs(phi)>89.5||![[0,0],[1,0],[-1,0],[0,1],[0,-1]].every(([p,q])=>
+       Math.abs(phi+p)<90&&hit(phi+p,lambda+q)===id))continue;
+      const [x,y,z]=project(phi,lambda);
+      if(z<.1||x<15||x>width-15||y<15||y>height-15)continue;
+      if(raw.some(([px,py])=>Math.hypot(x-px,y-py)<28))continue;
+      if(doc.elementFromPoint(left+x,top+y)!==el)continue;
+      return {x,y};
+     }
+     return null;
+    },id);
+    assert(point,'No visible interior climate cell away from map markers: '+id);
+    if(mobile)await gesture.tap({position:point});
+    else await gesture.click({position:point});
     await selected.waitFor();
     assert.equal((await fact.locator('#factName').innerText()).trim(),name);
     assert.equal(await fact.locator('#factMeta').innerText(),card);
