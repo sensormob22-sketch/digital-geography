@@ -96,8 +96,14 @@ export async function auditClimateBelts(browser,base,out){
    await globe.locator('#stage[data-selected-climate-belt=""]').waitFor();
    assert(!await fact.isVisible());
    await toggle.check();await enabled.waitFor();
-   await globe.locator('#gradeButtons [data-grade="10"]').click();
+   // In the embedded UI the parent route controls the grade; the iframe's
+   // own grade buttons are intentionally hidden.
+   await page.goto(base+'/#nomenclature/10');
+   await globe.locator('#gradeButtons [data-grade="10"][aria-pressed="true"]').waitFor({state:'attached'});
+   const political={ru:'Политический глобус',be:'Палітычны глобус',en:'Political globe'}[lang];
+   await globe.locator('#mapMode').filter({hasText:political}).waitFor();
    assert(!await panel.isVisible(),'Hide climate controls on the political globe');
+   assert.equal(await globe.locator('#climateBeltsToggle').count(),0,'Do not mount the climate switch for grade 10');
    assert.deepEqual(errors,[]);
   }finally{await context.close();}
  }
