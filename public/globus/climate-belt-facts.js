@@ -38,9 +38,9 @@ const shared={
 };
 const separate={
  '6n':[
- ['Север Евразии и Северной Америки','Короткое прохладное лето и долгая морозная зима','Мало; снег сохраняется значительную часть года','Умеренные летом, арктические зимой'],
- ['Поўнач Еўразіі і Паўночнай Амерыкі','Кароткае прахалоднае лета і доўгая марозная зіма','Мала; снег захоўваецца значную частку года','Умераныя летам, арктычныя зімой'],
- ['Northern Eurasia and North America','Short, cool summers and long, freezing winters','Low; snow cover lasts much of the year','Temperate in summer, Arctic in winter']
+ ['Север Евразии и Северной Америки','Короткое лето: около +5…+10 °C; долгая морозная зима','Мало; снег сохраняется значительную часть года','Умеренные летом, арктические зимой'],
+ ['Поўнач Еўразіі і Паўночнай Амерыкі','Кароткае лета: каля +5…+10 °C; доўгая марозная зіма','Мала; снег захоўваецца значную частку года','Умераныя летам, арктычныя зімой'],
+ ['Northern Eurasia and North America','Short summers: about +5 to +10 °C; long, freezing winters','Low; snow cover lasts much of the year','Temperate in summer, Arctic in winter']
  ],
  '6s':[
  ['Океаны и острова вокруг Антарктиды','Лето прохладное; океан смягчает зимнее охлаждение','Часты дождь и снег; наветренные берега влажнее','Умеренные летом, антарктические зимой'],
@@ -63,7 +63,7 @@ const seasons={
  be:['Паўночнае паўшар’е: лета чэрвень–жнівень, зіма снежань–люты','Паўднёвае паўшар’е: лета снежань–люты, зіма чэрвень–жнівень'],
  en:['Northern Hemisphere: summer June–August, winter December–February','Southern Hemisphere: summer December–February, winter June–August']
 };
-const pages={1:38,2:38,3:39,4:40,5:39,6:40,7:41};
+const pages={1:38,2:38,3:39,4:39,5:40,6:40,7:41};
 function get(id,lang='ru'){
  const l=['ru','be','en'].includes(lang)?lang:'ru', i=['ru','be','en'].indexOf(l);
  const record=(separate[id]||shared[id?.[0]])?.[i];

@@ -690,13 +690,13 @@ function drawFocus(){
  if(!belarusLayers||belarusLayers.active('water'))WATER_FOCUS.draw?.(focusCtx,activeWater,project,performance.now()/1000,matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 function drawPoints(){
+ const stage=$('stage');
  const cv=$('points');over.setTransform(dpr,0,0,dpr,0,0);over.clearRect(0,0,w,h);
  const camera={lon:longitude/RAD,lat:latitude/RAD};
  climateBelts?.draw(over,w,h,zoom,longitude,latitude);
  stage.dataset.selectedClimateBelt=chosen?.climateBelt||'';
  VECTOR_MAP.draw?.(over,vectorGeo||geo,project,zoom,mapMode,w,h,camera,activeIntegration);
  const tectonicPass=tectonic?.draw(over,w,h,zoom,longitude,latitude,chosen?.rawName);
- const stage=$('stage');
  const provinceFrame=belarusProvinces?.draw(over,w,h,zoom,longitude,latitude,chosen?.provinceId);
  stage.dataset.provinceOutlines=String(provinceFrame?.count||0);
  stage.dataset.selectedProvince=provinceFrame?.selected||'';
