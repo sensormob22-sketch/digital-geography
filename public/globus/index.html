@@ -146,6 +146,9 @@ body.geo-no-scroll{overflow:hidden}
 /* Keep the extended legend reachable within the fixed-height globe sidebar. */
 #globeSidebar:has(#climateBeltsPanel:not([hidden])){overflow-y:auto;scrollbar-width:thin}
 #belarusLayersControls[hidden],#belarusProvincesControls[hidden],#belarusProvincesControls [hidden]{display:none!important}
+#climateBeltsControls .climate-belt-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:3px}
+#climateBeltsControls .climate-belt-option{display:flex;align-items:center;gap:6px;font:inherit;color:inherit;background:transparent;text-align:start;border:1px solid transparent;border-radius:6px;min-height:32px;padding:4px 6px;cursor:pointer;width:100%}
+#climateBeltsControls .climate-belt-option[aria-pressed="true"]{border-color:currentColor;font-weight:700}
 #belarusProvincesToggle{accent-color:#6244b6}.province-key{margin-top:5px}
 #globeSidebar:has(#legendPanel[open] #belarusLayersControls:not([hidden])){overflow-y:auto;scrollbar-width:thin}
 .deposit-panel[hidden],.deposit-panel [hidden]{display:none!important}
@@ -191,7 +194,7 @@ body.geo-no-scroll{overflow:hidden}
 </aside>
 </main>
 <script defer src="../assets/disclosures.js"></script><script>try{if(window.self!==window.top)document.documentElement.classList.add('in-platform-frame')}catch(e){document.documentElement.classList.add('in-platform-frame')}</script>
-<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-facts.js"></script><script src="./grade8-map.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./areas.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belts.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-layers.js"></script><script src="./belarus-province-facts.js"></script><script src="./belarus-provinces-layer.js"></script><script src="./belarus-grade9-names.js"></script><script src="./belarus-grade9-areas.js"></script><script src="./belarus-yelnia-ramsar.js"></script><script src="./belarus-pripyat-atlas.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./belarus-deposit-facts.js"></script><script src="./area-renderer.js"></script><script src="./vector-map.js"></script><script src="./program-nomenclature.js"></script><script src="./integration-map.js"></script><script src="./migration-map.js"></script>
+<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-facts.js"></script><script src="./grade8-map.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./areas.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belt-facts.js"></script><script src="./climate-belts.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-layers.js"></script><script src="./belarus-province-facts.js"></script><script src="./belarus-provinces-layer.js"></script><script src="./belarus-grade9-names.js"></script><script src="./belarus-grade9-areas.js"></script><script src="./belarus-yelnia-ramsar.js"></script><script src="./belarus-pripyat-atlas.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./belarus-deposit-facts.js"></script><script src="./area-renderer.js"></script><script src="./vector-map.js"></script><script src="./program-nomenclature.js"></script><script src="./integration-map.js"></script><script src="./migration-map.js"></script>
 <script>
 (function(){'use strict';
 const $=id=>document.getElementById(id),pars=new URLSearchParams(location.search),RAW=window.GLOBE_CATALOG||{},PROGRAM=window.GLOBE_PROGRAM_NOMENCLATURE||{},TR=window.GLOBE_TRANSLATIONS||{},FACTS=window.GLOBE_FACTS||{},COUNTRIES=window.GLOBE_COUNTRIES||{},G8=window.GLOBE_GRADE8_MAP||{},G8_DATA=window.GLOBE_GRADE8_DATA||{},TECTONIC=window.GLOBE_TECTONIC||{},BY_TECTONIC=window.GLOBE_BELARUS_TECTONICS||{},BY_LAYERS=window.GLOBE_BELARUS_LAYERS||{},BY_PROVINCES=window.GLOBE_BELARUS_PROVINCES||{},BY_NAMES=window.GLOBE_GRADE9_NAMES||{},BY_DEPOSITS=window.GLOBE_BELARUS_DEPOSITS||{},BY_DEPOSIT_FACTS=window.GLOBE_BELARUS_DEPOSIT_FACTS||{},URBAN_FACTS=window.GLOBE_URBAN_FACTS||{},BELARUS_VIEW=window.GLOBE_BELARUS_VIEW||{},BELARUS_REGIONS=window.GLOBE_BELARUS_REGIONS||{},BELARUS_CITIES=window.GLOBE_BELARUS_CITIES||{},BASE_AREAS=window.GLOBE_AREAS||{},AREA_RENDER=window.GLOBE_AREA_RENDERER||{},VECTOR_MAP=window.GLOBE_VECTOR_MAP||{},INTEGRATIONS=window.GLOBE_INTEGRATIONS||{},INTEGRATION_MAP=window.GLOBE_INTEGRATION_MAP||{},MIGRATION_MAP=window.GLOBE_MIGRATION_MAP||{},HYDRO_RENDER=window.GLOBE_HYDROLOGY_RENDERER||{},WATER_FOCUS=window.GLOBE_WATER_FOCUS||{},RAD=Math.PI/180;
@@ -227,7 +230,7 @@ en:['Physical globe','Political globe','Land relief and hydrography','Countries 
 /* Explicit classification of geographical nomenclature for the two globes. */
 function mapFor(o){
  const ty=o.rawType||'';
- if(ty==='Физико-географическая провинция')return 'physical';
+ if(o.climateBelt||ty==='Физико-географическая провинция')return 'physical';
  const natural=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Заказник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Месторождение нефти|Месторождение калийных солей|Месторождение каменной соли|Месторождение доломитов|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/.test(ty);
  return natural?'physical':'political';
 }
@@ -286,6 +289,7 @@ function adaptiveZoom(o){
 }
 function setMapMode(next){
  if(activeIntegration||chosen?.rawType==='Миграционный коридор')next='political';
+ if(next!=='physical'&&chosen?.climateBelt)clearClimateSelection();
  if(next!==mapMode){mapMode=next;updateTexture();}
  updateLegend();
 }
@@ -329,6 +333,7 @@ en:{urbanPeople:'Population',urbanCenters:'Principal cities',urbanNote:'Principa
 function renderFact(){
  const panel=$('factPanel');panel.hidden=!chosen;
  if(!chosen)return;
+ if(chosen.climateBelt){renderClimateFact();return;}
  const d=refStrings[lang],country8=grade8Country(chosen),city8=grade8City(chosen),country=country8?null:COUNTRIES.get?.(chosen.rawName,lang),city=grade===9?BELARUS_CITIES.get?.(chosen.rawName,lang):null,urban=grade>=10&&(/агломерац|мегалополис|≈\s*\d/i.test(chosen.rawType||''))?URBAN_FACTS.get?.(chosen.rawName,lang,chosen.rawType):null,group=groups.find(g=>g.id===chosen.group)?.name||'';
  const programCard=grade>=10?PROGRAM.card?.(chosen.rawName,chosen.infoCode,lang):null;
  const named9=grade===9?BY_NAMES.get?.(chosen.rawName):null;
@@ -514,12 +519,42 @@ function labels(){
  }
  selectedLabel();renderList();updateLegend();renderFact();
 }
+const climateType=()=>({ru:'Климатический пояс',be:'Кліматычны пояс',en:'Climate belt'})[lang];
+function climateObject(id){
+ const pos=climateBelts?.anchor(id);
+ if(!pos)return null;
+ const name=window.GLOBE_CLIMATE_BELTS.beltName(id,lang);
+ return {...pos,id:'climate-'+id,climateBelt:id,name,rawName:name,type:climateType(),rawType:'Климатический пояс'};
+}
+function chooseClimate(id){
+ const entry=climateObject(id);
+ if(entry)choose(entry);
+}
+function clearClimateSelection(){
+ if(!chosen?.climateBelt)return;
+ cancelTravel();chosen=null;stopPulse();selectedLabel();renderFact();renderList();
+}
+function renderClimateFact(){
+ const type=climateType(),d=refStrings[lang],facts=window.GLOBE_CLIMATE_FACTS?.get(chosen.climateBelt,lang);
+ $('factHeading').textContent=d.title;$('factName').textContent=chosen.name;
+ $('factKind').textContent=type;$('factIcon').textContent='🌐';
+ $('factClose').setAttribute('aria-label',d.close);$('factClose').title=d.close;
+ $('factMeta').innerHTML=(facts?.rows||[[d.type,type]]).map(([k,v])=>'<dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd>').join('');
+ $('factProgram').hidden=true;$('factProgram').replaceChildren();
+ $('factDescription').textContent=facts?.description||'';
+ $('factFootnote').textContent='';$('factFootnote').hidden=true;
+ const extra=$('factExtra');extra.hidden=true;extra.replaceChildren();
+ if(facts?.source){
+  const link=document.createElement('a');link.href=facts.source;link.target='_blank';link.rel='noopener';
+  link.textContent=facts.sourceLabel;extra.append(link);extra.hidden=false;
+ }
+}
 function selectedLabel(){
  $('selected').hidden=!chosen;$('hint').classList.toggle('up',!!chosen);
  if(!chosen)return;
  $('selectedDetail').hidden=!chosen.info;$('selectedDetail').textContent=chosen.info;
  $('selectedKind').textContent=chosen.type;$('selectedName').textContent=chosen.name;
- const province=regionalProvince(chosen);$('selectedCoords').hidden=Boolean(province);
+ const province=regionalProvince(chosen)||chosen.climateBelt;$('selectedCoords').hidden=Boolean(province);
  $('selectedCoords').textContent=province?'':Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
 }
 function renderList(){
@@ -546,7 +581,7 @@ function choose(o){
  const previousIntegration=activeIntegration;
  activeIntegration=o.integrationKey?(INTEGRATIONS[o.integrationKey]||null):null;
  if(previousIntegration!==activeIntegration){if(activeIntegration)mapMode='political';updateTexture();updateLegend();}
- chosen=o;openGroup=o.group;updateLegend();
+ chosen=o;if(o.group!==undefined)openGroup=o.group;updateLegend();
  selectedLabel();renderFact();renderList();
  $('groups').querySelector('.place.active')?.scrollIntoView({block:'nearest'});
  belarusLayers?.select(o);
@@ -555,8 +590,8 @@ function choose(o){
  if(regionalTectonic(o))belarusTectonic?.select();
  if(regionalDeposit(o))belarusDeposits?.select(o.rawName);
  const city9=grade===9&&Boolean(BELARUS_CITIES.get?.(o.rawName,lang));
- const focus=city9||province?null:focusForObject(o),home=city9?belarusHome():null;
- const ordinaryEnd=province?(belarusProvinces?.focus(o.provinceId,w,h)||from):city9?BELARUS_VIEW.cityTarget(o,home):{lon:focus?.lon??o.lon*RAD,lat:focus?.lat??clamp(o.lat*RAD,-1.45,1.45),zoom:focus?.zoom??adaptiveZoom(o)};
+ const focus=city9||province||o.climateBelt?null:focusForObject(o),home=city9?belarusHome():null;
+ const ordinaryEnd=o.climateBelt?{lon:o.lon*RAD,lat:o.lat*RAD,zoom:1.55}:province?(belarusProvinces?.focus(o.provinceId,w,h)||from):city9?BELARUS_VIEW.cityTarget(o,home):{lon:focus?.lon??o.lon*RAD,lat:focus?.lat??clamp(o.lat*RAD,-1.45,1.45),zoom:focus?.zoom??adaptiveZoom(o)};
  const related=grade8Links(o),rail=grade===8&&o.rawName===G8.railway;
  if(rail)G8.loadRoute().then(redraw).catch(err=>console.warn(err));
  const tectonicFocus=tectonicShape(o)?TECTONIC.focus?.(o.rawName):null;
@@ -568,7 +603,7 @@ function choose(o){
  const migrationFocus=o.rawType==='Миграционный коридор'?MIGRATION_MAP.focus?.(o.rawName):null;
  const migrationEnd=migrationFocus?{lon:migrationFocus.lon*RAD,lat:migrationFocus.lat*RAD,zoom:migrationFocus.zoom}:null;
  const end=integrationEnd||migrationEnd||depositEnd||regionalEnd||agglomerationEnd||tectonicFocus||(rail?G8.camera(G8.railwayPoints(),w,h,ordinaryEnd):related.length?G8.camera([o,...related],w,h,ordinaryEnd):ordinaryEnd);
- activeWater=province?null:focus?.hydro||WATER_FOCUS.matching?.(o,hydroData,grade===9?belarusHydro:null)||null;
+ activeWater=province||o.climateBelt?null:focus?.hydro||WATER_FOCUS.matching?.(o,hydroData,grade===9?belarusHydro:null)||null;
  startPulse();
  const desiredMode=isWater(o)&&mapMode==='political'?'political':mapFor(o);
  const delta=wrap(end.lon-from.lon),wide=activeIntegration?Math.max(.82,Math.min(1.1,activeIntegration.focus.zoom*.42)):migrationFocus?0.9:city9?home.zoom*.96:grade===9?7:1;
@@ -658,6 +693,7 @@ function drawPoints(){
  const cv=$('points');over.setTransform(dpr,0,0,dpr,0,0);over.clearRect(0,0,w,h);
  const camera={lon:longitude/RAD,lat:latitude/RAD};
  climateBelts?.draw(over,w,h,zoom,longitude,latitude);
+ stage.dataset.selectedClimateBelt=chosen?.climateBelt||'';
  VECTOR_MAP.draw?.(over,vectorGeo||geo,project,zoom,mapMode,w,h,camera,activeIntegration);
  const tectonicPass=tectonic?.draw(over,w,h,zoom,longitude,latitude,chosen?.rawName);
  const stage=$('stage');
@@ -692,7 +728,8 @@ function drawPoints(){
  const railDrawn=onRail&&G8.drawRoute(over,project);
  $('transsibCredit').hidden=!railDrawn;
  $('stage').dataset.railLine=railDrawn?'visible':'';
- let labelPoint=chosen?.provinceId?belarusProvinces?.labelPoint(chosen.provinceId,project,w,h):null;
+ let labelPoint=chosen?.climateBelt?project(chosen.lat*RAD,chosen.lon*RAD):chosen?.provinceId?belarusProvinces?.labelPoint(chosen.provinceId,project,w,h):null;
+ if(labelPoint&&(labelPoint.vis<.04||labelPoint.x<0||labelPoint.y<0||labelPoint.x>w||labelPoint.y>h))labelPoint=null;
  const pinObstacles=[];
  visibleMap().forEach(o=>{if(relatedIds.has(o.id))return;const p=project(o.lat*RAD,o.lon*RAD);if(p.vis<.04)return;
  const active=chosen?.id===o.id;if(active)labelPoint=p;
@@ -1033,6 +1070,7 @@ function pointerFinish(e,cancel=false){
    const name=tectonic?.hit(x,y,w,h,zoom,longitude,latitude);
    const item=name&&all().find(o=>o.rawName===name);
    if(item)choose(item);
+   else{const belt=climateBelts?.hit(x,y,w,h,zoom,longitude,latitude);if(belt)chooseClimate(belt);}
   }
  }
 }
@@ -1053,8 +1091,8 @@ $('factClose').onclick=()=>{chosen=null;activeWater=null;activeIntegration=null;
 
 $('gradeButtons').addEventListener('click',e=>{const b=e.target.closest('[data-grade]');if(!b)return;cancelTravel();grade=+b.dataset.grade;activeIntegration=null;updateTexture();grade8Filter='all';compileGroups();chosen=null;activeWater=null;stopPulse();zoom=grade===9?belarusHome().zoom:1;longitude=grade===9?belarusHome().lon:27*RAD;latitude=grade===9?belarusHome().lat:30*RAD;userMoved=false;if(grade===9&&!belarusOblasts)loadBelarusOblasts();setMapMode(grade>=10?'political':'physical');openGroup=0;filter='';$('search').value='';labels();history.replaceState(null,'',location.pathname+'?grade='+grade+'&theme='+theme);redraw()});
 // The homepage is the only place where visitors change the language.
-window.addEventListener('storage',e=>{if(e.key==='geo_site_lang'&&['ru','be','en'].includes(e.newValue)){lang=e.newValue;const old=chosen?.id;compileGroups();chosen=all().find(o=>o.id===old)||null;labels();redraw()}});
-window.addEventListener('pageshow',()=>{try{const saved=localStorage.getItem('geo_site_lang');if(['ru','be','en'].includes(saved)&&saved!==lang){lang=saved;const old=chosen?.id;compileGroups();chosen=all().find(o=>o.id===old)||null;labels();redraw()}}catch(e){}});
+window.addEventListener('storage',e=>{if(e.key==='geo_site_lang'&&['ru','be','en'].includes(e.newValue)){lang=e.newValue;const old=chosen?.id,belt=chosen?.climateBelt;compileGroups();chosen=belt?climateObject(belt):all().find(o=>o.id===old)||null;labels();redraw()}});
+window.addEventListener('pageshow',()=>{try{const saved=localStorage.getItem('geo_site_lang');if(['ru','be','en'].includes(saved)&&saved!==lang){lang=saved;const old=chosen?.id,belt=chosen?.climateBelt;compileGroups();chosen=belt?climateObject(belt):all().find(o=>o.id===old)||null;labels();redraw()}}catch(e){}});
 $('groups').addEventListener('click',e=>{const b=e.target.closest('[data-obj]');if(b){const item=all().find(v=>v.id===b.dataset.obj);if(item)choose(item)}});
 $('groups').addEventListener('toggle',e=>{
  if(!e.target.matches('.group')||!e.target.open)return;
@@ -1097,7 +1135,7 @@ new ResizeObserver(resize).observe($('stage'));
 $('legendPanel').addEventListener('toggle',()=>requestAnimationFrame(resize));
 $('climateBeltsPanel').addEventListener('toggle',()=>requestAnimationFrame(resize));
 window.addEventListener('resize',resize);
-const climateBelts=window.GLOBE_CLIMATE_BELTS?.controls($('climateBeltsControls'),()=>({grade,mode:mapMode,lang}),redraw);
+const climateBelts=window.GLOBE_CLIMATE_BELTS?.controls($('climateBeltsControls'),()=>({grade,mode:mapMode,lang,selected:chosen?.climateBelt}),redraw,chooseClimate,clearClimateSelection);
 const tectonic=TECTONIC.controls?.($('tectonicControls'),()=>{
  const allowed=grade!==9&&tectonicGrades.has(grade);
  const objects=allowed?all():[];

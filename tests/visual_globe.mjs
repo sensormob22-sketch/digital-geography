@@ -1,3 +1,4 @@
+import { auditClimateBelts } from './visual_climate_belts.mjs';
 // Browser-level visual regression for the actual built Astro site.
 // Run: npm run build && npm install --no-save playwright && npx playwright install chromium
 // then: node tests/visual_globe.mjs
@@ -616,6 +617,7 @@ try{
  assert.equal(errors.length,0,'JavaScript page errors:\n'+errors.join('\n'));
  await page.close();
  page=null;
+ await auditClimateBelts(browser,BASE,dir);
  await auditBelarusProvinces(browser,BASE);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
