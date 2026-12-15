@@ -93,7 +93,19 @@ try{
  await open('/globus/index.html?grade=7&lang=ru');
  assert.equal(await page.locator('#groups details').count(),8);
  assert.equal(await page.locator('#groups button.place').count(),168);
- await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
+ assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
+ async function expectGrade7TectonicsOff(){
+  await page.locator('#tectonicControls[hidden]').waitFor({state:'attached'});
+  await page.locator('#stage[data-tectonic-features="0"][data-tectonic-selected=""]').waitFor();
+  assert.equal(await page.locator('#stage').getAttribute('data-tectonic-context-labels'),'[]');
+ }
+ await expectGrade7TectonicsOff();
+ const tectonicsGroup=page.locator('#groups details').filter({has:page.getByText('Тихоокеанская литосферная плита',{exact:true})});
+ if(await tectonicsGroup.getAttribute('open')!==null)await tectonicsGroup.locator('summary').click();
+ await tectonicsGroup.locator('summary').click();
+ await expectGrade7TectonicsOff();
+ await choose('Тихоокеанская литосферная плита');
+ await page.locator('#tectonicControls:not([hidden])[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
  await page.locator('#stage[data-tectonic-features="5"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#tectonicControls input').count(),4);
  await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
@@ -101,9 +113,21 @@ try{
  assert(!mapLabels.some(row=>row[2]==='micro'),'Microplate captions must be hidden in the overview');
  assert.equal(new Set(mapLabels.map(row=>row[0])).size,mapLabels.length,'Plate captions must not duplicate');
 
- await choose('Тихоокеанская литосферная плита');
  await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
  assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);
+ await choose('Пустыня Сахара');
+ await expectGrade7TectonicsOff();
+ await choose('Аравийская платформа');
+ await page.locator('#stage[data-tectonic-features="5"]').waitFor();
+ await page.locator('#factClose').click();
+ await expectGrade7TectonicsOff();
+
+ await choose('Альпийско-Гималайский складчатый пояс');
+ await page.locator('#stage[data-tectonic-selected="Альпийско-Гималайский складчатый пояс"]').waitFor();
+ await page.locator('#reset').click();
+ await expectGrade7TectonicsOff();
+ await page.locator('#factPanel[hidden]').waitFor({state:'attached'});
+ assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
 
  const climatePanel=page.locator('#climateBeltsPanel');
  await climatePanel.waitFor({state:'visible'});

@@ -119,8 +119,16 @@ export async function auditRelease(browser,base,dir){
     await page.waitForFunction(()=>document.querySelector('#factIcon img')?.naturalWidth>0);
     await close();
     await ready(7);
-    await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached'});
+    assert.equal(await section('mapMode').textContent(),['Физический глобус','Фізічны глобус','Physical globe'][i]);
+    await page.locator('#tectonicControls[hidden]').waitFor({state:'attached'});
+    await page.locator('#stage[data-tectonic-features="0"]').waitFor();
+    await pick('Евразийская литосферная плита');
+    await page.locator('#tectonicControls:not([hidden])[data-tectonic-status="ready"]').waitFor({state:'attached'});
+    await page.locator('#stage[data-tectonic-selected="Евразийская литосферная плита"]').waitFor();
     await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
+    await close();
+    await page.locator('#tectonicControls[hidden]').waitFor({state:'attached'});
+    await page.locator('#stage[data-tectonic-features="0"]').waitFor();
     await ready(10);
     await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
     await metric(ship[i],i===2?/789\.59.*2024/:/789,59.*2024/);
