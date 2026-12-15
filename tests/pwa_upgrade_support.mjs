@@ -4,7 +4,7 @@ import {readFile,stat} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
 import assert from 'node:assert/strict';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
-async function twoBuildServer(oldDir,newDir) {
+export async function twoBuildServer(oldDir,newDir) {
   let root=resolve(oldDir);
   const errors=[];
   const server=createServer(async(req,res)=>{
@@ -60,11 +60,13 @@ export async function runUpgrade(browser,paths,verifyCandidate){
     assert((await workerState(page)).controlled);
     assert.equal(await page.evaluate(()=>performance.timeOrigin),epoch,'Old page must not reload before confirmation');
     await page.locator('#updateAppButton').click();
-    await page.waitForFunction(async ({epoch,oldCore,newCore})=>
-      performance.timeOrigin!==epoch&&!!navigator.serviceWorker.controller&&
-      (await caches.keys()).includes(newCore)&&!(await caches.keys()).includes(oldCore),
-      {epoch,oldCore:paths.oldCore,newCore:paths.newCore});
-    assert(!(await workerState(page)).waiting);
+    await page.waitForFunction(async ({epoch,oldCore,newCore})=>{
+      if(performance.timeOrigin===epoch||document.readyState!=='complete'||!window.GeographyPWA||
+        !navigator.serviceWorker.controller)return false;
+      const registration=await navigator.serviceWorker.getRegistration();
+      const names=await caches.keys();
+      return !!registration?.active&&!registration.waiting&&names.includes(newCore)&&!names.includes(oldCore);
+    },{epoch,oldCore:paths.oldCore,newCore:paths.newCore});
     await context.setOffline(true);
     await page.close();
     const cold=await context.newPage();
