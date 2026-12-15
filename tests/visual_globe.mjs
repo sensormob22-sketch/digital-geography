@@ -1,3 +1,4 @@
+import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditClimateBelts } from './visual_climate_belts.mjs';
 // Browser-level visual regression for the actual built Astro site.
 // Run: npm run build && npm install --no-save playwright && npx playwright install chromium
@@ -91,8 +92,10 @@ try{
  // Grade 7 uses a separate climate layer, not a row in the catalogue.
  await setSiteLanguage('ru');
  await open('/globus/index.html?grade=7&lang=ru');
- assert.equal(await page.locator('#groups details').count(),8);
- assert.equal(await page.locator('#groups button.place').count(),168);
+ await page.locator('#stage[data-natural-zones-status="ready"]').waitFor();
+ assert.equal(await page.locator('#groups details').count(),9);
+ assert.equal(await page.locator('#groups button.place:not([data-obj^="natural-zone-"])').count(),168);
+ assert.equal(await page.locator('#groups button.place[data-obj^="natural-zone-"]').count(),11);
  assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
  async function expectGrade7TectonicsOff(){
   await page.locator('#tectonicControls[hidden]').waitFor({state:'attached'});
@@ -642,6 +645,7 @@ try{
  await page.close();
  page=null;
  await auditClimateBelts(browser,BASE,dir);
+ await auditNaturalZones(browser,BASE,dir);
  await auditBelarusProvinces(browser,BASE);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
