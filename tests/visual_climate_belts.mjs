@@ -1,9 +1,10 @@
+import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
 export async function auditClimateBelts(browser,base,out){
  const ids=['1',...[2,3,4,5,6,7].flatMap(n=>[n+'n',n+'s'])];
- for(const [lang,width,offline] of [['ru',1365,false],['be',390,false],['en',390,true]]){
+ for(const [lang,width,offline] of globeBrowserMatrix()){
   const mobile=width===390;
   const context=await browser.newContext({viewport:{width,height:mobile?844:900},isMobile:mobile,
    hasTouch:mobile,deviceScaleFactor:1});
@@ -37,8 +38,11 @@ export async function auditClimateBelts(browser,base,out){
     assert.equal(await selected.getAttribute('data-marker-label'),name);
     const card=await fact.locator('#factMeta').innerText();
     assert(card.length>100,'Missing climate characteristics');
-    assert.match(await fact.locator('#factExtra a').getAttribute('href'),/#page=\d+$/);
-    if(id==='5s'&&out)await page.screenshot({path:path.join(out,'grade7_climate_'+lang+'.png')});
+    assert.match(await fact.locator('#factMeta dd').first().textContent(),/^≈ .*°.* – .*°/);
+    const src=await stage.evaluate((el,{id,lang})=>el.ownerDocument.defaultView.GLOBE_CLIMATE_FACTS.get(id,lang).source,{id,lang});
+    assert.equal(await fact.locator('#factExtra a').getAttribute('href'),src);
+    assert.match(await fact.locator('#factMeta dd').nth(3).textContent(),/[0-9].*(мм|mm)/i);
+    if(id==='5s'&&out)await page.screenshot({path:path.join(out,'grade7_climate_'+lang+'_'+width+(offline?'_offline':'')+'.png')});
     await fact.locator('#factClose').click();
     await globe.locator('#stage[data-selected-climate-belt=""]').waitFor();
     const gesture=globe.locator('#gesture');

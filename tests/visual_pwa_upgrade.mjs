@@ -1,0 +1,36 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {runUpgrade} from './pwa_upgrade_support.mjs';
+const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
+assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
+const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
+const names=['climate-belts.json','natural-zones.json','belarus-provinces.json'];
+try{
+ await runUpgrade(browser,{
+  oldDir,newDir,oldCore,newCore,
+  candidateAssets:names.map(n=>'/globus/'+n)
+ },async(page,base)=>{
+  const globe=page.frameLocator('#geographyGlobe');
+  await globe.locator('#stage[data-natural-zones-status="ready"]').waitFor();
+  await globe.getByText('Природные зоны мира',{exact:true}).click();
+  await globe.locator('[data-obj="natural-zone-1"]').click();
+  await globe.locator('#stage[data-flight="done"][data-selected-natural-zone="1"]').waitFor();
+  assert.equal(await globe.locator('#factName').textContent(),'Влажные экваториальные леса');
+  await globe.locator('#factClose').click();
+  await globe.locator('#climateBeltsPanel summary').click();
+  await globe.locator('#climateBeltsToggle').check();
+  await globe.locator('[data-climate-belt="1"]').click();
+  await globe.locator('#stage[data-flight="done"][data-selected-climate-belt="1"]').waitFor();
+  assert((await globe.locator('#factName').textContent()).includes('Экваториальный'));
+  await page.goto(base+'/#nomenclature/9');
+  await globe.locator('#belarusProvincesControls[data-province-status="ready"]').waitFor({state:'attached'});
+  const l=globe.locator('#legendPanel');if(await l.getAttribute('open')===null)await l.locator('summary').click();
+  await globe.getByRole('checkbox',{name:'Физико-географические провинции Беларуси'}).check();
+  const g=globe.locator('#groups details').filter({has:globe.getByText('Белорусская Поозерская',{exact:true})});
+  if(await g.getAttribute('open')===null)await g.locator('summary').click();
+  await g.getByRole('button',{name:/Белорусская Поозерская/}).click();
+  await globe.locator('#stage[data-flight="done"][data-selected-province="842"]').waitFor();
+  assert.equal(await globe.locator('#factName').textContent(),'Белорусская Поозерская');
+ });
+ console.log('PWA actual previous build -> accepted update -> cold offline: 3 thematic layers and saved Meteolab passed');
+}finally{await browser.close();}

@@ -1,3 +1,4 @@
+import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 /* Test the Grade 9 layer through the real embedded globe on the Astro home route. */
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -11,7 +12,7 @@ const translations={
 export async function auditBelarusProvinces(browser,base,only=null){
  const evidenceDir=path.resolve('visual-output');
  await mkdir(evidenceDir,{recursive:true});
- const matrix=[['ru',1365,false],['be',390,false],['en',390,true]];
+ const matrix=globeBrowserMatrix();
  assert(!only||matrix.some(([lang])=>lang===only),'Unknown province test locale');
  for(const [lang,width,offline] of matrix.filter(([lang])=>!only||lang===only)){
   const mobile=width===390,[group,name,kind]=translations[lang];
@@ -56,6 +57,12 @@ export async function auditBelarusProvinces(browser,base,only=null){
     assert.equal(await globe.locator('#factKind').textContent(),kind);
     assert.equal(await globe.locator('#factExtra a').getAttribute('href'),'https://nationalatlas.by/');
     assert((await globe.locator('#factDescription').textContent()).length>80);
+    const fields=await globe.locator('#factMeta dd').allTextContents();
+    assert.equal(fields.length,3);
+    const annual={842:'600–700',843:'650–700',844:'600–650',845:'550–650'};
+    if(annual[code])assert(fields[1].includes(annual[code])&&/(?:мм|mm)/.test(fields[1]));
+    else assert.match(fields[1],/кантыненталь|континенталь|continental/i);
+    assert(fields[2].length>55);
     assert.equal(await globe.locator('#selectedName').textContent(),provinceName);
     assert(await globe.locator('#selectedCoords').evaluate(node=>node.hidden),'A polygon is not presented as a fixed coordinate');
     assert.equal(await globe.locator('#selected').evaluate(node=>getComputedStyle(node).zIndex),'8');

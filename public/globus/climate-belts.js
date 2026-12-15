@@ -38,6 +38,34 @@ function beltAt(data,lat,lon){
  const code=at(data,lat,lon);
  return code===1?'1':code+(lat>=0?'n':'s');
 }
+const extentByGrid=new WeakMap();
+function latitudeRange(data,id){
+ if(!data||!beltIds.includes(id))return null;
+ let all=extentByGrid.get(data);
+ if(!all){
+  all=new Map();const step=180/data.height;
+  for(let y=0;y<data.height;y++){
+   const north=90-y*step,south=north-step;
+   const uses=new Set(data.grid.subarray(y*data.width,(y+1)*data.width));
+   for(const code of uses){
+    const key=code===1?'1':code+(north-step/2>=0?'n':'s');
+    const known=all.get(key);
+    all.set(key,known?[Math.min(known[0],south),Math.max(known[1],north)]:[south,north]);
+   }
+  }
+  for(const [key,values] of all)all.set(key,Object.freeze(values));
+  extentByGrid.set(data,all);
+ }
+ return all.get(id)||null;
+}
+function latitudeRow(data,id,lang='ru'){
+ const extent=latitudeRange(data,id);
+ if(!extent)return null;
+ const [label,n,s]=({ru:['Широты на схеме',' с. ш.',' ю. ш.'],be:['Шыроты на схеме',' пн. ш.',' пд. ш.'],en:['Latitudes shown',' N',' S']})[lang]||
+  ['Latitudes shown',' N',' S'];
+ const format=lat=>Math.abs(lat)+'°'+(lat===0?'':lat>0?n:s);
+ return [label,'≈ '+extent.map(format).join(' – ')];
+}
 function beltName(id,lang='ru'){
  if(!beltIds.includes(id))return '';
  const l=labels[lang]||labels.ru,t=hemisphereNames[lang]||hemisphereNames.ru;
@@ -177,7 +205,7 @@ function controls(root,state,redraw,onSelect,onClear){
   finally{pending=false;sync();redraw();}
  });
  const active=()=>Boolean(visible()&&box.checked&&data);
- return {sync,anchor(id){return active()?anchorFor(data,id):null;},
+ return {sync,latitudeRow(id,language){return latitudeRow(data,id,language);},anchor(id){return active()?anchorFor(data,id):null;},
  hit(x,y,w,h,zoom,lon,lat){
   if(!active()||w<=0||h<=0)return '';
   const r=Math.min(w,h)*.445*zoom;
@@ -187,5 +215,5 @@ function controls(root,state,redraw,onSelect,onClear){
   if(active())draw(ctx,data,w,h,zoom,lon,lat,state().selected);
  }};
 }
-window.GLOBE_CLIMATE_BELTS={colors,decode,at,beltAt,beltIds,beltName,anchorFor,unproject,draw,controls};
+window.GLOBE_CLIMATE_BELTS={colors,decode,at,beltAt,beltIds,beltName,latitudeRange,latitudeRow,anchorFor,unproject,draw,controls};
 })();

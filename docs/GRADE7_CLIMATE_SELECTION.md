@@ -19,3 +19,7 @@ For transitional or polar areas with no defensible class-wide quantitative
 value in this section, the card uses qualitative descriptions; further
 regional quantitative examples need primary climate normals. Climatic
 seasons are written separately north and south.
+
+В справках указаны приблизительные пределы широт, на которых полосу показывает эта картографическая схема. Это внешние края занятых ячеек исходной сетки после разделения по полушариям, а не единая физическая линия границы. Из схемы не выводятся температуры и осадки; климатические числа относятся к поясам или указанным подтипам по опубликованным источникам.
+
+Источники дополнительных примеров осадков: Эр-Рияд — климатограмма учебника (PDF с. 39); североамериканский континентальный субарктический тип — региональный раздел того же учебника (PDF с. 173); Алис-Спрингс — [Bureau of Meteorology](https://www.bom.gov.au/climate/averages/tables/cw_015590.shtml), опубликованные наблюдения начиная с 1941 г.; Ротера — [British Antarctic Survey](https://www.bas.ac.uk/wp-content/uploads/2026/11/AIMP_IEE_FINAL-2026-to-2030.pdf#page=128), оценка годового снегопада в водном эквиваленте; высокое Антарктическое плато — [Australian Antarctic Program](https://www.antarctica.gov.au/about-antarctica/weather-and-climate/weather/). Эти примеры характеризуют указанные станции или подтипы, а не среднее по всему поясу.

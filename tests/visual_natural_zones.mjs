@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 
+const localeCopy={
+ ru:['Природные зоны мира','Влажные экваториальные леса','Физический глобус'],
+ be:['Прыродныя зоны свету','Вільготныя экватарыяльныя лясы','Фізічны глобус'],
+ en:['Natural zones of the world','Equatorial rainforests','Physical globe']
+};
 export async function auditNaturalZones(browser,base,out){
- const cases=[
-  ['ru',1365,false,'Природные зоны мира','Влажные экваториальные леса','Физический глобус'],
-  ['be',390,false,'Прыродныя зоны свету','Вільготныя экватарыяльныя лясы','Фізічны глобус'],
-  ['en',390,true,'Natural zones of the world','Equatorial rainforests','Physical globe']
- ];
- for(const [lang,width,offline,heading,rainforest,basemap] of cases){
-  const mobile=width===390;
+ for(const [lang,width,offline] of globeBrowserMatrix()){
+  const [heading,rainforest,basemap]=localeCopy[lang],mobile=width===390;
   const context=await browser.newContext({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
   try{
    const page=await context.newPage(),error=[];
@@ -21,7 +22,7 @@ export async function auditNaturalZones(browser,base,out){
     await context.setOffline(true);
    }
    await page.goto(base+'/#nomenclature/7');
-   const frame=page.frameLocator('#geographyGlobe'),stage=frame.locator('#stage');
+   const frame=page.frameLocator('#geographyGlobe'),stage=frame.locator('#stage'),gesture=frame.locator('#gesture');
    await frame.locator('#stage[data-natural-zones-status="ready"]').waitFor();
    const idle=()=>frame.locator('#stage[data-natural-zone-visible="false"][data-selected-natural-zone=""][data-tectonic-features="0"]').waitFor();
    await idle();
@@ -30,23 +31,75 @@ export async function auditNaturalZones(browser,base,out){
    await group.locator('summary').click();
    await idle();
    assert.equal(await group.locator('button[data-obj^="natural-zone-"]').count(),11);
-   for(const id of [1,11]){
+   const source=await stage.evaluate(async el=>await el.ownerDocument.defaultView.fetch('./natural-zones.json').then(r=>r.json()));
+   for(let id=1;id<=11;id++){
     if(await group.getAttribute('open')===null)await group.locator('summary').click();
     await group.locator('[data-obj="natural-zone-'+id+'"]').click();
-    await frame.locator('#stage[data-flight="done"][data-natural-zone-visible="true"][data-tectonic-features="0"][data-selected-natural-zone="'+id+'"]').waitFor();
+    const active=frame.locator('#stage[data-flight="done"][data-natural-zone-visible="true"][data-tectonic-features="0"][data-selected-natural-zone="'+id+'"]');
+    await active.waitFor();
     assert.equal(await frame.locator('#mapMode').textContent(),basemap);
-    assert.equal(await frame.locator('#factMeta dd').count(),5);
+    assert.deepEqual(await frame.locator('#factMeta dd').allTextContents(),Object.entries(source.cards[id].text[lang]).filter(([k])=>k!=='name').map(([,v])=>v));
     assert(await frame.locator('#selectedCoords').evaluate(node=>node.hidden));
-    assert.equal(await stage.getAttribute('data-marker-label'),await frame.locator('#factName').textContent());
+    const name=source.cards[id].text[lang].name;
+    assert.equal(await frame.locator('#factName').textContent(),name);
+    assert.equal(await stage.getAttribute('data-marker-label'),name);
+    const point=await gesture.evaluate((el,{id,source})=>{
+     const doc=el.ownerDocument,w=doc.defaultView;
+     const {width,height,left,top}=el.getBoundingClientRect();
+     const [phi0,lam0]=source.anchors[id],r=Math.PI/180;
+     const scale=.445*Math.min(width,height)*Number(doc.querySelector('#stage').dataset.zoom);
+     const sin0=Math.sin(phi0*r),cos0=Math.cos(phi0*r);
+     const pins=w.GLOBE_CATALOG[7].flatMap(([,s])=>s.split(';').map(e=>e.split('|')));
+     const raw=pins.map(row=>{
+      const phi=+row[1]*r,d=(+row[2]-lam0)*r;
+      const c=Math.cos(phi),s=Math.sin(phi),vis=sin0*s+cos0*c*Math.cos(d);
+      return [width/2+scale*c*Math.sin(d),height/2-scale*(cos0*s-sin0*c*Math.cos(d)),vis];
+     }).filter(p=>p[2]>.02);
+     const hud=[...doc.querySelectorAll('#stage .caption,#stage .zoom,#stage #mapMode,#stage #selected')].map(e=>e.getBoundingClientRect());
+     const code=(lat,lon)=>{
+      let x=Math.floor((((lon+180)%360+360)%360)*4);
+      const row=source.rows[Math.max(0,Math.min(719,Math.floor((90-lat)*4)))];
+      for(let j=0;j<row.length;j+=2){if(x<row[j+1])return row[j];x-=row[j+1];}
+      return 0;
+     };
+     for(let extent=0;extent<=Math.min(width,height)*.47;extent+=4){
+      const moves=[];
+      for(let d=-extent;d<=extent;d+=4)moves.push([-extent,d],[extent,d],[d,-extent],[d,extent]);
+      for(const [dx,dy] of moves){
+       const x=width/2+dx,y=height/2+dy;
+       if(x<12||x>width-12||y<12||y>height-12||raw.some(([px,py])=>Math.hypot(x-px,y-py)<23))continue;
+       if(hud.some(v=>left+x>v.left&&left+x<v.right&&top+y>v.top&&top+y<v.bottom))continue;
+       const nx=dx/scale,ny=-dy/scale,z=Math.sqrt(1-nx*nx-ny*ny);
+       if(!Number.isFinite(z))continue;
+       const lat=Math.asin(z*sin0+ny*cos0)/r,lon=lam0+Math.atan2(nx,z*cos0-ny*sin0)/r;
+       if(code(lat,lon)===id)return {x,y};
+      }
+     }
+     return null;
+    },{id,source:{anchors:source.anchors,rows:source.rows}});
+    assert(point,'No visible natural zone sample away from pins: '+id);
+    const secondFlight=stage.evaluate(el=>new Promise(resolve=>{
+     const obs=new MutationObserver(()=>{
+      if(el.getAttribute('data-flight')!=='done'){obs.disconnect();resolve(true);}
+     });
+     obs.observe(el,{attributes:true,attributeFilter:['data-flight']});
+     el.ownerDocument.defaultView.setTimeout(()=>{obs.disconnect();resolve(false);},5000);
+    }));
+    if(mobile)await gesture.tap({position:point});else await gesture.click({position:point});
+    assert(await secondFlight,'Click/tap did not refocus zone '+id);
+    await active.waitFor();
+    assert.equal(await frame.locator('#factName').textContent(),name);
     if(id===1){
-     assert.equal(await frame.locator('#factName').textContent(),rainforest);
+     assert.equal(name,rainforest);
      if(out)await page.locator('#geographyGlobe').screenshot({path:path.join(out,'grade7_natural_zone_'+lang+'_'+width+(offline?'_offline':'')+'.png')});
      await frame.locator('#factClose').click();
-    }else{
+     await idle();
+    }else if(id===11){
      await frame.locator('#reset').click();
+     await idle();
+     await frame.locator('#factPanel[hidden]').waitFor({state:'attached'});
     }
-    await idle();
-    await frame.locator('#factPanel[hidden]').waitFor({state:'attached'});
+    console.log('GRADE7_NATURAL_ZONE_SELECTION_OK',id,lang,width,offline?'offline':'online');
    }
    assert.deepEqual(error,[]);
    console.log('GRADE7_NATURAL_ZONES_OK',lang,width,offline?'offline':'online');

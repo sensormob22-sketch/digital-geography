@@ -127,6 +127,10 @@ function fact(id,locale){
   return content&&{rows:factKeys.map(key=>[labels[lang][key],content[key]]),
     source:sourceUrl[id===11?1:0], sourceLabel:copy[lang].source};
 }
+function hitSelected(x,y,w,h,zoom,lon,lat,selected){
+  if(!selected||!data?.anchors.has(selected))return false;
+  return pick(data.grid,camera(w,h,zoom,lon,lat),x,y)===selected;
+}
 function renderer(doc){
   const surface=doc.createElement('canvas'), ctx=surface.getContext('2d');
   let frame,key=null;
@@ -147,5 +151,5 @@ function renderer(doc){
     return true;
   };
 }
-root.GLOBE_NATURAL_ZONES=Object.freeze({load,group,fact,renderer,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors,zoneCodes});
+root.GLOBE_NATURAL_ZONES=Object.freeze({load,group,fact,renderer,hitSelected,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors,zoneCodes});
 })(typeof window==='undefined'?globalThis:window);

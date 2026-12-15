@@ -58,6 +58,34 @@ const separate={
  ['Antarctica and nearby waters','The interior remains below 0 °C all year and is colder in winter','Low in the interior, mainly snow','Cold, dry Antarctic air']
  ]
 };
+const rainfallExamples={
+ '3n':['В пустынях мало; пример Эр-Рияда: 118 мм за год, почти без дождей летом. На восточных побережьях влажнее.',
+  'У пустынях мала; Эр-Рыяд: 118 мм за год, летам амаль без дажджоў. На ўсходніх узбярэжжах вільгаці больш.',
+  'Deserts are dry: Riyadh is an example, with 118 mm per year and almost no summer rain. Eastern coasts are wetter.'],
+ '3s':['Во внутренних районах мало; Алис-Спрингс: около 283 мм за год, лето влажнее зимы (наблюдения с 1941 г.).',
+  'Унутры мацерыкоў мала; Аліс-Спрынгс: каля 283 мм за год, лета вільготнейшае за зіму (назіранні з 1941 г.).',
+  'Continental interiors are dry. Alice Springs: about 283 mm per year, wetter in summer (observations from 1941).'],
+ '6n':['В континентальной части Северной Америки 200–400 мм за год; больше осадков летом.',
+  'У кантынентальнай частцы Паўночнай Амерыкі 200–400 мм за год; больш ападкаў летам.',
+  'In the North American continental subtype, 200–400 mm per year, with more precipitation in summer.'],
+ '6s':['На станции Ротера выпадает около 550 мм снега в водном эквиваленте за год; летом бывает дождь.',
+  'На станцыі Ротэра выпадае каля 550 мм снегу ў водным эквіваленце за год; летам бывае дождж.',
+  'Rothera station receives about 550 mm in annual snowfall water equivalent; rain can occur in summer.'],
+ '7s':['На высоком плато Антарктиды менее 50 мм за год; в основном снег и ледяные кристаллы.',
+  'На высокім плато Антарктыды менш за 50 мм за год; пераважна снег і ледзяныя крышталі.',
+  'Under 50 mm per year on the high Antarctic Plateau, mainly snow and ice crystals.']
+};
+const specialSources={
+ '3s':'https://www.bom.gov.au/climate/averages/tables/cw_015590.shtml',
+ '6n':book+'#page=173',
+ '6s':'https://www.bas.ac.uk/wp-content/uploads/2026/11/AIMP_IEE_FINAL-2026-to-2030.pdf#page=128',
+ '7s':'https://www.antarctica.gov.au/about-antarctica/weather-and-climate/weather/'
+};
+const continentalSubarcticTemperature=[
+ 'В континентальной части Северной Америки летом около +5…+10 °C, зимой примерно −25…−30 °C.',
+ 'У кантынентальнай частцы Паўночнай Амерыкі летам каля +5…+10 °C, зімой прыкладна −25…−30 °C.',
+ 'North American continental subtype: about +5 to +10 °C in summer and −25 to −30 °C in winter.'
+];
 const seasons={
  ru:['Северное полушарие: лето июнь–август, зима декабрь–февраль','Южное полушарие: лето декабрь–февраль, зима июнь–август'],
  be:['Паўночнае паўшар’е: лета чэрвень–жнівень, зіма снежань–люты','Паўднёвае паўшар’е: лета снежань–люты, зіма чэрвень–жнівень'],
@@ -68,9 +96,10 @@ function get(id,lang='ru'){
  const l=['ru','be','en'].includes(lang)?lang:'ru', i=['ru','be','en'].indexOf(l);
  const record=(separate[id]||shared[id?.[0]])?.[i];
  if(!record)return null;
- const rows=record.map((x,j)=>[labels[l][j],x]);
+ const rows=record.map((x,j)=>[labels[l][j],
+  j===2&&rainfallExamples[id]?rainfallExamples[id][i]:j===1&&id==='6n'?continentalSubarcticTemperature[i]:x]);
  if(id!=='1')rows.push([labels[l][4],seasons[l][id.endsWith('s')?1:0]]);
- return {rows,source:book+'#page='+pages[id[0]],sourceLabel:labels[l][5]};
+ return {rows,source:specialSources[id]||book+'#page='+pages[id[0]],sourceLabel:labels[l][5]};
 }
 window.GLOBE_CLIMATE_FACTS={get};
 })();

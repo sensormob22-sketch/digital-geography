@@ -370,7 +370,9 @@ function renderFact(){
   :urban?[[d.type,chosen.type],[d.urbanPeople,urban.population],[d.urbanCenters,urban.centers]]
   :deposit?[[d.type,depositWords[deposit.kind]],[depositWords.region,deposit.region[lang]],[depositWords.reference,coords]]
   :regionTect?[[d.type,chosen.type],[d.topic,regionWords[regionTect.kind]],[regionWords.level,regionWords.basement],[regionWords.point,coords]]
- :province?[[d.type,chosen.type]]
+ :province?[[d.type,chosen.type],
+    [({ru:'Климат',be:'Клімат',en:'Climate'})[lang],BY_PROVINCES.localized(province.climate,lang)],
+    [({ru:'Почвы и живая природа',be:'Глебы і жывая прырода',en:'Soils and wildlife'})[lang],BY_PROVINCES.localized(province.living,lang)]]
   :[[d.type,chosen.type],[d.topic,group],[d.coordinate,coords]];
  const factRows=items=>items.map(([key,value])=>'<dt>'+escape(key)+'</dt><dd>'+escape(value)+'</dd>').join('');
  $('factMeta').innerHTML=factRows(rows);
@@ -557,7 +559,9 @@ function renderThematicFact(){
  $('factHeading').textContent=d.title;$('factName').textContent=chosen.name;
  $('factKind').textContent=type;$('factIcon').textContent='🌐';
  $('factClose').setAttribute('aria-label',d.close);$('factClose').title=d.close;
- $('factMeta').innerHTML=(facts?.rows||[[d.type,type]]).map(([k,v])=>'<dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd>').join('');
+ const extent=chosen.climateBelt?climateBelts?.latitudeRow(chosen.climateBelt,lang):null;
+ const rows=[...(extent?[extent]:[]),...(facts?.rows||[[d.type,type]])];
+ $('factMeta').innerHTML=rows.map(([k,v])=>'<dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd>').join('');
  $('factProgram').hidden=true;$('factProgram').replaceChildren();
  $('factDescription').textContent=facts?.description||'';
  $('factFootnote').textContent='';$('factFootnote').hidden=true;
@@ -1091,6 +1095,10 @@ function pointerFinish(e,cancel=false){
   // grade-9 specialised layers retain their earlier pointer priority.
   const belt=!chosen?.naturalZone&&climateBelts?.hit(x,y,w,h,zoom,longitude,latitude);
   if(belt){chooseClimate(belt);return;}
+  // Thematic polygons are click targets only while painted; hidden zones
+  // must not steal clicks from the physical globe.
+  if(grade===7&&mapMode==='physical'&&chosen?.naturalZone&&
+      naturalZones?.hitSelected(x,y,w,h,zoom,longitude,latitude,chosen.naturalZone)){choose(chosen);return;}
   const hit=AREA_RENDER.nearContour?.(x,y,visibleMap(),AREAS,project,zoom,mapMode,chosen);
   if(hit)choose(hit);
   else{

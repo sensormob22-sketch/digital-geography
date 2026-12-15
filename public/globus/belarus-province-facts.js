@@ -45,7 +45,18 @@ window.GLOBE_BELARUS_PROVINCE_FACTS={
         "textbook",
         "ministry",
         "nationalParks"
-      ]
+      ],
+      "textbookSection": "§ 19, с. 101–103",
+      "climate": {
+        "ru": "600–700 мм осадков в год; на Свенцянской гряде более 750 мм.",
+        "be": "600–700 мм ападкаў за год; на Свянцянскай градзе больш за 750 мм.",
+        "en": "600–700 mm of precipitation annually; over 750 mm on the Švenčionys Hills."
+      },
+      "living": {
+        "ru": "Много дерново-подзолистых заболоченных почв. В лесах преобладает сосна, а на водоёмах встречается скопа.",
+        "be": "Шмат дзярнова-падзолістых забалочаных глеб. У лясах пераважае сасна; на вадаёмах сустракаецца скапа.",
+        "en": "Waterlogged sod-podzolic soils are widespread. Pine dominates the forests; ospreys occur around the lakes."
+      }
     },
     "843": {
       "names": {
@@ -62,7 +73,18 @@ window.GLOBE_BELARUS_PROVINCE_FACTS={
         "textbook",
         "ministry",
         "naliboki"
-      ]
+      ],
+      "textbookSection": "§ 20, с. 105–107",
+      "climate": {
+        "ru": "На большей части территории 650–700 мм осадков в год; на Новогрудской возвышенности более 750 мм.",
+        "be": "На большай частцы тэрыторыі 650–700 мм ападкаў за год; на Навагрудскім узвышшы больш за 750 мм.",
+        "en": "650–700 mm of annual precipitation across most of the province, and over 750 mm in the Navahrudak Upland."
+      },
+      "living": {
+        "ru": "Обычны дерново-подзолистые почвы; среди лесов преобладают сосняки. В пущах встречаются лось и косуля.",
+        "be": "Звычайныя дзярнова-падзолістыя глебы; сярод лясоў пераважаюць саснякі. У пушчах сустракаюцца лось і казуля.",
+        "en": "Sod-podzolic soils are common and pine dominates the forests. Moose and roe deer live in the large woodlands."
+      }
     },
     "844": {
       "names": {
@@ -79,7 +101,18 @@ window.GLOBE_BELARUS_PROVINCE_FACTS={
         "textbook",
         "ministry",
         "nationalParks"
-      ]
+      ],
+      "textbookSection": "§ 21, с. 109–111",
+      "climate": {
+        "ru": "Около 600–650 мм осадков в год.",
+        "be": "Каля 600–650 мм ападкаў за год.",
+        "en": "Around 600–650 mm of precipitation annually."
+      },
+      "living": {
+        "ru": "Характерны дерново-подзолистые почвы, местами заболоченные, а также елово-дубовые и елово-грабовые леса.",
+        "be": "Характэрныя дзярнова-падзолістыя глебы, месцамі забалочаныя, а таксама ялова-дубовыя і ялова-грабавыя лясы.",
+        "en": "Sod-podzolic soils, some waterlogged, are characteristic, along with spruce–oak and spruce–hornbeam woodland."
+      }
     },
     "845": {
       "names": {
@@ -157,6 +190,17 @@ window.GLOBE_BELARUS_PROVINCE_FACTS={
           "be": "Ядро экалагічнай сеткі і ахоўныя тэрыторыі, што ўваходзяць у яго, нельга атаясамліваць.",
           "en": "An ecological-network core is distinct from the legally protected areas it includes."
         }
+      },
+      "textbookSection": "§ 21, с. 110–111",
+      "climate": {
+        "ru": "550–650 мм осадков в год; это одна из наименее увлажнённых провинций Беларуси.",
+        "be": "550–650 мм ападкаў за год; гэта адна з найменш увільготненых правінцый Беларусі.",
+        "en": "550–650 mm of precipitation annually, among the lowest totals of the Belarusian provinces."
+      },
+      "living": {
+        "ru": "Широко распространены торфяно-болотные почвы, осоковые болота и пойменные дубравы. В заболоченных угодьях встречаются журавли и чёрные аисты.",
+        "be": "Шырока пашыраны тарфяна-балотныя глебы, асаковыя балоты і поймавыя дубровы. На забалочаных угоддзях сустракаюцца жураўлі і чорныя буслы.",
+        "en": "Peaty soils, sedge fens and floodplain oak woods are widespread. Cranes and black storks occur in the wetlands."
       }
     },
     "846": {
@@ -174,7 +218,18 @@ window.GLOBE_BELARUS_PROVINCE_FACTS={
         "textbook",
         "ministry",
         "orsha"
-      ]
+      ],
+      "textbookSection": "§ 20, с. 105–106",
+      "climate": {
+        "ru": "Климат более континентальный, чем на западе страны: особенно заметна разница зимой.",
+        "be": "Клімат больш кантынентальны, чым на захадзе краіны: асабліва прыкметная розніца ўзімку.",
+        "en": "The climate is more continental than in western Belarus, especially in winter."
+      },
+      "living": {
+        "ru": "На лёссовидных суглинках развиты дерново-палево-подзолистые почвы. Характерны смешанные елово-широколиственные леса и дубравы.",
+        "be": "На лёсападобных суглінках развіты дзярнова-палева-падзолістыя глебы. Характэрныя мяшаныя ялова-шыракалістыя лясы і дубровы.",
+        "en": "Pale sod-podzolic soils are associated with loess-like loams. Mixed spruce–broadleaf forests and oak woods are characteristic."
+      }
     }
   }
 };
