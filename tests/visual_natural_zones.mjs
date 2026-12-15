@@ -43,6 +43,7 @@ export async function auditNaturalZones(browser,base,out){
     const name=source.cards[id].text[lang].name;
     assert.equal(await frame.locator('#factName').textContent(),name);
     assert.equal(await stage.getAttribute('data-marker-label'),name);
+    await gesture.scrollIntoViewIfNeeded();
     const point=await gesture.evaluate((el,{id,source})=>{
      const doc=el.ownerDocument,w=doc.defaultView;
      const {width,height,left,top}=el.getBoundingClientRect();
@@ -69,24 +70,31 @@ export async function auditNaturalZones(browser,base,out){
        const x=width/2+dx,y=height/2+dy;
        if(x<12||x>width-12||y<12||y>height-12||raw.some(([px,py])=>Math.hypot(x-px,y-py)<23))continue;
        if(hud.some(v=>left+x>v.left&&left+x<v.right&&top+y>v.top&&top+y<v.bottom))continue;
-       const nx=dx/scale,ny=-dy/scale,z=Math.sqrt(1-nx*nx-ny*ny);
-       if(!Number.isFinite(z))continue;
-       const lat=Math.asin(z*sin0+ny*cos0)/r,lon=lam0+Math.atan2(nx,z*cos0-ny*sin0)/r;
-       if(code(lat,lon)===id)return {x,y};
+       if(doc.elementFromPoint(left+x,top+y)!==el)continue;
+       const inside=(px,py)=>{
+        const nx=px/scale,ny=-py/scale,z=Math.sqrt(1-nx*nx-ny*ny);
+        if(!Number.isFinite(z))return false;
+        const lat=Math.asin(z*sin0+ny*cos0)/r,lon=lam0+Math.atan2(nx,z*cos0-ny*sin0)/r;
+        return code(lat,lon)===id;
+       };
+       if([[0,0],[0,-1],[0,1],[-1,0],[1,0]].every(([px,py])=>inside(dx+px,dy+py)))return {x,y};
       }
      }
      return null;
     },{id,source:{anchors:source.anchors,rows:source.rows}});
     assert(point,'No visible natural zone sample away from pins: '+id);
-    const secondFlight=stage.evaluate(el=>new Promise(resolve=>{
+    await stage.evaluate(el=>{
+     el.dataset.testRefocused='false';
      const obs=new MutationObserver(()=>{
-      if(el.getAttribute('data-flight')!=='done'){obs.disconnect();resolve(true);}
+      if(el.getAttribute('data-flight')!=='done'){obs.disconnect();el.dataset.testRefocused='true';}
      });
      obs.observe(el,{attributes:true,attributeFilter:['data-flight']});
-     el.ownerDocument.defaultView.setTimeout(()=>{obs.disconnect();resolve(false);},5000);
-    }));
+     el.ownerDocument.defaultView.setTimeout(()=>obs.disconnect(),7000);
+    });
     if(mobile)await gesture.tap({position:point});else await gesture.click({position:point});
-    assert(await secondFlight,'Click/tap did not refocus zone '+id);
+    await frame.locator('#stage[data-test-refocused="true"]').waitFor({timeout:7000}).catch(error=>{
+     throw new Error('Click/tap did not refocus zone '+id+' at '+JSON.stringify(point),{cause:error});
+    });
     await active.waitFor();
     assert.equal(await frame.locator('#factName').textContent(),name);
     if(id===1){
