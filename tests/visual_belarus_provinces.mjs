@@ -1,5 +1,7 @@
 /* Test the Grade 9 layer through the real embedded globe on the Astro home route. */
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const translations={
  ru:['Физико-географические провинции Беларуси','Белорусская Поозерская','Физико-географическая провинция'],
@@ -7,6 +9,8 @@ const translations={
  en:['Physical-geographical provinces of Belarus','Belarusian Lake District','Physical-geographical province']
 };
 export async function auditBelarusProvinces(browser,base,only=null){
+ const evidenceDir=path.resolve('visual-output');
+ await mkdir(evidenceDir,{recursive:true});
  const matrix=[['ru',1365,false],['be',390,false],['en',390,true]];
  assert(!only||matrix.some(([lang])=>lang===only),'Unknown province test locale');
  for(const [lang,width,offline] of matrix.filter(([lang])=>!only||lang===only)){
@@ -56,6 +60,14 @@ export async function auditBelarusProvinces(browser,base,only=null){
     assert(await globe.locator('#selectedCoords').evaluate(node=>node.hidden),'A polygon is not presented as a fixed coordinate');
     assert.equal(await globe.locator('#selected').evaluate(node=>getComputedStyle(node).zIndex),'8');
     await stage.evaluate(el=>new Promise(resolve=>el.ownerDocument.defaultView.requestAnimationFrame(resolve)));
+
+    // Capture the actual physical province and open card, not the oblast map.
+    if(code==='842'){
+     await globe.locator('#factPanel').waitFor({state:'visible'});
+     await page.locator('#geographyGlobe').screenshot({
+      path:path.join(evidenceDir,`grade9_physical_province_${code}_${lang}_${width}${offline?'_offline':''}.png`)
+     });
+    }
 
     // Choose an interior test point far from all catalogue pins. Compute it
     // independently from the loaded source geometry and the expected focus.
