@@ -412,7 +412,8 @@ function renderFact(){
   en:{label:'Urban centre population',when:y=>'mid-'+y,source:'Source'}
  }[lang];
  if(cityPopulation){
-  const value=new Intl.NumberFormat({ru:'ru-RU',be:'be-BY',en:'en-GB'}[lang]).format(cityPopulation);
+  // Chromium builds without Belarusian ICU can silently use US separators.
+  const value=String(cityPopulation).replace(/\B(?=(\d{3})+(?!\d))/g,lang==='en'?',':'\u00a0');
   rows.push([populationWords.label,value+' ('+populationWords.when(G8_DATA.populationReference.year)+')']);
  }
  const factRows=items=>items.map(([key,value])=>'<dt>'+escape(key)+'</dt><dd>'+escape(value)+'</dd>').join('');

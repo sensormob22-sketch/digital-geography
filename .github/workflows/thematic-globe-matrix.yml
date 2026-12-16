@@ -70,6 +70,7 @@ jobs:
           node tests/visual_thematic_acceptance.mjs
           node tests/visual_belarus_protected.mjs
           node tests/visual_grade7_regional_lists.mjs
+          node tests/visual_grade8_population.mjs
       - name: Флаги государств и экономических центров 8 класса
         if: matrix.locale == 'ru' && matrix.width == 1365 && matrix.network == 'online'
         run: node tests/visual_grade8_flags.mjs dist

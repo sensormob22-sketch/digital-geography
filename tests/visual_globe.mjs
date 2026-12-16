@@ -95,7 +95,7 @@ try{
  await open('/globus/index.html?grade=7&lang=ru');
  await page.locator('#stage[data-natural-zones-status="ready"]').waitFor();
  assert.equal(await page.locator('#groups > details[data-id]').count(),9);
- assert.equal(await page.locator('#groups button.place:not([data-obj^="natural-zone-"])').count(),168);
+ assert.equal(await page.locator('#groups button.place[data-obj]:not([data-obj^="natural-zone-"])').count(),168);
  assert.equal(await page.locator('#groups button.place[data-obj^="natural-zone-"]').count(),11);
  assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
  async function expectGrade7TectonicsOff(){
