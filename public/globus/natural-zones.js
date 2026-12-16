@@ -182,40 +182,43 @@ function renderer(doc){
       ctx.putImageData(frame,0,0);key=now;
     }
     out.drawImage(surface,0,0,w,h);
-    out.save();out.font='700 11px system-ui, sans-serif';out.textAlign='center';out.textBaseline='middle';
     const name=data.cards.get(id).text[lang in copy?lang:'ru'].name;
-    const width=Math.min(w-14,out.measureText(name).width+14);
-    const reserved=[[0,0,Math.min(w*.53,220),75],[Math.max(0,w-58),0,58,224],[4,Math.max(0,h-82),Math.min(w*.77,540),82]];
-    const drawn=[];
-    for(const a of anchors){
-      const ax=(a.x+.5)*w/sw,ay=(a.y+.5)*h/sh;
-      const clampX=x=>Math.max(width/2+6,Math.min(w-width/2-6,x));
-      const clampY=y=>Math.max(14,Math.min(h-14,y));
-      const xs=[clampX(ax),clampX(0),clampX(w)];
-      const ys=[clampY(ay),clampY(0),clampY(h)];
-      for(const [rx,ry,rw,rh] of reserved){
-        xs.push(clampX(rx-width/2-4),clampX(rx+rw+width/2+4));
-        ys.push(clampY(ry-14),clampY(ry+rh+14));
+    function drawLabels(){
+      out.save();out.font='700 11px system-ui, sans-serif';out.textAlign='center';out.textBaseline='middle';
+      const width=Math.min(w-14,out.measureText(name).width+14);
+      const reserved=[[0,0,Math.min(w*.53,220),75],[Math.max(0,w-58),0,58,224],[4,Math.max(0,h-82),Math.min(w*.77,540),82]];
+      const drawn=[];
+      for(const a of anchors){
+        const ax=(a.x+.5)*w/sw,ay=(a.y+.5)*h/sh;
+        const clampX=x=>Math.max(width/2+6,Math.min(w-width/2-6,x));
+        const clampY=y=>Math.max(14,Math.min(h-14,y));
+        const xs=[clampX(ax),clampX(0),clampX(w)];
+        const ys=[clampY(ay),clampY(0),clampY(h)];
+        for(const [rx,ry,rw,rh] of reserved){
+          xs.push(clampX(rx-width/2-4),clampX(rx+rw+width/2+4));
+          ys.push(clampY(ry-14),clampY(ry+rh+14));
+        }
+        let best,score=Infinity;
+        for(const x of xs)for(const y of ys){
+          const distance=(x-ax)**2+(y-ay)**2,left=x-width/2,top=y-10;
+          if(distance>=score||reserved.some(([rx,ry,rw,rh])=>left<rx+rw+2&&left+width+2>rx&&top<ry+rh+2&&top+22>ry))continue;
+          best={x,y,left,top};score=distance;
+        }
+        if(!best)continue;
+        const {x,y,left,top}=best;
+        if(ax<left||ax>left+width||ay<top||ay>top+20){
+          out.beginPath();out.moveTo(ax,ay);
+          out.lineTo(Math.max(left,Math.min(left+width,ax)),Math.max(top,Math.min(top+20,ay)));
+          out.strokeStyle='#ffde7a';out.lineWidth=1;out.stroke();
+        }
+        out.beginPath();out.roundRect(left,top,width,20,5);out.fillStyle='#102842f5';out.fill();
+        out.strokeStyle='#ffde7a';out.lineWidth=1;out.stroke();out.fillStyle='#fff';out.fillText(name,x,y,width-10);
+        reserved.push([left,top,width,20]);drawn.push(name);
       }
-      let best,score=Infinity;
-      for(const x of xs)for(const y of ys){
-        const distance=(x-ax)**2+(y-ay)**2,left=x-width/2,top=y-10;
-        if(distance>=score||reserved.some(([rx,ry,rw,rh])=>left<rx+rw+2&&left+width+2>rx&&top<ry+rh+2&&top+22>ry))continue;
-        best={x,y,left,top};score=distance;
-      }
-      if(!best)continue;
-      const {x,y,left,top}=best;
-      if(ax<left||ax>left+width||ay<top||ay>top+20){
-        out.beginPath();out.moveTo(ax,ay);
-        out.lineTo(Math.max(left,Math.min(left+width,ax)),Math.max(top,Math.min(top+20,ay)));
-        out.strokeStyle='#ffde7a';out.lineWidth=1;out.stroke();
-      }
-      out.beginPath();out.roundRect(left,top,width,20,5);out.fillStyle='#102842f5';out.fill();
-      out.strokeStyle='#ffde7a';out.lineWidth=1;out.stroke();out.fillStyle='#fff';out.fillText(name,x,y,width-10);
-      reserved.push([left,top,width,20]);drawn.push(name);
+      out.restore();
+      return drawn;
     }
-    out.restore();
-    return {labels:drawn};
+    return {drawLabels};
   };
 }
 root.GLOBE_NATURAL_ZONES=Object.freeze({load,group,fact,renderer,hitSelected,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors,outlineAndAnchors,zoneCodes});

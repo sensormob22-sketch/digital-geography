@@ -144,7 +144,8 @@ try{
  assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
  await climateToggle.uncheck();
  await page.locator('#climateBeltsControls[data-active="false"]').waitFor();
- assert.equal(await page.locator('#climateBeltsKey').isVisible(),false,'Turning climate belts off must hide their key');
+ assert.equal(await climatePanel.locator('button[data-climate-belt]').count(),13,'The catalogue must keep all belt choices available when the overlay is off');
+ assert(await climatePanel.locator('button[data-climate-belt="1"]').isVisible(),'A belt must remain directly selectable');
  await open('/globus/index.html?grade=8&lang=ru');
  assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
  assert.equal(await page.locator('#groups button.place').count(),161);

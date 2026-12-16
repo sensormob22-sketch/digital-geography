@@ -844,7 +844,6 @@ function drawPoints(){
  stage.dataset.selectedNaturalZone=String(naturalZone||'');
  const zoneFrame=drawNaturalZones?.(over,w,h,zoom,longitude,latitude,naturalZone,lang);
  stage.dataset.naturalZoneVisible=String(Boolean(zoneFrame));
- stage.dataset.naturalZoneLabels=JSON.stringify(zoneFrame?.labels||[]);
  stage.dataset.selectedClimateBelt=chosen?.climateBelt||'';
  VECTOR_MAP.draw?.(over,vectorGeo||geo,project,zoom,mapMode,w,h,camera,activeIntegration);
  const tectonicPass=tectonic?.draw(over,w,h,zoom,longitude,latitude,chosen?.rawName);
@@ -926,7 +925,9 @@ function drawPoints(){
  stage.dataset.tectonicMicroLabels=String(tectonicRecords.filter(r=>r.category==='micro').length);
  stage.dataset.tectonicPlatformLabels=String(tectonicRecords.filter(r=>r.category==='platform').length);
  stage.dataset.tectonicPlatformOutlineLabels=String(tectonicRecords.filter(r=>r.category==='platform-outline').length);
- const activeLabel=chosen&&labelPoint&&!onRail&&!zoneFrame?.labels?.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name):null;
+ const zoneLabels=zoneFrame?.drawLabels()||[];
+ stage.dataset.naturalZoneLabels=JSON.stringify(zoneLabels);
+ const activeLabel=chosen&&labelPoint&&!onRail&&!zoneLabels.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name):null;
  const regionalLabelBoxes=[];
  stage.dataset.belarusTectonicLabels=JSON.stringify(belarusTectonic?.draw(over,project,w,h,chosen?.rawName,
   belarusDeposits?.markerBoxes(project,w,h),regionalLabelBoxes)||[]);
