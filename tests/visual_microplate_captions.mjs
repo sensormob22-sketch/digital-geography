@@ -31,6 +31,8 @@ export async function auditMicroplateCaptions(browser,base,out){
    assert(await page.locator('#tectonic-boundaries').isChecked());
    const stage=page.locator('#stage');
    await page.locator('#stage:not([data-tectonic-major-labels="0"])').waitFor();
+   const selectedRecords=JSON.parse(await stage.getAttribute('data-tectonic-context-labels'));
+   assert.equal(selectedRecords.length,1,'Grade 7 should show only the selected structure label');
    await stage.screenshot({path:path.join(out,'tectonic-labels-'+lang+'-'+width+'-'+Number(offline)+'.png')});
 
    // Aim the real renderer directly at known microplate anchors, regardless

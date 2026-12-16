@@ -295,16 +295,16 @@ function controls(root,getState,redraw,nameOf){
    const active=platforms.find(o=>o.rawName===selected);
    if(active)platformLabel(active);
   }
-  if(enabled.plates)for(const record of contextLabels.major){
+  if(state.grade!==7&&enabled.plates)for(const record of contextLabels.major){
    const mapped=schoolPlates[record.name];
    place(record.id,mapped?nameOf(mapped,langNow):(record.labels[langNow]||record.labels.ru),record.points,
     mapped?names[mapped].color:contextColors.major,'major',mapped);
   }
-  for(const [name] of items)if(names[name].kind==='belts'&&name!==selected)schoolLabel(name);
-  if(enabled.platformLabels)for(const record of platformGeometry)
+  if(state.grade!==7)for(const [name] of items)if(names[name].kind==='belts'&&name!==selected)schoolLabel(name);
+  if(state.grade!==7&&enabled.platformLabels)for(const record of platformGeometry)
    place('platform:'+record.id,record.labels[langNow]||record.labels.ru,record.points,contextColors.platform,'platform-outline');
   // Keep the microplate borders in the boundary layer; omit their map captions.
-  if(enabled.platformLabels)for(const o of platforms)platformLabel(o);
+  if(state.grade!==7&&enabled.platformLabels)for(const o of platforms)platformLabel(o);
   ctx.restore();
   return {n:items.length,level:String(indexFor(zoom)),selected:items.some(([n])=>n===selected)?selected:'',
    labels:records.map(x=>x.text),records};

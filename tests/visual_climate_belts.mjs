@@ -23,7 +23,11 @@ export async function auditClimateBelts(browser,base,out){
    const globe=page.frameLocator('iframe#geographyGlobe'),panel=globe.locator('#climateBeltsPanel');
    const stage=globe.locator('#stage'),toggle=globe.locator('#climateBeltsToggle'),fact=globe.locator('#factPanel');
    await panel.waitFor();assert(!await toggle.isChecked());
-   await panel.locator('summary').click();await toggle.check();
+   await panel.locator('summary').click();
+   assert.equal(await panel.locator('button[data-climate-belt]').count(),13);
+   assert.equal(await panel.evaluate(el=>el.parentElement.id),'groups');
+   await panel.locator('button[data-climate-belt="1"]').click();
+   await globe.locator('#stage[data-selected-climate-belt="1"][data-flight="done"]').waitFor();
    const enabled=globe.locator('#climateBeltsControls[data-active="true"]');
    await enabled.waitFor();
    assert.equal(await enabled.locator('button[data-climate-belt]').count(),13);

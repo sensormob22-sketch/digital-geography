@@ -132,7 +132,7 @@ function draw(ctx,data,w,h,zoom,lon,lat,selected){
     if(!pos){a[i+3]=0;continue;}
     const code=at(data,pos[0],pos[1]),v=rgba[code];
     const active=(code===1?'1':code+(pos[0]>=0?'n':'s'))===selected;
-    a[i]=v>>16;a[i+1]=(v>>8)&255;a[i+2]=v&255;a[i+3]=selected?(active?225:38):168;
+    a[i]=v>>16;a[i+1]=(v>>8)&255;a[i+2]=v&255;a[i+3]=selected?(active?145:26):115;
    }
   }
   bctx.putImageData(frame,0,0);previous=key;
@@ -163,12 +163,12 @@ function controls(root,state,redraw,onSelect,onClear){
   const activeHere=visible();
   if(section)section.hidden=!activeHere;
   root.hidden=!activeHere;
-  if(activeHere&&!label.isConnected)root.append(label,info,status);
+  if(activeHere&&!label.isConnected)root.append(info,label,status);
   else if(!activeHere&&root.childNodes.length)root.replaceChildren();
   if(!activeHere)box.checked=false;
-  info.hidden=!box.checked;
+  info.hidden=false;
   const selection=state().selected;
-  for(const [id,b] of buttons){b.disabled=!data;b.setAttribute('aria-pressed',String(id===selection));}
+  for(const [id,b] of buttons){b.disabled=false;b.setAttribute('aria-pressed',String(id===selection));}
   root.dataset.active=visible()&&box.checked&&data?'true':'false';
   const next=state().lang||'ru',messages=labels[next]||labels.ru;
   status.textContent=failed?messages[3]:'';
@@ -183,26 +183,34 @@ function controls(root,state,redraw,onSelect,onClear){
    key.append(row);
    for(const id of beltIds.filter(v=>Number(v[0])===code)){
    const b=el('button','climate-belt-option'),swatch=el('i','legend-mark');
-   b.type='button';b.dataset.climateBelt=id;b.disabled=!data;
+   b.type='button';b.dataset.climateBelt=id;b.disabled=false;
    b.setAttribute('aria-pressed',String(id===selection));
    swatch.style.backgroundColor=colors[Number(id[0])];swatch.setAttribute('aria-hidden','true');
    b.append(swatch,beltName(id,next));
-   b.addEventListener('click',()=>onSelect(id));
+   b.addEventListener('click',async()=>{if(!box.checked)box.checked=true;await ensureLoaded();if(active())onSelect(id);});
    row.append(b);buttons.set(id,b);
    }
   }
  }
- box.addEventListener('change',async()=>{
+ let task;
+ function ensureLoaded(){
+  if(data)return Promise.resolve();
+  if(task)return task;
+  pending=true;failed=false;sync();
+  task=(async()=>{
+   try{
+    const res=await fetch('./climate-belts.json');
+    if(!res.ok)throw Error('Climate layer '+res.status);
+    data=decode(await res.json());
+   }catch(e){failed=true;box.checked=false;console.warn(e);}
+   finally{task=null;pending=false;sync();redraw();}
+  })();
+  return task;
+ }
+ box.addEventListener('change',()=>{
   if(!box.checked)onClear();
   sync();redraw();
-  if(!box.checked||data||pending)return;
-  pending=true;failed=false;sync();
-  try{
-   const res=await fetch('./climate-belts.json');
-   if(!res.ok)throw Error('Climate layer '+res.status);
-   data=decode(await res.json());
-  }catch(e){failed=true;box.checked=false;console.warn(e);}
-  finally{pending=false;sync();redraw();}
+  if(box.checked)ensureLoaded();
  });
  const active=()=>Boolean(visible()&&box.checked&&data);
  return {sync,latitudeRow(id,language){return latitudeRow(data,id,language);},anchor(id){return active()?anchorFor(data,id):null;},

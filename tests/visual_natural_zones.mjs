@@ -43,6 +43,8 @@ export async function auditNaturalZones(browser,base,out){
     const name=source.cards[id].text[lang].name;
     assert.equal(await frame.locator('#factName').textContent(),name);
     assert.equal(await stage.getAttribute('data-marker-label'),name);
+    const mapLabels=JSON.parse(await stage.getAttribute('data-natural-zone-labels'));
+    assert(mapLabels.length>0&&mapLabels.every(label=>label===name),'Missing or unrelated natural-zone outline label '+id);
     await gesture.scrollIntoViewIfNeeded();
     const point=await gesture.evaluate((el,{id,source})=>{
      const doc=el.ownerDocument,w=doc.defaultView;

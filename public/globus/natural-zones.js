@@ -131,10 +131,43 @@ function hitSelected(x,y,w,h,zoom,lon,lat,selected){
   if(!selected||!data?.anchors.has(selected))return false;
   return pick(data.grid,camera(w,h,zoom,lon,lat),x,y)===selected;
 }
+// Label connected pieces of the actual visible mask rather than repeating
+// a single camera anchor. An edge is emitted only between unlike pixels.
+function outlineAndAnchors(pixels,w,h){
+  const n=w*h,mask=new Uint8Array(n),visited=new Uint8Array(n),queue=new Int32Array(n);
+  for(let i=0;i<n;i++)mask[i]=pixels[i*4+3]>0;
+  const labels=[], minArea=Math.max(84,Math.round(n*.003));
+  for(let i=0;i<n;i++){
+    if(!mask[i])continue;
+    const x=i%w,y=Math.floor(i/w),k=i*4;
+    if((x>0&&!mask[i-1])||(x<w-1&&!mask[i+1])||(y>0&&!mask[i-w])||(y<h-1&&!mask[i+w])){
+      pixels[k]=255;pixels[k+1]=222;pixels[k+2]=122;pixels[k+3]=255;
+    }
+    if(visited[i])continue;
+    visited[i]=1;queue[0]=i;
+    let end=1,sx=0,sy=0;
+    for(let j=0;j<end;j++){
+      const p=queue[j],px=p%w,py=Math.floor(p/w);
+      sx+=px;sy+=py;
+      const push=q=>{if(mask[q]&&!visited[q]){visited[q]=1;queue[end++]=q;}};
+      if(px>0)push(p-1);if(px<w-1)push(p+1);if(py>0)push(p-w);if(py<h-1)push(p+w);
+    }
+    if(end<minArea)continue;
+    let best=i,score=Infinity;const cx=sx/end,cy=sy/end;
+    for(let j=0;j<end;j++){
+      const p=queue[j],px=p%w,py=Math.floor(p/w);
+      const nearEdge=(px<12||px>w-13||py<12||py>h-13)?n:0;
+      const value=(px-cx)**2+(py-cy)**2+nearEdge;
+      if(value<score){score=value;best=p;}
+    }
+    labels.push({x:best%w,y:Math.floor(best/w),area:end});
+  }
+  return labels.sort((a,b)=>b.area-a.area);
+}
 function renderer(doc){
   const surface=doc.createElement('canvas'), ctx=surface.getContext('2d');
-  let frame,key=null;
-  return function draw(out,w,h,zoom,lon,lat,id){
+  let frame,key=null,anchors=[];
+  return function draw(out,w,h,zoom,lon,lat,id,lang='ru'){
     if(!ctx||!data?.anchors.has(id)||!w||!h)return false;
     const cam=camera(w,h,zoom,lon,lat);
     if(!cam)return false;
@@ -145,11 +178,29 @@ function renderer(doc){
     const now=[w,h,zoom,lon,lat,id].join('/');
     if(now!==key){
       renderZoneColors(data.grid,frame.data,sw,sh,w,h,cam,id);
+      anchors=outlineAndAnchors(frame.data,sw,sh);
       ctx.putImageData(frame,0,0);key=now;
     }
     out.drawImage(surface,0,0,w,h);
-    return true;
+    out.save();out.font='700 11px system-ui, sans-serif';out.textAlign='center';out.textBaseline='middle';
+    const name=data.cards.get(id).text[lang in copy?lang:'ru'].name;
+    const width=Math.min(w-14,out.measureText(name).width+14);
+    const reserved=[[0,0,Math.min(w*.53,220),75],[Math.max(0,w-58),0,58,224],[4,Math.max(0,h-82),Math.min(w*.77,540),82]];
+    const drawn=[];
+    for(const a of anchors){
+      const x=Math.max(width/2+6,Math.min(w-width/2-6,(a.x+.5)*w/sw));
+      const y=Math.max(14,Math.min(h-14,(a.y+.5)*h/sh));
+      for(const delta of [0,-15,15,-30,30]){
+        const py=y+delta,left=x-width/2,top=py-10;
+        if(top<3||top+20>h-3||reserved.some(([ax,ay,aw,ah])=>left<ax+aw+2&&left+width+2>ax&&top<ay+ah+2&&top+22>ay))continue;
+        out.beginPath();out.roundRect(left,top,width,20,5);out.fillStyle='#102842f5';out.fill();
+        out.strokeStyle='#ffde7a';out.lineWidth=1;out.stroke();out.fillStyle='#fff';out.fillText(name,x,py,width-10);
+        reserved.push([left,top,width,20]);drawn.push(name);break;
+      }
+    }
+    out.restore();
+    return {labels:drawn};
   };
 }
-root.GLOBE_NATURAL_ZONES=Object.freeze({load,group,fact,renderer,hitSelected,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors,zoneCodes});
+root.GLOBE_NATURAL_ZONES=Object.freeze({load,group,fact,renderer,hitSelected,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors,outlineAndAnchors,zoneCodes});
 })(typeof window==='undefined'?globalThis:window);

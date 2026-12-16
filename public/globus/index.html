@@ -32,7 +32,7 @@
 .search-wrap{padding:7px 14px 10px}.search-wrap input{width:100%;border-radius:12px;border:1px solid #e0d8f0;background:#faf9ff;padding:11px 13px;font-size:13px;outline:0}
 .groups{min-height:0;overflow:auto;flex:1;padding:0 9px 13px;overscroll-behavior:contain}
 .group{border:1px solid #e9e5f1;border-radius:13px;margin-bottom:8px;overflow:hidden}.group summary{list-style:none;cursor:pointer;background:#f7f4ff;color:#403368;font-weight:830;padding:12px;display:flex;align-items:center;gap:10px;font-size:13px}.group summary::-webkit-details-marker{display:none}.group summary:after{content:"⌄";color:#7f63d4;font-size:16px}.group[open] summary:after{content:"⌃"}
-.group ul{list-style:none;padding:5px;margin:0}.place{display:flex;align-items:center;text-align:left;gap:9px;padding:9px;border:0;background:none;border-radius:10px;width:100%;color:#322d4e}.place:hover,.place.active{background:#ede7ff}.dot{width:9px;height:9px;border-radius:50%;background:#14a6a5;flex:none;box-shadow:0 0 0 3px #14a6a51d}
+.regional-section>summary{font-size:.87em;padding:8px 12px}.regional-section{margin:4px 7px;border-radius:8px;overflow:hidden}.group ul{list-style:none;padding:5px;margin:0}.place{display:flex;align-items:center;text-align:left;gap:9px;padding:9px;border:0;background:none;border-radius:10px;width:100%;color:#322d4e}.place:hover,.place.active{background:#ede7ff}.dot{width:9px;height:9px;border-radius:50%;background:#14a6a5;flex:none;box-shadow:0 0 0 3px #14a6a51d}
 .place strong{display:block;font-size:13px}.place small{display:block;font-size:11px;margin-top:2px;color:#827693}
 .empty{color:#8b7a9b;padding:20px;text-align:center;font-size:13px}
 .disclaimer{border-top:1px solid #eee8fa;background:#f9f7ff;color:#736983;margin:0;padding:9px 13px;font-size:11px;line-height:1.45;max-height:63px;overflow-y:auto;scrollbar-width:thin}
@@ -203,7 +203,7 @@ body.geo-no-scroll{overflow:hidden}
 <div class="selected" id="selected" hidden><small id="selectedKind"></small><strong id="selectedName"></strong><span id="selectedCoords"></span><span class="selected-detail" id="selectedDetail" hidden></span></div><div class="hint" id="hint">⇄ Вращение · +/− Масштаб</div><div class="status" id="status">Загрузка глобуса…</div><a id="transsibCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
 </section>
 <aside class="sidebar-content" id="globeSidebar"><section class="panel" aria-label="Список географических объектов"><div class="panel-head"><h2 id="objectsTitle">Объекты на карте</h2></div>
-<div class="search-wrap"><input type="search" id="search" placeholder="Поиск географического объекта" aria-label="Поиск географического объекта"></div><select id="grade8Filter" hidden></select><div class="groups" id="groups"></div><p class="disclaimer" id="disclaimer"></p></section>
+<div class="search-wrap"><input type="search" id="search" placeholder="Поиск географического объекта" aria-label="Поиск географического объекта"></div><select id="grade8Filter" hidden></select><div class="groups" id="groups"></div><p class="disclaimer" id="disclaimer" hidden></p></section>
 <section class="fact-card" id="factPanel" aria-label="Справка по объекту" hidden>
 <div class="fact-top"><span class="fact-avatar" id="factIcon" aria-hidden="true">🌍</span>
 <div class="fact-title"><small id="factHeading">Справка по объекту</small><h2 id="factName"></h2><p id="factKind"></p></div><button type="button" class="fact-close" id="factClose" aria-label="Закрыть справку">×</button></div>
@@ -211,7 +211,7 @@ body.geo-no-scroll{overflow:hidden}
 </section>
 <details class="feature-legend geo-disclosure" id="graticulePanel" hidden><summary>Точки и линии градусной сети</summary>
 <ul id="graticuleGroups"></ul></details>
-<details class="feature-legend geo-disclosure" id="climateBeltsPanel" hidden><summary id="climateBeltsTitle">Климатические пояса</summary><div class="map-legend" id="climateBeltsControls" hidden></div></details>
+<details class="group geo-disclosure" id="climateBeltsPanel" hidden><summary id="climateBeltsTitle">Климатические пояса</summary><div class="map-legend" id="climateBeltsControls" hidden></div></details>
 <div class="map-legend deposit-panel" id="belarusDepositsControls" hidden></div>
 <details class="feature-legend geo-disclosure" id="legendPanel"><summary id="legendTitle">Условные обозначения</summary><div class="map-legend" id="mapLegend" aria-live="polite"></div><div class="map-legend" id="tectonicControls" hidden></div><div class="map-legend" id="belarusTectonicControls" hidden></div><div class="map-legend" id="belarusLayersControls" hidden></div><div class="map-legend" id="belarusProvincesControls" hidden></div></details>
 </aside>
@@ -496,10 +496,25 @@ function renderFact(){
  }
  $('factFootnote').textContent=province||approvedProtectedOutline?'':osmOutline?.quality==='osm'&&osmOutline.source?({ru:'Картографический контур OpenStreetMap, не юридическая граница.',be:'Картаграфічны контур OpenStreetMap, не юрыдычная мяжа.',en:'OpenStreetMap outline, not a legal boundary.'}[lang]):regionWords?BY_TECTONIC.note(lang,belarusTectonic?.hasOutline(chosen.rawName)):country8?words.countryNote:country?country.note:city?d.cityPopulationNote:urban?urban.note+' '+d.urbanNote:'';
 }
+const grade7RegionNames=new Set(['Африка','Австралия и Океания','Южная Америка','Северная Америка','Евразия','Антарктида']);
+const grade7Sections={
+ ru:['Географическое положение','Тектоническое строение и рельеф','Внутренние воды','Научные станции'],
+ be:['Геаграфічнае становішча','Тэктанічная будова і рэльеф','Унутраныя воды','Навуковыя станцыі'],
+ en:['Geographical position','Tectonic structure and relief','Inland waters','Research stations']
+};
+function grade7Section(type){
+ if(/станция/i.test(type))return 3;
+ if(/^(Река|Озеро|Группа озёр|Подлёдное озеро|Море-озеро|Водопад|Канал|Ледник|Шельфовый ледник)$/.test(type))return 2;
+ if(/^(Мыс|Море|Пролив|Залив|Течение|Риф)$/.test(type))return 0;
+ return 1;
+}
 function compileGroups(){
  const catalog=PROGRAM[grade]||RAW[grade]||[];
  groups=catalog.map((v,i)=>({id:i,name:TR.group(v[0].split('|')[0],v[0].split('|')[1],lang),objects:v[1].split(';').map((s,j)=>{const p=s.split('|');return {id:i+'-'+j,rawName:p[0],rawType:p[3],name:TR.name(p[0],lang),lat:+p[1],lon:+p[2],type:TR.type(p[3],lang),info:TR.detail(p[4]||'',lang),infoCode:p[4]||'',integrationKey:p[5]||null,group:i}})}));
- if(grade===7&&naturalZones){const group=naturalZones.group(groups.length,lang);if(group.objects.length)groups.push(group);}
+ if(grade===7)for(const g of groups)if(grade7RegionNames.has(catalog[g.id][0].split('|')[0])){
+  g.regionalSections=grade7Sections[lang].slice(0,catalog[g.id][0].startsWith('Антарктида|')?4:3);
+ }
+ if(grade===7&&naturalZones){const group=naturalZones.group(groups.length,lang);if(group.objects.length)groups.splice(1,0,group);}
  if(grade===9&&BY_PROVINCES.group){const provinceGroup=BY_PROVINCES.group(groups.length,lang);if(provinceGroup.objects.length)groups.push(provinceGroup);}
 }
 function all(){return groups.flatMap(g=>g.objects)}
@@ -544,6 +559,7 @@ function loadNaturalZones(){
   zoneDataState='unavailable';$('stage').dataset.naturalZonesStatus=zoneDataState;console.warn(error);
  });
 }
+const legendHomeNext=$('graticulePanel');
 function labels(){
  loadNaturalZones();
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
@@ -555,8 +571,9 @@ function labels(){
   en:{source:'Teacher-provided list · approximate populations',note:'Population figures are from the provided teaching list, not the official UN 2025 ranking. Under the UN methodology Jakarta, Dhaka and Tokyo lead. Megalopolises are marked by approximate classroom outlines.'}
  }[lang];
  $('source').textContent=grade===11?userLabels.source:(grade<=9?t(11):t(12))+(grade<=9?' · VI–IX':' · X–XI');
- $('disclaimer').hidden=grade===9;
- $('disclaimer').textContent=grade===11?t(13)+' '+userLabels.note:t(13)+(grade>=10?' '+t(14):'');
+ $('disclaimer').textContent=t(13);
+ if(grade===6||grade===7)$('globeSidebar').append($('legendPanel'));
+ else if(legendHomeNext?.parentElement===$('globeSidebar'))$('globeSidebar').insertBefore($('legendPanel'),legendHomeNext);
  $('gradeButtons').innerHTML=[6,7,8,9,10,11].map(n=>'<button data-grade="'+n+'" class="grade '+(n===grade?'active':'')+'" aria-pressed="'+(n===grade)+'">'+n+' '+t(3)+'</button>').join('');
  
  const select=$('grade8Filter');select.hidden=grade!==8;
@@ -640,10 +657,26 @@ function selectedLabel(){
  $('selectedCoords').textContent=chosen.graticule?grid.coordinates(chosen.graticule,lang):province?'':Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
 }
 function renderList(){
+ const climatePanel=$('climateBeltsPanel');
+ const list=$('groups');
+ if(climatePanel.parentNode===list)list.after(climatePanel);
  const hits=visible();
  const shown=groups.map(g=>({...g,objects:g.objects.filter(o=>hits.includes(o))})).filter(g=>g.objects.length);
  if(!shown.length){$('groups').innerHTML='<p class="empty">'+t(10)+'</p>';return}
- $('groups').innerHTML=shown.map(g=>'<details class="group geo-disclosure" data-id="'+g.id+'" '+(g.id===openGroup?'open':'')+'><summary>'+escape(g.name)+'</summary><ul>'+g.objects.map(o=>'<li><button class="place '+(chosen?.id===o.id?'active':'')+(AREAS.get?.(o.rawName)?' has-contour '+AREAS.get(o.rawName).kind+'-contour':'')+'"'+(grade===8&&G8.type?.(o.rawType)?' data-grade8-kind="'+G8.type(o.rawType)+'" style="--g8-marker:'+G8.colors(G8.type(o.rawType))+'"':'')+' data-obj="'+o.id+'"><span class="dot"></span><span><strong>'+escape(o.name)+'</strong><small>'+escape(o.type)+'</small></span></button></li>').join('')+'</ul></details>').join('');
+ const place=o=>'<li><button class="place '+(chosen?.id===o.id?'active':'')+(AREAS.get?.(o.rawName)?' has-contour '+AREAS.get(o.rawName).kind+'-contour':'')+'"'+(grade===8&&G8.type?.(o.rawType)?' data-grade8-kind="'+G8.type(o.rawType)+'" style="--g8-marker:'+G8.colors(G8.type(o.rawType))+'"':'')+' data-obj="'+o.id+'"><span class="dot"></span><span><strong>'+escape(o.name)+'</strong><small>'+escape(o.type)+'</small></span></button></li>';
+ const itemList=objects=>'<ul>'+objects.map(place).join('')+'</ul>';
+ $('groups').innerHTML=shown.map(g=>{
+  const content=g.regionalSections?g.regionalSections.map((name,i)=>{
+   const items=g.objects.filter(o=>grade7Section(o.rawType)===i);
+   return items.length||!filter?'<details class="regional-section" data-region-section="'+i+'" open><summary>'+escape(name)+'</summary>'+itemList(items)+'</details>':'';
+  }).join(''):itemList(g.objects);
+  return '<details class="group geo-disclosure" data-id="'+g.id+'" '+(g.id===openGroup||grade===7&&filter?'open':'')+'><summary>'+escape(g.name)+'</summary>'+content+'</details>';
+ }).join('');
+ if(grade===7){
+  const zoneId=groups.find(g=>g.objects.some(o=>o.naturalZone))?.id;
+  const anchor=list.querySelector('details[data-id="'+zoneId+'"]')||list.querySelector('details[data-id="0"]');
+  if(anchor)anchor.after(climatePanel);else list.prepend(climatePanel);
+ }
 }
 const wrap=n=>Math.atan2(Math.sin(n),Math.cos(n));
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -790,7 +823,9 @@ function drawPoints(){
  if(!chosen?.naturalZone)climateBelts?.draw(over,w,h,zoom,longitude,latitude);
  const naturalZone=grade===7&&mapMode==='physical'&&chosen?.naturalZone||0;
  stage.dataset.selectedNaturalZone=String(naturalZone||'');
- stage.dataset.naturalZoneVisible=drawNaturalZones?.(over,w,h,zoom,longitude,latitude,naturalZone)?'true':'false';
+ const zoneFrame=drawNaturalZones?.(over,w,h,zoom,longitude,latitude,naturalZone,lang);
+ stage.dataset.naturalZoneVisible=String(Boolean(zoneFrame));
+ stage.dataset.naturalZoneLabels=JSON.stringify(zoneFrame?.labels||[]);
  stage.dataset.selectedClimateBelt=chosen?.climateBelt||'';
  VECTOR_MAP.draw?.(over,vectorGeo||geo,project,zoom,mapMode,w,h,camera,activeIntegration);
  const tectonicPass=tectonic?.draw(over,w,h,zoom,longitude,latitude,chosen?.rawName);
@@ -813,10 +848,11 @@ function drawPoints(){
  }
  // Prefer confirmed real lake borders to schematic ellipses.
  // Never superimpose a second outline over a matched watercourse/lake.
- if(!belarusLayers||belarusLayers.includes(chosen)){
-  if(!(chosen&&activeWater))AREA_RENDER.draw?.(over,visibleMap(),chosen,AREAS,project,zoom,mapMode);
- }
-
+ const selectedOutline=(!belarusLayers||belarusLayers.includes(chosen))&&!(chosen&&activeWater)
+  ?AREA_RENDER.draw?.(over,visibleMap(),chosen,AREAS,project,zoom,mapMode):null;
+ const schematicOutline=selectedOutline?.quality==='schematic'&&['natural','urban'].includes(selectedOutline.kind);
+ const hideNotice=!(schematicOutline||stage.dataset.naturalZoneVisible==='true');
+ if($('disclaimer').hidden!==hideNotice)$('disclaimer').hidden=hideNotice;
  const gridFrame=graticule?.draw(over,project,w,h);
  stage.dataset.graticuleVisible=String(Boolean(gridFrame));
  stage.dataset.selectedGraticule=chosen?.graticule?.id||'';
@@ -871,7 +907,7 @@ function drawPoints(){
  stage.dataset.tectonicMicroLabels=String(tectonicRecords.filter(r=>r.category==='micro').length);
  stage.dataset.tectonicPlatformLabels=String(tectonicRecords.filter(r=>r.category==='platform').length);
  stage.dataset.tectonicPlatformOutlineLabels=String(tectonicRecords.filter(r=>r.category==='platform-outline').length);
- if(chosen&&labelPoint&&!onRail&&!tectonicRecords.some(r=>r.rawName===chosen.rawName))drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name);
+ if(chosen&&labelPoint&&!onRail&&!zoneFrame?.labels?.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName))drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name);
  const regionalLabelBoxes=[];
  stage.dataset.belarusTectonicLabels=JSON.stringify(belarusTectonic?.draw(over,project,w,h,chosen?.rawName,
   belarusDeposits?.markerBoxes(project,w,h),regionalLabelBoxes)||[]);
@@ -1232,9 +1268,9 @@ window.addEventListener('storage',e=>{if(e.key==='geo_site_lang'&&['ru','be','en
 window.addEventListener('pageshow',()=>{try{const saved=localStorage.getItem('geo_site_lang');if(['ru','be','en'].includes(saved)&&saved!==lang){lang=saved;const old=chosen?.id,belt=chosen?.climateBelt,gridId=chosen?.graticule?.id;compileGroups();chosen=gridId?graticuleObject(gridId):belt?climateObject(belt):all().find(o=>o.id===old)||null;labels();redraw()}}catch(e){}});
 $('groups').addEventListener('click',e=>{const b=e.target.closest('[data-obj]');if(b){const item=all().find(v=>v.id===b.dataset.obj);if(item)choose(item)}});
 $('groups').addEventListener('toggle',e=>{
- if(!e.target.matches('.group')||!e.target.open)return;
+ if(!e.target.matches('.group[data-id]')||!e.target.open||grade===7&&filter)return;
  openGroup=+e.target.dataset.id;
- for(const other of $('groups').querySelectorAll('details.group'))if(other!==e.target&&other.open)other.open=false;
+ for(const other of $('groups').querySelectorAll('details.group[data-id]'))if(other!==e.target&&other.open)other.open=false;
  redraw();
 },true);
 $('search').addEventListener('input',e=>{filter=e.target.value.trim();renderList();redraw()});

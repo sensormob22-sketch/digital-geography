@@ -522,7 +522,7 @@ const groupEn=`
 Гидросфера — океанические течения|Hydrosphere — ocean currents
 Гидросфера — подземные воды|Hydrosphere — groundwater
 Гидросфера — водопады, ледники и болота|Hydrosphere — waterfalls, glaciers and wetlands
-Тектоническое строение|Tectonic structure
+Тектоническое строение Земли|Tectonic structure of Earth
 Африка|Africa
 Мировой океан|World Ocean
 Австралия и Океания|Australia and Oceania

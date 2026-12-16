@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import '../public/globus/natural-zones.js';
-const {zoneCodes,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors}=globalThis.GLOBE_NATURAL_ZONES;
+const {zoneCodes,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors,outlineAndAnchors}=globalThis.GLOBE_NATURAL_ZONES;
 
 const data=JSON.parse(readFileSync(new URL('../public/globus/natural-zones.json',import.meta.url)));
 const {grid,anchors,cards}=decodeZoneGrid(data);
@@ -28,6 +28,18 @@ assert.equal(zoneAt(grid,0,-145),0);
 const pix=new Uint8ClampedArray(1*1*4);
 renderZoneColors(grid,pix,1,1,100,100,camera(100,100,1,-145*Math.PI/180,0),0);
 assert.equal(pix[3],0);
+const maskWidth=60,maskHeight=40;
+const splitMask=new Uint8ClampedArray(maskWidth*maskHeight*4);
+const alpha=(x,y)=>(y*maskWidth+x)*4+3;
+for(let y=10;y<25;y++)for(const [a,b] of [[6,20],[35,52]])
+ for(let x=a;x<b;x++)splitMask[alpha(x,y)]=185;
+splitMask[alpha(29,31)]=185;
+const areas=outlineAndAnchors(splitMask,maskWidth,maskHeight);
+assert.deepEqual(areas.map(({area})=>area),[255,210]);
+assert(areas.every(({x,y})=>splitMask[alpha(x,y)]===185));
+assert.equal(splitMask[alpha(6,14)],255,'actual outer boundary');
+assert.equal(splitMask[alpha(10,14)],185,'no interior seam');
+assert.equal(splitMask[alpha(28,14)],0,'no outline across separate areas');
 for(const change of [
  x=>{x.rows[0][1]=0;},x=>{x.rows[0].push(1,2);},
  x=>{x.rows[0][0]=12;},x=>{x.rows[0].pop();},
