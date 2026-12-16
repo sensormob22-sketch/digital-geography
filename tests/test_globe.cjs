@@ -437,6 +437,17 @@ assert.deepEqual(countryRows.map(o=>o.rawName).sort((a,b)=>a.localeCompare(b,'ru
 assert(countryRows.every(o=>o.group==='Государства'&&mapFor(o)==='political'));
 const {countries:g8Countries,cities:g8Cities}=window.GLOBE_GRADE8_DATA;
 assert.equal(Object.keys(g8Cities).length,52);
+const {economicPopulation:g8Pop,populationReference:g8PopRef}=window.GLOBE_GRADE8_DATA;
+const econ8=[...g8Rows.values()].filter(o=>o.t==='Экономический центр').map(o=>o.name).sort();
+assert.deepEqual(Object.keys(g8Pop).sort(),econ8,'Grade 8 population must cover only all economic centres');
+assert.equal(econ8.length,13);
+assert.equal(g8PopRef.year,2025);
+assert.match(g8PopRef.source,/^https:\/\/population\.un\.org\/.*F21.*\.xlsx$/);
+assert.equal(g8Pop['Мумбаи'],20203056);
+assert.equal(g8Pop['Александрия'],7266957);
+assert.equal(g8Pop['Торонто'],5494431);
+assert(econ8.every(name=>Number.isSafeInteger(g8Pop[name])&&g8Pop[name]>0));
+
 assert.equal(Object.keys(g8Countries).length,41);
 const sw8=fs.readFileSync(path.resolve(root,'../sw.js'),'utf8');
 for(const [name,state] of Object.entries(g8Countries)){

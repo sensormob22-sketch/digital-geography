@@ -155,6 +155,12 @@ try{
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.grade8Labels).includes('Буэнос-Айрес'));
  await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').click();
  await page.locator('#factName').filter({hasText:'Буэнос-Айрес'}).waitFor({timeout:15000});
+ assert.equal(await page.locator('#factMeta').getByText('Население городской зоны',{exact:true}).count(),0);
+ await page.locator('#grade8Filter').selectOption('all');
+ await choose('Мумбаи');
+ const populationRow=page.locator('#factMeta dd').filter({hasText:/20\s203\s056/});
+ assert.match(await populationRow.innerText(),/середина 2025 г\./);
+ assert.match(await populationRow.getByRole('link',{name:'Источник'}).getAttribute('href'),/F21.*\.xlsx$/);
  await page.locator('#grade8Filter').selectOption('industry');
  await choose('Транссибирская железнодорожная магистраль');
  await page.locator('#stage[data-rail-line="visible"]').waitFor({timeout:15000});

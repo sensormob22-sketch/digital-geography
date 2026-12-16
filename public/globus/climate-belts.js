@@ -168,7 +168,7 @@ function controls(root,state,redraw,onSelect,onClear){
   if(!activeHere)box.checked=false;
   info.hidden=false;
   const selection=state().selected;
-  for(const [id,b] of buttons){b.disabled=false;b.setAttribute('aria-pressed',String(id===selection));}
+  for(const [id,b] of buttons){b.classList.toggle('active',id===selection);b.setAttribute('aria-pressed',String(id===selection));}
   root.dataset.active=visible()&&box.checked&&data?'true':'false';
   const next=state().lang||'ru',messages=labels[next]||labels.ru;
   status.textContent=failed?messages[3]:'';
@@ -182,8 +182,8 @@ function controls(root,state,redraw,onSelect,onClear){
    const row=el('div','legend-row climate-belt-pair');
    key.append(row);
    for(const id of beltIds.filter(v=>Number(v[0])===code)){
-   const b=el('button','climate-belt-option'),swatch=el('i','legend-mark');
-   b.type='button';b.dataset.climateBelt=id;b.disabled=false;
+   const b=el('button','place climate-belt-option'),swatch=el('i','legend-mark');
+   b.type='button';b.dataset.climateBelt=id;b.classList.toggle('active',id===selection);
    b.setAttribute('aria-pressed',String(id===selection));
    swatch.style.backgroundColor=colors[Number(id[0])];swatch.setAttribute('aria-hidden','true');
    b.append(swatch,beltName(id,next));
