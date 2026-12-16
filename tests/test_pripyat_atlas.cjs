@@ -23,5 +23,7 @@ vmctx.grade=7;
 assert.equal(vmctx.exports.get('Припятский').quality,'baseline');
 assert(html.includes('src="./belarus-pripyat-atlas.js"'));
 assert(fs.readFileSync('public/sw.js','utf8').includes("'globus/belarus-pripyat-atlas.js'"));
-assert(html.includes("osmOutline?.quality==='atlas'?'':"));
+assert(html.includes("const approvedProtectedOutline=osmOutline?.quality==='atlas'||osmOutline?.quality==='ramsar';"));
+assert(html.includes("if(approvedProtectedOutline&&osmOutline.source)"));
+assert(html.includes("factFootnote').textContent=province||approvedProtectedOutline?'':"));
 console.log('Припятский: 130 unique vertices, Grade 9 selection, no non-Grade-9 override, local cache manifest OK');
