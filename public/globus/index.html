@@ -783,7 +783,7 @@ function choose(o){
    index++;phaseStart=null;
    if(index===segments.length){
     zoom=end.zoom;longitude=wrap(end.lon);latitude=end.lat;
-    flight=null;flightFrame=0;stage.dataset.flight='done';stage.dataset.flightHistory+='→done';redraw();
+    flight=null;flightFrame=0;stage.dataset.flight=o.naturalZone?'settling':'done';stage.dataset.flightHistory+='→done';redraw();
     return;
    }
   }
@@ -994,6 +994,8 @@ function draw(){
   }ctx.restore()}
  }
  drawPoints();drawFocus();
+ // A zone has reached its destination only after the final outlines and labels are painted.
+ if($('stage').dataset.flight==='settling')$('stage').dataset.flight='done';
 }
 function resize(){
  const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;
