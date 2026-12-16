@@ -243,9 +243,11 @@ const schoolOutlines=tect.decodeSchoolPlatforms(platformRaw);
 assert.equal(schoolOutlines.size,8);
 const northAmericanPlatform=schoolOutlines.get('Северо-Американская платформа');
 assert(geo.geoContains(northAmericanPlatform.geometry,[-110,56]));
-assert(!geo.geoContains(northAmericanPlatform.geometry,[-42,68]));
+assert(geo.geoContains(northAmericanPlatform.geometry,[-42,68]));
+assert(geo.geoContains(northAmericanPlatform.geometry,[-45,80]));
+assert(!geo.geoContains(northAmericanPlatform.geometry,[-55,64]));
 assert(!geo.geoContains(northAmericanPlatform.geometry,[-120,38]));
-assert(northAmericanPlatform.source.scopeText.en.includes('excluding Greenland'));
+assert(northAmericanPlatform.source.scopeText.en.includes('includes Greenland'));
 for(const [name,outline] of schoolOutlines){
  assert(rows7.has(name)&&platformRefs.has(name));
  assert(outline.points.every(q=>geo.geoContains(outline.geometry,q)));
