@@ -154,6 +154,12 @@ body.geo-no-scroll{overflow:hidden}
 #globeSidebar:has(#graticulePanel[open]) .panel{flex:none;max-height:40%}
 #graticulePanel{flex:none;min-width:0}
 .stage[data-selected-graticule]:not([data-selected-graticule=""]) #hint{visibility:hidden}
+@media(max-width:350px){
+ #selected[data-graticule="true"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding:7px 10px}
+ #selected[data-graticule="true"] #selectedKind{grid-column:1;grid-row:1;line-height:1.2}
+ #selected[data-graticule="true"] #selectedCoords{grid-column:2;grid-row:1;line-height:1.2}
+ #selected[data-graticule="true"] #selectedName{grid-column:1/-1;grid-row:2;margin:0;font-size:15px;line-height:1.16}
+}
 #grade6MapModeToggle{flex:none;cursor:pointer;text-align:start;padding:9px 14px;font:inherit;font-size:12px;font-weight:700;color:#44346d}
 [data-theme=dark] #grade6MapModeToggle{color:#f6edff}
 #graticulePanel .map-legend{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:none;overflow-wrap:anywhere}
@@ -639,7 +645,7 @@ function renderThematicFact(){
  }
 }
 function selectedLabel(){
- $('selected').hidden=!chosen;$('hint').classList.toggle('up',!!chosen);
+ $('selected').hidden=!chosen;$('selected').dataset.graticule=String(Boolean(chosen?.graticule));$('hint').classList.toggle('up',!!chosen);
  if(!chosen)return;
  $('selectedDetail').hidden=!chosen.info;$('selectedDetail').textContent=chosen.info;
  $('selectedKind').textContent=chosen.type;$('selectedName').textContent=chosen.name;
@@ -654,6 +660,11 @@ function renderList(){
 }
 const wrap=n=>Math.atan2(Math.sin(n),Math.cos(n));
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+function clampGestureLatitude(value){
+ const polarFocus=grade===6&&mapMode==='physical'&&chosen?.graticule;
+ const limit=polarFocus?Math.PI/2:1.45;
+ return clamp(value,-limit,limit);
+}
 function project(phi,lambda){
  const d=wrap(lambda-longitude),c=Math.cos(phi),vis=Math.sin(latitude)*Math.sin(phi)+Math.cos(latitude)*c*Math.cos(d);
  const rr=Math.min(w,h)*.445*zoom;
@@ -1145,7 +1156,7 @@ gesture.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.dist=Math.hypot(dx,dy);
  const r=Math.max(90,Math.min(w,h)*.445*zoom);
- longitude=drag.lon-dx/r*.8;latitude=clamp(drag.lat+dy/r*.7,-1.45,1.45);redraw();
+ longitude=drag.lon-dx/r*.8;latitude=clampGestureLatitude(drag.lat+dy/r*.7);redraw();
 });
 function pointerFinish(e,cancel=false){
  if(!pointers.has(e.pointerId))return;
@@ -1215,7 +1226,7 @@ function applyManualZoom(value){
  redraw();
 }
 gesture.addEventListener('wheel',e=>{e.preventDefault();applyManualZoom(zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
-gesture.addEventListener('keydown',e=>{const d=.13;if(e.key==='ArrowLeft')longitude-=d;else if(e.key==='ArrowRight')longitude+=d;else if(e.key==='ArrowUp')latitude=clamp(latitude+d,-1.45,1.45);else if(e.key==='ArrowDown')latitude=clamp(latitude-d,-1.45,1.45);else return;e.preventDefault();userMoved=true;cancelTravel();redraw()});
+gesture.addEventListener('keydown',e=>{const d=.13;if(e.key==='ArrowLeft')longitude-=d;else if(e.key==='ArrowRight')longitude+=d;else if(e.key==='ArrowUp')latitude=clampGestureLatitude(latitude+d);else if(e.key==='ArrowDown')latitude=clampGestureLatitude(latitude-d);else return;e.preventDefault();userMoved=true;cancelTravel();redraw()});
 $('plus').onclick=()=>applyManualZoom(zoom*1.35);
 $('minus').onclick=()=>applyManualZoom(zoom/1.35);
 $('reset').onclick=()=>{

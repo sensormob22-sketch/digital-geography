@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 import '../public/globus/graticule.js';
 const g=globalThis.GLOBE_GRATICULE;
+const evidence=new Set(['parallel-0','meridian-0','parallel-30n','north-tropic','north-pole','south-pole','equator-90w']);
 const headings={ru:'Точки и линии градусной сети',be:'Пункты і лініі градуснай сеткі',en:'Graticule points and lines'};
 const basemap={ru:'Физический глобус',be:'Фізічны глобус',en:'Physical globe'};
 export async function auditGraticule(browser,base,out){
@@ -32,6 +33,8 @@ export async function auditGraticule(browser,base,out){
    await hit(panel.locator(':scope > summary'));
    assert(!await toggle.isChecked());
    await hit(toggle);await idle(true);
+   await gesture.scrollIntoViewIfNeeded();
+   await stage.screenshot({path:join(out,'graticule-'+lang+'-'+width+'-'+Number(offline)+'-overview.png')});
    await hit(toggle);await idle(false);
    const groups=panel.locator('.graticule-group');
    assert.deepEqual(await groups.evaluateAll(nodes=>nodes.map(el=>el.querySelectorAll('button').length)),[15,24,6]);
@@ -76,12 +79,17 @@ export async function auditGraticule(browser,base,out){
     assert(drawn.gold>(drawn.point?22:220),'Highlight not drawn: '+entry.id+' '+JSON.stringify(drawn));
     assert(drawn.margin>=6,'Clipped painted highlight: '+entry.id+' '+JSON.stringify(drawn));
     if(drawn.point)assert(drawn.zoom>=1.6&&drawn.centreError<3,'Point was not magnified and centered: '+entry.id);
-    if(['north-tropic','south-pole'].includes(entry.id)){
+    if(evidence.has(entry.id)){
      await gesture.scrollIntoViewIfNeeded();
      await stage.screenshot({path:join(out,'graticule-'+lang+'-'+width+'-'+Number(offline)+'-'+entry.id+'.png')});
     }
     n++;
    }
+   await hit(select('north-pole'));await active('north-pole');
+   const poleTop=await mapLabel.evaluate(el=>el.style.top);
+   await gesture.press('ArrowUp');
+   await stage.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.equal(await mapLabel.evaluate(el=>el.style.top),poleTop,'Outward rotation moved camera away from a focused pole');
    await hit(select('parallel-0'));await active('parallel-0');
    await hit(frame.locator('#factClose'));await idle(true);assert(!await mapLabel.isVisible());
    await gesture.scrollIntoViewIfNeeded();
@@ -93,7 +101,47 @@ export async function auditGraticule(browser,base,out){
    await gesture.scrollIntoViewIfNeeded();
    const centre=await gesture.evaluate(el=>({x:el.clientWidth/2,y:el.clientHeight/2}));
    await hit(gesture,{position:centre});await active('equator-90w');
+   await hit(frame.locator('#factClose'));await idle(true);
+   await gesture.scrollIntoViewIfNeeded();
+   await hit(gesture,{position:{x:centre.x+11,y:centre.y}});
+   await active('parallel-0');
+   await hit(select('equator-90w'));await active('equator-90w');
    await hit(frame.locator('#reset'));await idle(true);assert(!await mapLabel.isVisible());
+   await hit(select('equator-90w'));await active('equator-90w');
+   const full=frame.locator('#fullscreen');
+   await hit(full);
+   await frame.locator('#fullscreen[aria-pressed=true]').waitFor();await active('equator-90w');
+   await hit(full);
+   await frame.locator('#fullscreen[aria-pressed=false]').waitFor();await active('equator-90w');
+   let zoom=Number(await stage.getAttribute('data-zoom'));
+   await hit(frame.locator('#minus'));
+   await stage.evaluate((el,zoom)=>new Promise((resolve,reject)=>{
+    const start=performance.now();const tick=()=>Number(el.dataset.zoom)<zoom?resolve():performance.now()-start>2000?reject(new Error('Minus did not zoom out')):requestAnimationFrame(tick);tick();
+   }),zoom);
+   zoom=Number(await stage.getAttribute('data-zoom'));
+   if(!mobile){
+    await gesture.hover({position:linePoint});await page.mouse.wheel(0,-100);
+   }else await hit(frame.locator('#plus'));
+   assert(Number(await stage.getAttribute('data-zoom'))>zoom||await stage.evaluate((el,zoom)=>new Promise((resolve,reject)=>{
+    const start=performance.now();const tick=()=>Number(el.dataset.zoom)>zoom?resolve(true):performance.now()-start>2000?reject(new Error('Zoom did not increase')):requestAnimationFrame(tick);tick();
+   }),zoom));
+   await gesture.scrollIntoViewIfNeeded();
+   const b=await gesture.boundingBox();
+   const x=Math.round(b.x+b.width/2),y=Math.round(b.y+b.height/2);
+   const projected=await mapLabel.evaluate(el=>el.style.top);
+   if(mobile){
+    const cdp=await context.newCDPSession(page);
+    const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+    try{
+     await touch('touchStart',[{x,y}]);await touch('touchMove',[{x:x-60,y:y+35}]);await touch('touchEnd',[]);
+    }finally{await cdp.detach();}
+   }else{
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-60,y+35,{steps:5});await page.mouse.up();
+   }
+   await mapLabel.evaluate((el,top)=>new Promise((resolve,reject)=>{
+    const start=performance.now();const tick=()=>el.style.top!==top?resolve():performance.now()-start>2000?reject(new Error('Manual drag did not rotate globe')):requestAnimationFrame(tick);tick();
+   }),projected);
+   await frame.locator('#reset').press('Enter');await idle(true);assert(!await mapLabel.isVisible());
    const mode=frame.locator('#grade6MapModeToggle');
    await hit(mode);await panel.waitFor({state:'hidden'});await idle(false);
    assert.notEqual(await frame.locator('#mapMode').textContent(),basemap[lang]);

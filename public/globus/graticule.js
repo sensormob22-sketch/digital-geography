@@ -284,9 +284,11 @@
     const d=Math.hypot(p.x-x,p.y-y);
     if(d<closest){closest=d;pointHit={id:entry.id,d};}
    }
-   if(pointHit)return pointHit;
-   let hit=null;closest=tolerance;
    const {selected}=getState();
+   // Prefer a visible point glyph at a crossing, not its entire touch halo.
+   // Outside the glyph, an explicitly drawn nearer line takes precedence.
+   if(pointHit&&pointHit.d<=(pointHit.id===selected?9:5.25))return pointHit;
+   let hit=null;closest=tolerance;
    for(const entry of entries){
     if(entry.kind===2)continue;
     for(const path of segments(entry,project)){
@@ -300,7 +302,7 @@
      }
     }
    }
-   return hit;
+   return !hit||(pointHit&&pointHit.d<hit.d)?pointHit:hit;
   }
   return {sync,draw,hit};
  }
