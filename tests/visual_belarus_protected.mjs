@@ -23,9 +23,11 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
   const context=await browser.newContext({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];
   const attach=p=>p.on('pageerror',e=>errors.push(e.message));
-  context.on('page',attach);
+  context.on('page',attach);attach(page);
   try{
-   await context.addInitScript(locale=>localStorage.setItem('geo_site_lang',locale),lang);
+   await context.addInitScript(({locale,origin})=>{
+    if(location.origin===origin)localStorage.setItem('geo_site_lang',locale);
+   },{locale:lang,origin:new URL(base).origin});
    let globePage=page;
    if(offline){
     await page.goto(base+'/');
