@@ -7,9 +7,11 @@ import { auditClimateBelts } from './visual_climate_belts.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditBelarusProvinces } from './visual_belarus_provinces.mjs';
 import { auditGraticule } from './visual_graticule.mjs';
+import { auditMicroplateCaptions } from './visual_microplate_captions.mjs';
 const selected=process.argv.slice(2);
 const work=[
  ['graticule',auditGraticule],
+ ['tectonic-labels',auditMicroplateCaptions],
  ['climate',auditClimateBelts],
  ['zones',auditNaturalZones],
  ['provinces',(browser,base)=>auditBelarusProvinces(browser,base)]
