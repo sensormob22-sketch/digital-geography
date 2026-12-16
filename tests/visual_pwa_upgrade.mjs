@@ -5,7 +5,8 @@ const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
 assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 const gridUpgrade=newCore.includes('grade6-graticule');
-const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[])];
+const selectedOnly=newCore.includes('graticule-v3');
+const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js']:[])];
 try{
  await runUpgrade(browser,{
   oldDir,newDir,oldCore,newCore,
@@ -19,17 +20,18 @@ try{
   assert.equal(await globe.locator('#factName').textContent(),'Влажные экваториальные леса');
   await globe.locator('#factClose').click();
   await globe.locator('#climateBeltsPanel summary').click();
-  await globe.locator('#climateBeltsToggle').check();
+  if(!selectedOnly)await globe.locator('#climateBeltsToggle').check();
   await globe.locator('[data-climate-belt="1"]').click();
   await globe.locator('#stage[data-flight="done"][data-selected-climate-belt="1"]').waitFor();
   assert((await globe.locator('#factName').textContent()).includes('Экваториальный'));
-  if(newCore.includes('graticule-v2')){
+  if(newCore.includes('graticule-v2')||selectedOnly){
    const plate=globe.locator('#groups button[data-obj]').filter({hasText:'Тихоокеанская литосферная плита'}).first();
    const group=plate.locator('xpath=ancestor::details').first();
    if(await group.getAttribute('open')===null)await group.locator('summary').click();
    await plate.click();
    await globe.locator('#stage[data-flight="done"][data-tectonic-features="5"][data-tectonic-micro-labels="0"]').waitFor();
    assert(Number(await globe.locator('#stage').getAttribute('data-tectonic-major-labels'))>0);
+   if(selectedOnly)assert.equal(JSON.parse(await globe.locator('#stage').getAttribute('data-tectonic-context-labels')).length,1);
   }
   await page.goto(base+'/#nomenclature/9');
   await globe.locator('#belarusProvincesControls[data-province-status="ready"]').waitFor({state:'attached'});
@@ -49,5 +51,5 @@ try{
    assert.equal(await globe.locator('#graticuleMapLabel').textContent(),'Северный тропик · 23°26′ с. ш.');
   }
  });
- console.log('PWA actual previous build -> accepted update -> cold offline: '+(newCore.includes('graticule-v2')?5:gridUpgrade?4:3)+' thematic layers and saved Meteolab passed');
+ console.log('PWA actual previous build -> accepted update -> cold offline: '+(newCore.includes('graticule-v2')||selectedOnly?5:gridUpgrade?4:3)+' thematic layers and saved Meteolab passed');
 }finally{await browser.close();}

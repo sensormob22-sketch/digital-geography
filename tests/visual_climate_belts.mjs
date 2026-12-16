@@ -34,7 +34,7 @@ export async function auditClimateBelts(browser,base,out){
    for(const id of ids){
     const button=enabled.locator('button[data-climate-belt="'+id+'"]');
     const name=(await button.innerText()).trim();
-    await button.click();
+    if(id!=='1')await button.click(); // The first belt was selected with the initially disabled overview above.
     const selected=globe.locator('#stage[data-selected-climate-belt="'+id+'"][data-flight="done"]');
     await selected.waitFor();
     assert.equal(await button.getAttribute('aria-pressed'),'true');

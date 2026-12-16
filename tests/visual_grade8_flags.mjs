@@ -82,12 +82,12 @@ async function audit(context,base,mobile,offline){
 const dist=process.argv[2]||'dist';
 const app=await twoBuildServer(dist,dist),browser=await chromium.launch();
 try{
- const results=await Promise.allSettled([[false,false],[true,false],[false,true],[true,true]].map(async([mobile,offline])=>{
+ // The globe decodes a large relief texture even in political view.
+ // Run browser contexts serially so CI does not crash Chromium renderers.
+ for(const [mobile,offline] of [[false,false],[true,false],[false,true],[true,true]]){
   const context=await browser.newContext({viewport:{width:mobile?390:1365,height:mobile?844:900},isMobile:mobile,
    hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
   try{await audit(context,app.base,mobile,offline);}
   finally{await context.close();}
- }));
- const errors=results.flatMap(r=>r.status==='rejected'?[r.reason]:[]);
- if(errors.length)throw new AggregateError(errors);
+ }
 }finally{await browser.close();await app.close();}
