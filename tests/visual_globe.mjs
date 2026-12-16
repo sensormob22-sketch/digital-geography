@@ -122,7 +122,8 @@ try{
  await choose('Пустыня Сахара');
  await expectGrade7TectonicsOff();
  await choose('Аравийская платформа');
- await page.locator('#stage[data-tectonic-features="5"]').waitFor();
+ await page.locator('#stage[data-flight="done"][data-tectonic-features="6"][data-tectonic-selected="Аравийская платформа"][data-tectonic-platform-outline-labels="1"]').waitFor();
+ assert.equal(await page.locator('#factDescription a').textContent(),'Источник');
  await page.locator('#factClose').click();
  await expectGrade7TectonicsOff();
 

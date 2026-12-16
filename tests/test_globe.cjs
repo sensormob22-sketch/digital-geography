@@ -239,6 +239,15 @@ const platformRaw=JSON.parse(fs.readFileSync(path.join(root,'tectonic-platforms.
 const contextPlatforms=tect.decodePlatforms(platformRaw);
 const platformRefs=tect.platformReferences(platformRaw);
 assert.equal(platformRefs.size,8);
+const schoolOutlines=tect.decodeSchoolPlatforms(platformRaw);
+assert.equal(schoolOutlines.size,7);
+for(const [name,outline] of schoolOutlines){
+ assert(rows7.has(name)&&platformRefs.has(name));
+ assert(outline.points.every(q=>geo.geoContains(outline.geometry,q)));
+ assert(tect.platformFocus(name));
+}
+assert.throws(()=>tect.decodeSchoolPlatforms({...platformRaw,schoolOutlines:{unknown:Object.values(platformRaw.schoolOutlines)[0]}}),/Invalid school platform/);
+
 for(const {row} of platformRecords)assert(platformRefs.get(row.split('|')[0])?.length);
 assert.deepEqual(platformRaw.platforms.map(p=>p.sourceId),[171,505]);
 for(const [i,p] of [...contextPlatforms].entries()){
