@@ -89,6 +89,11 @@
 [data-theme="dark"] .fact-title p,[data-theme="dark"] .fact-meta dt,[data-theme="dark"] .fact-footnote{color:#c9bcd9}
 [data-theme="dark"] .fact-title small{color:#c8afff}
 [data-theme="dark"] .fact-avatar,[data-theme="dark"] .fact-close,[data-theme="dark"] .fact-extra{background:#382b54;color:#f5edff}
+/* A stand-alone source is a link, not an additional card section. */
+.fact-extra:has(>a:only-child){margin-top:5px;padding:0;background:transparent;border-radius:0}
+.fact-extra:has(>a:only-child)>a{color:#5d4395}
+[data-theme="dark"] .fact-extra:has(>a:only-child)>a{color:#d7bdff}
+.fact-footnote:empty{display:none}
 [data-theme="dark"] .fact-meta{border-color:#4b3e62}
 [data-theme="dark"] .feature-legend .map-legend{color:#f6edff}
 @media(max-width:970px){.layout{--globe-h:clamp(480px,70dvh,730px)}.sidebar-content{height:var(--globe-h)}}

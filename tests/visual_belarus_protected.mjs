@@ -66,6 +66,9 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
      const link=globe.locator('#factExtra a');
      assert.equal(await link.getAttribute('href'),source);
      assert.equal(await link.textContent(),{ru:'Источник',be:'Крыніца',en:'Source'}[lang]);
+     assert.deepEqual(await globe.locator('#factExtra').evaluate(el=>{
+      const css=getComputedStyle(el);return [css.paddingTop,css.backgroundColor];
+     }),['0px','rgba(0, 0, 0, 0)']);
      if(quality==='ramsar') assert.match(await link.getAttribute('title'),/Ramsar Sites Information Service.*CC BY 4.0/);
      assert.equal((await globe.locator('#factFootnote').textContent()).trim(),'');
     }
