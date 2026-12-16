@@ -63,7 +63,7 @@ jobs:
             sudo rm -f "$source"
           done
           npx playwright install --with-deps chromium
-      - name: Пояса, природные зоны, провинции и ООПТ
+      - name: Градусная сеть, пояса, природные зоны, провинции и ООПТ
         env:
           GLOBE_QA_CASE: ${{ matrix.locale }}-${{ matrix.width }}-${{ matrix.network }}
         run: |

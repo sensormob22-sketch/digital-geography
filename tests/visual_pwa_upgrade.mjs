@@ -4,7 +4,8 @@ import {runUpgrade} from './pwa_upgrade_support.mjs';
 const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
 assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
-const names=['climate-belts.json','natural-zones.json','belarus-provinces.json'];
+const gridUpgrade=newCore.includes('grade6-graticule');
+const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[])];
 try{
  await runUpgrade(browser,{
   oldDir,newDir,oldCore,newCore,
@@ -31,6 +32,14 @@ try{
   await g.getByRole('button',{name:/Белорусская Поозерская/}).click();
   await globe.locator('#stage[data-flight="done"][data-selected-province="842"]').waitFor();
   assert.equal(await globe.locator('#factName').textContent(),'Белорусская Поозерская');
+  if(gridUpgrade){
+   await page.goto(base+'/#nomenclature/6');
+   await globe.locator('#stage[data-graticule-visible="false"]').waitFor();
+   await globe.locator('#graticulePanel > summary').click();
+   await globe.locator('[data-graticule-id="north-tropic"]').click();
+   await globe.locator('#stage[data-flight="done"][data-selected-graticule="north-tropic"]').waitFor();
+   assert.equal(await globe.locator('#graticuleMapLabel').textContent(),'Северный тропик · 23°26′ с. ш.');
+  }
  });
- console.log('PWA actual previous build -> accepted update -> cold offline: 3 thematic layers and saved Meteolab passed');
+ console.log('PWA actual previous build -> accepted update -> cold offline: '+(gridUpgrade?4:3)+' thematic layers and saved Meteolab passed');
 }finally{await browser.close();}

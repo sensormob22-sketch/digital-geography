@@ -1,4 +1,4 @@
-/** Run only #24's thematic suites on a built Astro dist. */
+/** Run the thematic and graticule suites on a built Astro dist. */
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { twoBuildServer } from './pwa_upgrade_support.mjs';
@@ -6,8 +6,10 @@ import { chromium } from 'playwright';
 import { auditClimateBelts } from './visual_climate_belts.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditBelarusProvinces } from './visual_belarus_provinces.mjs';
+import { auditGraticule } from './visual_graticule.mjs';
 const selected=process.argv.slice(2);
 const work=[
+ ['graticule',auditGraticule],
  ['climate',auditClimateBelts],
  ['zones',auditNaturalZones],
  ['provinces',(browser,base)=>auditBelarusProvinces(browser,base)]
@@ -21,7 +23,7 @@ try{
  await mkdir(out,{recursive:true});
  browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
  for(const [name,fn] of work)if(!selected.length||selected.includes(name))await fn(browser,base,out);
- console.log('ISSUE24_THEMATIC_BROWSER_TESTS_PASSED');
+ console.log('THEMATIC_BROWSER_TESTS_PASSED');
 }finally{
  await browser?.close();
  await app.close();

@@ -103,7 +103,8 @@ assert(html.includes('const rows=country')&&html.includes('[d.urbanPeople,urban.
 
 assert(html.includes('const helpText={')&&html.includes('updateHelp()'),'RU/BE/EN user guidance required');
 assert(html.includes('function mapFor(o)')&&html.includes('visibleMap()'),'Map-specific object separation required');
-assert(!html.includes('data-area-layer')&&!html.includes('type="checkbox"'),'No manual contour layer toggles');
+assert(!html.includes('data-area-layer'),'No manual object contour layer toggles');
+assert.deepEqual([...html.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)].map(([tag])=>tag.match(/\bid="([^"]+)"/)?.[1]),['graticuleToggle'],'Only the separate Grade 6 graticule has a checkbox in globe markup');
 assert(html.includes('src="./vector-map.js"'),'Local dynamic vector basemap required');
 assert(!html.includes('data-lang="ru"'),'Standalone globe language buttons must be removed');
 assert(html.includes("localStorage.getItem('geo_site_lang')"),'Globe must inherit global homepage language');
