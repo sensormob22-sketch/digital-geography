@@ -1,0 +1,78 @@
+name: Тематический глобус, полная матрица RU/BE/EN
+
+on:
+  pull_request:
+    branches: [deploy/hostfly]
+    paths:
+      - '.github/workflows/thematic-globe-matrix.yml'
+      - 'public/globus/**'
+      - 'public/sw.js'
+      - 'public/assets/**'
+      - 'src/**'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: geodigital-thematic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.head_ref == 'feature/nomenclature-flags'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thematic-site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+  browser:
+    name: ${{ matrix.locale }} / ${{ matrix.width }} / ${{ matrix.network }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: [ru, be, en]
+        width: [1365, 390]
+        network: [online, offline]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: thematic-site
+          path: dist/
+      - name: Подготовить Playwright и Chromium
+        run: |
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.56.1
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo rm -f "$source"
+          done
+          npx playwright install --with-deps chromium
+      - name: Пояса, природные зоны, провинции и ООПТ
+        env:
+          GLOBE_QA_CASE: ${{ matrix.locale }}-${{ matrix.width }}-${{ matrix.network }}
+        run: |
+          node tests/visual_thematic_acceptance.mjs
+          node tests/visual_belarus_protected.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thematic-qa-${{ matrix.locale }}-${{ matrix.width }}-${{ matrix.network }}
+          path: visual-output/
+          if-no-files-found: warn
+          retention-days: 30

@@ -48,7 +48,15 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
     renderer.draw=function(ctx,items,selection,shapes,project,zoom,mode){
      const result=draw.call(this,ctx,items,selection,shapes,project,zoom,mode);
      const area=renderer.activeArea(selection,shapes,mode);
-     win.__protectedProbe=area?[selection.rawName,area.quality]:null;
+     if(area&&el.dataset.flight==='done'){
+      // Flight completion schedules redraw for a later RAF. Inspect the
+      // canvas in that actual final render, not the penultimate buffer.
+      const cv=ctx.canvas;
+      const {data}=ctx.getImageData(0,0,cv.width,cv.height);let pixels=0;
+      for(let i=0;i<data.length;i+=4) if(data[i]===86&&data[i+1]===245&&data[i+2]===251&&data[i+3]===255)pixels++;
+      win.__protectedProbe={name:selection.rawName,quality:area.quality,pixels,zoom:el.dataset.zoom};
+      el.dataset.qaProtectedPaint=selection.rawName;
+     }
      return result;
     };
    });
@@ -58,12 +66,17 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
     assert.equal(await button.count(),1,'Missing or duplicate catalogue object: '+raw);
     const group=globe.locator('#groups details').filter({has:button});
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+    await stage.evaluate(el=>delete el.dataset.qaProtectedPaint);
     if(mobile)await button.tap();else await button.click();
     await globe.locator('#stage[data-flight="done"]').waitFor({timeout:30000});
     assert(await button.evaluate(el=>el.matches('.active.natural-contour')));
     assert.equal(await globe.locator('#factName').textContent(),name);
     assert.equal(await globe.locator('#selectedName').textContent(),name);
-    assert.deepEqual(await stage.evaluate(el=>el.ownerDocument.defaultView.__protectedProbe),[raw,quality]);
+    await globe.locator('#stage[data-qa-protected-paint="'+raw+'"]').waitFor({timeout:15000});
+    const painted=await stage.evaluate(el=>el.ownerDocument.defaultView.__protectedProbe);
+    assert.deepEqual([painted.name,painted.quality],[raw,quality]);
+    const cyan=painted.pixels;
+    assert(cyan>80,'No substantial active outline drawn: '+JSON.stringify(painted));
     if(source){
      const link=globe.locator('#factExtra a');
      assert.equal(await link.getAttribute('href'),source);
@@ -74,12 +87,6 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
      if(quality==='ramsar') assert.match(await link.getAttribute('title'),/Ramsar Sites Information Service.*CC BY 4.0/);
      assert.equal((await globe.locator('#factFootnote').textContent()).trim(),'');
     }
-    const cyan=await globe.locator('#points').evaluate(cv=>{
-     const {data}=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);let count=0;
-     for(let i=0;i<data.length;i+=4) if(data[i]===86&&data[i+1]===245&&data[i+2]===251&&data[i+3]===255)count++;
-     return count;
-    });
-    assert(cyan>80,'No substantial active outline drawn: '+raw+' ('+cyan+')');
     if(source)await globePage.locator('#geographyGlobe').screenshot({path:evidenceDir+'/grade9_protected_'+quality+'_'+lang+'_'+width+(offline?'_offline':'')+'.png'});
     await globe.locator('#factClose').click();
     assert.equal(await globe.locator('#groups button.active').count(),0);
