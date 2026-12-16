@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','area-renderer.js','vector-map.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','area-renderer.js','vector-map.js','vendor/globe-geodesy.js','belarus-province-facts.js','belarus-provinces-layer.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -91,8 +91,43 @@ fake.rect=()=>{};fake.clip=()=>{};
 vector.draw(fake,[country],projection,8,'political',900,700);
 assert(operations.stroke>strokesBefore,'Political country vector lines drawn at screen resolution');
 assert.notEqual(vector.hashHue('12'),vector.hashHue('13'),'Country fills have distinct colors');
+const provinces=window.GLOBE_BELARUS_PROVINCES,provinceGeo=sandbox.GlobeGeodesy;
+const atlasPayload=JSON.parse(fs.readFileSync(path.join(root,'belarus-provinces.json'),'utf8'));
+const atlas=provinces.decode(atlasPayload,provinceGeo);
+const provinceIDs=['842','843','844','845','846'];
+assert.deepEqual(Array.from(atlas.keys()).sort(),provinceIDs);
+assert(provinces.visible(9,'physical')&&!provinces.visible(9,'political')&&!provinces.visible(7,'physical'));
+for(const locale of ['ru','be','en']){
+ const group=provinces.group(99,locale);
+ assert.equal(group.name,provinces.text(locale).group);
+ assert.deepEqual(Array.from(group.objects,o=>o.provinceId),provinceIDs);
+ for(const o of group.objects){
+  assert(o.name&&o.group===99&&o.type&&provinces.localized(provinces.get(o.provinceId).summary,locale).length>80);
+  const shape=atlas.get(o.provinceId);
+  assert(shape.interior&&provinceGeo.geoContains(shape.sphere,shape.interior),'Atlas province must have an interior label anchor: '+o.provinceId);
+ }
+}
+assert.throws(()=>provinces.decode({...atlasPayload,features:atlasPayload.features.slice(0,-1)},provinceGeo),/five/);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const file of ['areas.js','area-renderer.js','vector-map.js'])assert(html.includes('src="./'+file+'"'),'Missing globe import '+file);
 assert(html.includes('AREA_RENDER.draw')&&html.includes('AREA_RENDER.nearContour'),'Renderer must be used for drawing and hit-testing');
 assert(!html.includes('data-area-layer')&&!html.includes('legend-controls'),'Manual outline toggles must be absent');
 console.log('Contour tests passed:',natural,'natural areas,',urban,'urban zones,',nodes,'vertices; antimeridian, selection, projection, visibility and local imports OK');
+
+const yelnia=window.GLOBE_GRADE9_RAMSAR_AREAS['Ельня'];
+assert(yelnia&&yelnia.quality==='ramsar'&&yelnia.license==='CC BY 4.0'&&yelnia.rsisId===27723514);
+assert.equal(yelnia.rings.length,1);
+assert.equal(yelnia.rings[0].length,744);
+assert.equal(yelnia.source,'https://rsis.ramsar.org/ris/1218');
+const item=cat[9].flatMap(([,rows])=>rows.split(';')).find(row=>row.startsWith('Ельня|'));
+assert(item,'Keep the existing nomenclature record');
+const [,lat,lon]=item.split('|');
+let inside=false;
+for(let i=0,j=yelnia.rings[0].length-1;i<yelnia.rings[0].length;j=i++){
+ const [a,b]=yelnia.rings[0][i],[c,d]=yelnia.rings[0][j];
+ if((a>+lat)!==(c>+lat)&&+lon<(d-b)*(+lat-a)/(c-a)+b)inside=!inside;
+}
+assert(inside,'Yelnia catalogue anchor must remain inside the verified boundary');
+assert.equal(window.GLOBE_GRADE9_AREAS['Налибокский'].quality,'osm','Keep the OSM registry separate');
+assert.equal(render.activeArea({rawName:'Ельня'},{get:()=>yelnia},'physical'),yelnia);
+assert.equal(render.activeArea({rawName:'Ельня'},{get:()=>yelnia},'political'),null);

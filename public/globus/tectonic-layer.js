@@ -21,7 +21,7 @@ const paperURL='https://doi.org/10.1016/j.earscirev.2022.104069';
 const forbiddenGrades=new Set([6,8]);
 const catalogueTypes=new Set(['Литосферная плита','Микроплита','Складчатый пояс','Платформа']);
 const schoolPlates={Eurasian:'Евразийская литосферная плита',Pacific:'Тихоокеанская литосферная плита'};
-const contextColors={major:'#a2d8fa',micro:'#e7b6ff',platform:'#ffe4a0'};
+const contextColors={major:'#a2d8fa',platform:'#ffe4a0'};
 const platformType='Платформа';
 const microMinZoom=2.6;
 const platformSwitchName={ru:'Геологические платформы',be:'Геалагічныя платформы',en:'Geological platforms'};
@@ -303,8 +303,7 @@ function controls(root,getState,redraw,nameOf){
   for(const [name] of items)if(names[name].kind==='belts'&&name!==selected)schoolLabel(name);
   if(enabled.platformLabels)for(const record of platformGeometry)
    place('platform:'+record.id,record.labels[langNow]||record.labels.ru,record.points,contextColors.platform,'platform-outline');
-  if(enabled.plates&&zoom>=microMinZoom)for(const record of contextLabels.micro)
-   place(record.id,record.labels[langNow]||record.labels.ru,record.points,contextColors.micro,'micro');
+  // Keep the microplate borders in the boundary layer; omit their map captions.
   if(enabled.platformLabels)for(const o of platforms)platformLabel(o);
   ctx.restore();
   return {n:items.length,level:String(indexFor(zoom)),selected:items.some(([n])=>n===selected)?selected:'',

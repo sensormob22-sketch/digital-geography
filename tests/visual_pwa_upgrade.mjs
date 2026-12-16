@@ -1,0 +1,53 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {runUpgrade} from './pwa_upgrade_support.mjs';
+const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
+assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
+const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
+const gridUpgrade=newCore.includes('grade6-graticule');
+const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[])];
+try{
+ await runUpgrade(browser,{
+  oldDir,newDir,oldCore,newCore,
+  candidateAssets:names.map(n=>'/globus/'+n)
+ },async(page,base)=>{
+  const globe=page.frameLocator('#geographyGlobe');
+  await globe.locator('#stage[data-natural-zones-status="ready"]').waitFor();
+  await globe.getByText('Природные зоны мира',{exact:true}).click();
+  await globe.locator('[data-obj="natural-zone-1"]').click();
+  await globe.locator('#stage[data-flight="done"][data-selected-natural-zone="1"]').waitFor();
+  assert.equal(await globe.locator('#factName').textContent(),'Влажные экваториальные леса');
+  await globe.locator('#factClose').click();
+  await globe.locator('#climateBeltsPanel summary').click();
+  await globe.locator('#climateBeltsToggle').check();
+  await globe.locator('[data-climate-belt="1"]').click();
+  await globe.locator('#stage[data-flight="done"][data-selected-climate-belt="1"]').waitFor();
+  assert((await globe.locator('#factName').textContent()).includes('Экваториальный'));
+  if(newCore.includes('graticule-v2')){
+   const plate=globe.locator('#groups button[data-obj]').filter({hasText:'Тихоокеанская литосферная плита'}).first();
+   const group=plate.locator('xpath=ancestor::details').first();
+   if(await group.getAttribute('open')===null)await group.locator('summary').click();
+   await plate.click();
+   await globe.locator('#stage[data-flight="done"][data-tectonic-features="5"][data-tectonic-micro-labels="0"]').waitFor();
+   assert(Number(await globe.locator('#stage').getAttribute('data-tectonic-major-labels'))>0);
+  }
+  await page.goto(base+'/#nomenclature/9');
+  await globe.locator('#belarusProvincesControls[data-province-status="ready"]').waitFor({state:'attached'});
+  const l=globe.locator('#legendPanel');if(await l.getAttribute('open')===null)await l.locator('summary').click();
+  await globe.getByRole('checkbox',{name:'Физико-географические провинции Беларуси'}).check();
+  const g=globe.locator('#groups details').filter({has:globe.getByText('Белорусская Поозерская',{exact:true})});
+  if(await g.getAttribute('open')===null)await g.locator('summary').click();
+  await g.getByRole('button',{name:/Белорусская Поозерская/}).click();
+  await globe.locator('#stage[data-flight="done"][data-selected-province="842"]').waitFor();
+  assert.equal(await globe.locator('#factName').textContent(),'Белорусская Поозерская');
+  if(gridUpgrade){
+   await page.goto(base+'/#nomenclature/6');
+   await globe.locator('#stage[data-graticule-visible="false"]').waitFor();
+   await globe.locator('#graticulePanel > summary').click();
+   await globe.locator('[data-graticule-id="north-tropic"]').click();
+   await globe.locator('#stage[data-flight="done"][data-selected-graticule="north-tropic"]').waitFor();
+   assert.equal(await globe.locator('#graticuleMapLabel').textContent(),'Северный тропик · 23°26′ с. ш.');
+  }
+ });
+ console.log('PWA actual previous build -> accepted update -> cold offline: '+(newCore.includes('graticule-v2')?5:gridUpgrade?4:3)+' thematic layers and saved Meteolab passed');
+}finally{await browser.close();}

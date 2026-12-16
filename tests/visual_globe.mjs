@@ -1,3 +1,5 @@
+import { auditNaturalZones } from './visual_natural_zones.mjs';
+import { auditClimateBelts } from './visual_climate_belts.mjs';
 // Browser-level visual regression for the actual built Astro site.
 // Run: npm run build && npm install --no-save playwright && npx playwright install chromium
 // then: node tests/visual_globe.mjs
@@ -8,6 +10,8 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { chromium } from 'playwright';
 import { auditRelease } from './visual_release_audit.mjs';
+import { auditBelarusProvinces } from './visual_belarus_provinces.mjs';
+import { auditBelarusProtected } from './visual_belarus_protected.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -89,9 +93,23 @@ try{
  // Grade 7 uses a separate climate layer, not a row in the catalogue.
  await setSiteLanguage('ru');
  await open('/globus/index.html?grade=7&lang=ru');
- assert.equal(await page.locator('#groups details').count(),8);
- assert.equal(await page.locator('#groups button.place').count(),168);
- await page.locator('#tectonicControls[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
+ await page.locator('#stage[data-natural-zones-status="ready"]').waitFor();
+ assert.equal(await page.locator('#groups details').count(),9);
+ assert.equal(await page.locator('#groups button.place:not([data-obj^="natural-zone-"])').count(),168);
+ assert.equal(await page.locator('#groups button.place[data-obj^="natural-zone-"]').count(),11);
+ assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
+ async function expectGrade7TectonicsOff(){
+  await page.locator('#tectonicControls[hidden]').waitFor({state:'attached'});
+  await page.locator('#stage[data-tectonic-features="0"][data-tectonic-selected=""]').waitFor();
+  assert.equal(await page.locator('#stage').getAttribute('data-tectonic-context-labels'),'[]');
+ }
+ await expectGrade7TectonicsOff();
+ const tectonicsGroup=page.locator('#groups details').filter({has:page.getByText('Тихоокеанская литосферная плита',{exact:true})});
+ if(await tectonicsGroup.getAttribute('open')!==null)await tectonicsGroup.locator('summary').click();
+ await tectonicsGroup.locator('summary').click();
+ await expectGrade7TectonicsOff();
+ await choose('Тихоокеанская литосферная плита');
+ await page.locator('#tectonicControls:not([hidden])[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
  await page.locator('#stage[data-tectonic-features="5"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#tectonicControls input').count(),4);
  await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
@@ -99,17 +117,34 @@ try{
  assert(!mapLabels.some(row=>row[2]==='micro'),'Microplate captions must be hidden in the overview');
  assert.equal(new Set(mapLabels.map(row=>row[0])).size,mapLabels.length,'Plate captions must not duplicate');
 
- await choose('Тихоокеанская литосферная плита');
  await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
  assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);
+ await choose('Пустыня Сахара');
+ await expectGrade7TectonicsOff();
+ await choose('Аравийская платформа');
+ await page.locator('#stage[data-tectonic-features="5"]').waitFor();
+ await page.locator('#factClose').click();
+ await expectGrade7TectonicsOff();
 
- if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
+ await choose('Альпийско-Гималайский складчатый пояс');
+ await page.locator('#stage[data-tectonic-selected="Альпийско-Гималайский складчатый пояс"]').waitFor();
+ await page.locator('#reset').click();
+ await expectGrade7TectonicsOff();
+ await page.locator('#factPanel[hidden]').waitFor({state:'attached'});
+ assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
+
+ const climatePanel=page.locator('#climateBeltsPanel');
+ await climatePanel.waitFor({state:'visible'});
+ assert.equal(await climatePanel.evaluate(el=>el.open),false,'Climate belts disclosure should start closed');
+ await climatePanel.locator('summary').click();
  const climateToggle=page.locator('#climateBeltsToggle');
  assert(!await climateToggle.isChecked(),'Climate belts should start off');
  await climateToggle.check();
  await page.locator('#climateBeltsControls[data-active="true"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
  await climateToggle.uncheck();
+ await page.locator('#climateBeltsControls[data-active="false"]').waitFor();
+ assert.equal(await page.locator('#climateBeltsKey').isVisible(),false,'Turning climate belts off must hide their key');
  await open('/globus/index.html?grade=8&lang=ru');
  assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
  assert.equal(await page.locator('#groups button.place').count(),161);
@@ -451,7 +486,7 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
- assert.equal(await page.locator('#groups button.place').count(),71);
+ assert.equal(await page.locator('#groups button.place').count(),76,'Preserve 71 current Grade 9 records and add five provinces');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
  const waterLayer=page.locator('#byLayer-water');
@@ -473,6 +508,15 @@ try{
  await belarusTectonicToggle.uncheck();
  await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
  await page.locator('#stage[data-belarus-tectonic-outlines="0"]').waitFor({timeout:15000});
+ await choose('Прыпяцкі');
+ assert.equal(await page.locator('#groups button.place.active.natural-contour').count(),1);
+ assert.equal(await page.locator('#factExtra a').getAttribute('href'),'https://nationalatlas.by/');
+ assert.equal((await page.locator('#factExtra').innerText()).trim(),'Крыніца');
+ assert.equal((await page.locator('#factFootnote').textContent()).trim(),'');
+ const parkImage=path.join(dir,'pripyatsky_atlas_grade9_be.jpg');
+ await page.screenshot({path:parkImage,type:'jpeg',quality:78,fullPage:true});
+ emit('pripyatsky_atlas_grade9_be',parkImage);
+ await page.locator('#factClose').click();
  // Mineral legend is independent of tectonics and reuses the four offline SVGs.
  const depositsToggle=page.locator('#belarusDepositsToggle');
  await depositsToggle.check();
@@ -601,6 +645,10 @@ try{
  assert.equal(errors.length,0,'JavaScript page errors:\n'+errors.join('\n'));
  await page.close();
  page=null;
+ await auditClimateBelts(browser,BASE,dir);
+ await auditNaturalZones(browser,BASE,dir);
+ await auditBelarusProvinces(browser,BASE);
+ await auditBelarusProtected(browser,BASE,dir);
  await auditRelease(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
