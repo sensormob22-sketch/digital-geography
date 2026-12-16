@@ -27,6 +27,7 @@ const schoolPlatformViews={
  'Восточно-Европейская платформа':[33,57,2.35],
  'Западно-Сибирская плита':[73,64,3.55],
  'Южно-Американская платформа':[-56,-14,1.84],
+ 'Северо-Американская платформа':[-100,52,1.77],
  'Австралийская платформа':[128,-25,2.38],
  'Антарктическая платформа':[89,-76,1.80],
 };
@@ -181,15 +182,19 @@ function atPoint(x,y,w,h,zoom,p){
  return p&&Math.hypot(x-w/2,y-h/2)<=r?p.invert([x,y]):null;
 }
 function viewportLabel(ctx,p,text,color,w,h,boxes,pointBoxes=[],centered=false){
- const width=Math.min(w-14,ctx.measureText(text).width+14),height=21;
+ const width=Math.min(w-(centered&&w<520?76:14),ctx.measureText(text).width+14),height=21;
  if(width<32)return false;
  const clampX=x=>Math.max(6,Math.min(w-width-6,x));
  const x0=p[0]-width/2;
  const clashes=(b,x,y)=>x<b[0]+b[2]+2&&x+width+2>b[0]&&y<b[1]+b[3]+2&&y+height+2>b[1];
- for(const shift of centered?[0]:[0,-19,19])for(const y of centered?[p[1]-height/2]:[p[1]-height-11,p[1]+11]){
-  const x=centered?x0:clampX(x0+shift);
-  if(centered&&(x<5||x+width>w-5))continue;
+ const lanes=centered?[p[1]-height/2,p[1]+12,p[1]-height-12,p[1]+38,p[1]-height-38,104,h*.50]:[p[1]-height-11,p[1]+11];
+ const xs=centered?[clampX(x0),clampX(x0-35),clampX(x0+35),6]:[0,-19,19].map(shift=>clampX(x0+shift));
+ for(const y of lanes)for(const x of xs){
   if(y<5||y+height>h-5||boxes.some(b=>clashes(b,x,y))||pointBoxes.some(b=>clashes(b,x,y)))continue;
+  if(centered&&(Math.abs(y+height/2-p[1])>height||p[0]<x||p[0]>x+width)){
+   ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p[0],p[1]);
+   ctx.lineTo(Math.max(x+4,Math.min(x+width-4,p[0])),y<p[1]?y+height:y);ctx.stroke();
+  }
   ctx.fillStyle='#132742ed';ctx.strokeStyle=color;ctx.lineWidth=1;
   ctx.beginPath();ctx.roundRect(x,y,width,height,5);ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff';ctx.fillText(text,x+7,y+height/2,width-14);

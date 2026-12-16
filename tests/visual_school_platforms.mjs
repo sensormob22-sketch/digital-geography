@@ -29,7 +29,7 @@ export async function auditSchoolPlatforms(browser,base){
     return Object.entries(payload.schoolOutlines).map(([name,data])=>({name,translated:window.GLOBE_TRANSLATIONS.name(name,document.documentElement.lang),href:data.source.url}));
    });
    const stage=page.locator('#stage');
-   assert.equal(info.length,7);
+   assert.equal(info.length,8);
    await page.locator('#stage[data-tectonic-features="0"]').waitFor();
    const text={ru:'Источник',be:'Крыніца',en:'Source'}[lang];
    for(const {name,translated,href} of info){
@@ -48,6 +48,7 @@ export async function auditSchoolPlatforms(browser,base){
     const link=page.locator('#factDescription a');
     assert.equal(await link.textContent(),text);
     assert.equal(await link.getAttribute('href'),href);
+    if(name==='Северо-Американская платформа')assert.match(await page.locator('#factDescription').innerText(),/Гренланди|Грэнланды|Greenland/);
    }
    // The existing reference-only fallback is not rendered as a polygon.
    const fallback=await page.evaluate(async()=>{
@@ -63,7 +64,7 @@ export async function auditSchoolPlatforms(browser,base){
     assert.equal(await page.locator('#factDescription a').count(),0);
    }
    assert.deepEqual(errors,[]);
-   console.log('SCHOOL_PLATFORMS_BROWSER',lang,width,offline?'offline':'online',info.length+' outlines + point fallback');
+   console.log('SCHOOL_PLATFORMS_BROWSER',lang,width,offline?'offline':'online',info.length+' outlines');
   }finally{await context.close();}
  }
 }

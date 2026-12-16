@@ -436,7 +436,7 @@ function renderFact(){
  const shownPlatform=grade===7&&chosen.rawType==='Платформа'?tectonic?.schoolPlatform(chosen.rawName):null;
  const tectonicFact=tectonicText&&(tectonicShape(chosen)
   ? (chosen.rawType==='Литосферная плита'?tectonicText.plateFact:tectonicText.beltFact)
-  : (chosen.rawType==='Платформа'?(shownPlatform?TECTONIC.schoolPlatformText[lang]:tectonicText.platform):null));
+  : (chosen.rawType==='Платформа'?(shownPlatform?(shownPlatform.source.scopeText?.[lang]||TECTONIC.schoolPlatformText[lang]):tectonicText.platform):null));
  const hasPetroleumOutline=grade===8&&AREAS.get?.(chosen.rawName)?.quality==='usgs-petroleum';
  $('factDescription').textContent=province?BY_PROVINCES.localized(province.summary,lang):country8?d.countryDescription:hasPetroleumOutline?'':
   (deposit?deposit.description[lang]:null)||(regionTect?BY_TECTONIC.localized(regionTect.description,lang):null)||tectonicFact||desc8||programCard?.description||(named9?BY_NAMES.description(chosen.rawName,lang):null)||(!programCard?.formatted?FACTS.get?.(chosen.rawName,lang):null)||(country?d.countryDescription:grade7Outline||d.default);
