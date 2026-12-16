@@ -149,7 +149,7 @@ body.geo-no-scroll{overflow:hidden}
 .legend-mark.tectonic-dot{width:12px;height:12px;border:1px solid #273247;margin:0 6px}
 #globeSidebar:has(#legendPanel[open] #tectonicControls:not([hidden])){overflow-y:auto;scrollbar-width:thin}
 /* Grade 6: independent disclosure, with room for its keyboard-accessible list. */
-#graticulePanel[hidden],#graticulePanel [hidden],#graticuleMapLabel[hidden],#grade6MapModeToggle[hidden]{display:none!important}
+#graticulePanel[hidden],#graticulePanel [hidden],#graticuleMapLabel[hidden]{display:none!important}
 #globeSidebar:has(#graticulePanel[open]){overflow-y:auto;scrollbar-width:thin}
 #globeSidebar:has(#graticulePanel[open]) .panel{flex:none;max-height:40%}
 #graticulePanel{flex:none;min-width:0}
@@ -160,20 +160,9 @@ body.geo-no-scroll{overflow:hidden}
  #selected[data-graticule="true"] #selectedCoords{grid-column:2;grid-row:1;line-height:1.2}
  #selected[data-graticule="true"] #selectedName{grid-column:1/-1;grid-row:2;margin:0;font-size:15px;line-height:1.16}
 }
-#grade6MapModeToggle{flex:none;cursor:pointer;text-align:start;padding:9px 14px;font:inherit;font-size:12px;font-weight:700;color:#44346d}
-[data-theme=dark] #grade6MapModeToggle{color:#f6edff}
-#graticulePanel .map-legend{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:none;overflow-wrap:anywhere}
-#graticuleToggle{accent-color:#6749cf}
-#graticuleSearch{width:100%;margin:0;padding:7px 8px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px}
-#graticuleLegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px 8px}
-#graticuleLegend span{display:flex;align-items:center;gap:5px}
-#graticuleLegend i{width:15px;height:7px;flex:none;border-radius:2px;background:var(--grid-color);border:1px solid #264766}
-#graticuleLegend i.point{width:8px;height:8px;margin-inline:3.5px;transform:rotate(45deg);border-radius:1px}
-#graticuleLegend i.selected-swatch{height:5px}
-.graticule-group summary{padding:7px 0;font-weight:700;cursor:pointer}
-.graticule-group ul{margin:0;padding:0;list-style:none}
-.graticule-group button{min-height:36px;width:100%;padding:5px 7px;font:inherit;text-align:start;color:inherit;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer}
-.graticule-group button[aria-pressed=true]{border-color:currentColor;font-weight:700;background:rgba(145,133,229,.18)}
+#graticuleGroups{margin:0;padding:6px;list-style:none}
+#graticuleGroups button{min-height:36px;width:100%;padding:5px 7px;font:inherit;text-align:start;color:inherit;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer}
+#graticuleGroups button[aria-pressed=true]{border-color:currentColor;font-weight:700;background:rgba(145,133,229,.18)}
 #graticuleMapLabel{position:absolute;z-index:7;width:max-content;max-width:min(275px,calc(100% - 16px));pointer-events:none;padding:5px 8px;border:1px solid #ffe27a;border-radius:6px;color:#fff;background:#102842f5;font:700 12px/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
 /* Keep the extended legend reachable within the fixed-height globe sidebar. */
 #globeSidebar:has(#climateBeltsPanel:not([hidden])){overflow-y:auto;scrollbar-width:thin}
@@ -220,13 +209,11 @@ body.geo-no-scroll{overflow:hidden}
 <div class="fact-title"><small id="factHeading">Справка по объекту</small><h2 id="factName"></h2><p id="factKind"></p></div><button type="button" class="fact-close" id="factClose" aria-label="Закрыть справку">×</button></div>
 <dl class="fact-meta" id="factMeta"></dl><dl class="fact-meta" id="factProgram" hidden></dl><p class="fact-description" id="factDescription"></p><div class="fact-extra" id="factExtra" hidden></div><p class="fact-footnote" id="factFootnote"></p>
 </section>
-<details class="feature-legend geo-disclosure" id="legendPanel"><summary id="legendTitle">Условные обозначения</summary><div class="map-legend" id="mapLegend" aria-live="polite"></div><div class="map-legend" id="tectonicControls" hidden></div><div class="map-legend" id="belarusTectonicControls" hidden></div><div class="map-legend" id="belarusLayersControls" hidden></div><div class="map-legend" id="belarusProvincesControls" hidden></div></details>
-<button type="button" class="feature-legend" id="grade6MapModeToggle" hidden></button>
 <details class="feature-legend geo-disclosure" id="graticulePanel" hidden><summary>Точки и линии градусной сети</summary>
-<div class="map-legend"><label><input id="graticuleToggle" type="checkbox"> <span id="graticuleToggleLabel">Показывать градусную сеть</span></label>
-<div id="graticuleLegend"></div><input id="graticuleSearch" type="search" aria-label="Поиск линии или точки" placeholder="Поиск линии или точки"><div id="graticuleGroups"></div></div></details>
+<ul id="graticuleGroups"></ul></details>
 <details class="feature-legend geo-disclosure" id="climateBeltsPanel" hidden><summary id="climateBeltsTitle">Климатические пояса</summary><div class="map-legend" id="climateBeltsControls" hidden></div></details>
 <div class="map-legend deposit-panel" id="belarusDepositsControls" hidden></div>
+<details class="feature-legend geo-disclosure" id="legendPanel"><summary id="legendTitle">Условные обозначения</summary><div class="map-legend" id="mapLegend" aria-live="polite"></div><div class="map-legend" id="tectonicControls" hidden></div><div class="map-legend" id="belarusTectonicControls" hidden></div><div class="map-legend" id="belarusLayersControls" hidden></div><div class="map-legend" id="belarusProvincesControls" hidden></div></details>
 </aside>
 </main>
 <script defer src="../assets/disclosures.js"></script><script>try{if(window.self!==window.top)document.documentElement.classList.add('in-platform-frame')}catch(e){document.documentElement.classList.add('in-platform-frame')}</script>
@@ -268,6 +255,7 @@ be:['Фізічны глобус','Палітычны глобус','Рэлье�
 en:['Physical globe','Political globe','Land relief and hydrography','Countries · distinct colors','Relief: NASA Blue Marble; rivers and lakes: Natural Earth','Offline: simplified terrain']};
 /* Explicit classification of geographical nomenclature for the two globes. */
 function mapFor(o){
+ if(grade===6)return 'physical';
  const ty=o.rawType||'';
  if(o.graticule||o.climateBelt||o.naturalZone||ty==='Физико-географическая провинция')return 'physical';
  const natural=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Заказник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Месторождение нефти|Месторождение калийных солей|Месторождение каменной соли|Месторождение доломитов|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/.test(ty);
@@ -329,6 +317,7 @@ function adaptiveZoom(o){
 }
 function setMapMode(next){
  if(activeIntegration||chosen?.rawType==='Миграционный коридор')next='political';
+ if(grade===6)next='physical';
  if(next!=='physical'&&chosen?.climateBelt)clearClimateSelection();
  if(next!=='physical'&&chosen?.graticule)clearGraticuleSelection();
  if(next!==mapMode){mapMode=next;updateTexture();}
@@ -339,8 +328,6 @@ function updateLegend(){
  regionSource={ru:'Высоты: Mapzen Terrain Tiles / AWS, воды: Natural Earth 10m',be:'Вышыні: Mapzen Terrain Tiles / AWS, воды: Natural Earth 10m',en:'Elevation: Mapzen Terrain Tiles / AWS, waters: Natural Earth 10m'}[lang];
  $('legendTitle').textContent=labels.legend;
  $('mapMode').textContent=mapMode==='physical'?physical:political;
- const gridModeSwitch=$('grade6MapModeToggle');gridModeSwitch.hidden=grade!==6;
- gridModeSwitch.textContent=mapMode==='physical'?political:physical;
  const palette=mapMode==='physical'&&grade===9?['#145c2c','#33813b','#78a15c','#c1b464','#dfa149','#d37a32','#b84f2a']:mapMode==='physical'?['#11326c','#315f8b','#408674','#4d7c44','#88955b','#b4a67f','#d6bd97','#f0ebde']:['#e1f0f8','#8aa4de','#adca78','#e7bd6a','#a9a1df','#d896a9','#88ccc2'];
  const axis=mapMode==='physical'&&grade===9?['~80 м','~200 м','~350 м']:['','',''];
  const oblastCredit={ru:'Границы областей: geoBoundaries gbOpen (CC BY 3.0), упрощены для учебной карты. Минск — отдельная административная единица.',be:'Межы абласцей: geoBoundaries gbOpen (CC BY 3.0), спрошчаныя для вучэбнай карты. Мінск — асобная адміністрацыйная адзінка.',en:'Oblast boundaries: geoBoundaries gbOpen (CC BY 3.0), generalized for the classroom. Minsk is a separate administrative unit.'}[lang];
@@ -1237,12 +1224,6 @@ $('reset').onclick=()=>{
  }else if(grade===6){clearGraticuleSelection();}
  target=grade===9?belarusHome():{zoom:1,lon:27*RAD,lat:30*RAD};animate();
 };
-$('grade6MapModeToggle').onclick=()=>{
- if(grade!==6)return;
- cancelTravel();chosen=null;activeWater=null;stopPulse();
- setMapMode(mapMode==='physical'?'political':'physical');
- selectedLabel();renderFact();renderList();redraw();
-};
 $('factClose').onclick=()=>{if(chosen?.graticule){clearGraticuleSelection();return;}chosen=null;activeWater=null;activeIntegration=null;updateTexture();updateLegend();stopPulse();selectedLabel();renderFact();renderList();redraw()};
 
 $('gradeButtons').addEventListener('click',e=>{const b=e.target.closest('[data-grade]');if(!b)return;cancelTravel();grade=+b.dataset.grade;activeIntegration=null;updateTexture();grade8Filter='all';compileGroups();chosen=null;activeWater=null;stopPulse();zoom=grade===9?belarusHome().zoom:1;longitude=grade===9?belarusHome().lon:27*RAD;latitude=grade===9?belarusHome().lat:30*RAD;userMoved=false;if(grade===9&&!belarusOblasts)loadBelarusOblasts();setMapMode(grade>=10?'political':'physical');openGroup=0;filter='';$('search').value='';labels();history.replaceState(null,'',location.pathname+'?grade='+grade+'&theme='+theme);redraw()});
@@ -1291,7 +1272,7 @@ new ResizeObserver(resize).observe($('stage'));
 $('legendPanel').addEventListener('toggle',()=>requestAnimationFrame(resize));
 $('climateBeltsPanel').addEventListener('toggle',()=>requestAnimationFrame(resize));
 window.addEventListener('resize',resize);
-const graticule=grid?.controls($('graticulePanel'),()=>({grade,mode:mapMode,lang,selected:chosen?.graticule?.id}),redraw,chooseGraticule,clearGraticuleSelection);
+const graticule=grid?.controls($('graticulePanel'),()=>({grade,mode:mapMode,lang,selected:chosen?.graticule?.id}),chooseGraticule);
 const climateBelts=window.GLOBE_CLIMATE_BELTS?.controls($('climateBeltsControls'),()=>({grade,mode:mapMode,lang,selected:chosen?.climateBelt}),redraw,chooseClimate,clearClimateSelection);
 const tectonic=TECTONIC.controls?.($('tectonicControls'),()=>{
  // Grade 7 overlays are selection-scoped; the physical basemap remains independent.

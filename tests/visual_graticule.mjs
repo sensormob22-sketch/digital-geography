@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 import '../public/globus/graticule.js';
 const g=globalThis.GLOBE_GRATICULE;
-const evidence=new Set(['parallel-0','meridian-0','parallel-30n','north-tropic','north-pole','south-pole','equator-90w']);
+const evidence=new Set(['parallel-0','meridian-0','meridian-180','north-tropic','north-pole','south-pole','date-line']);
 const headings={ru:'Точки и линии градусной сети',be:'Пункты і лініі градуснай сеткі',en:'Graticule points and lines'};
 const basemap={ru:'Физический глобус',be:'Фізічны глобус',en:'Physical globe'};
 export async function auditGraticule(browser,base,out){
@@ -22,7 +22,7 @@ export async function auditGraticule(browser,base,out){
    }
    await page.goto(base+'/#nomenclature/6');
    const frame=page.frameLocator('#geographyGlobe'), gesture=frame.locator('#gesture');
-   const stage=frame.locator('#stage'),panel=frame.locator('#graticulePanel'),toggle=frame.locator('#graticuleToggle');
+   const stage=frame.locator('#stage'),panel=frame.locator('#graticulePanel');
    const mapLabel=frame.locator('#graticuleMapLabel'),select=id=>panel.locator('[data-graticule-id="'+id+'"]');
    const hit=async(el,options)=>mobile?el.tap(options):el.click(options);
    const idle=state=>frame.locator('#stage[data-graticule-visible="'+state+'"][data-selected-graticule=""]').waitFor();
@@ -31,24 +31,11 @@ export async function auditGraticule(browser,base,out){
    assert.equal(await frame.locator('#mapMode').textContent(),basemap[lang]);
    assert.equal(await panel.locator(':scope > summary').textContent(),headings[lang]);
    await hit(panel.locator(':scope > summary'));
-   assert(!await toggle.isChecked());
-   await hit(toggle);await idle(true);
-   await gesture.scrollIntoViewIfNeeded();
-   await stage.screenshot({path:join(out,'graticule-'+lang+'-'+width+'-'+Number(offline)+'-overview.png')});
-   await hit(toggle);await idle(false);
-   const groups=panel.locator('.graticule-group');
-   assert.deepEqual(await groups.evaluateAll(nodes=>nodes.map(el=>el.querySelectorAll('button').length)),[15,24,6]);
-   const search=frame.locator('#graticuleSearch');
-   await search.fill(lang==='en'?'Greenwich':lang==='be'?'Грынвіцкі':'Гринвичский');
-   await select('meridian-0').waitFor();
-   assert.equal(await select('north-pole').isVisible(),false);
-   await search.fill('66°34′');
-   for(const id of ['north-polar-circle','south-polar-circle'])await select(id).waitFor();
-   assert.equal(await select('meridian-180').isVisible(),false);
-   await search.fill('87654321');
-   assert.equal(await panel.locator('button:visible').count(),0);
-   await search.fill('');
-   for(const group of await groups.all())if(await group.getAttribute('open')===null)await hit(group.locator('summary'));
+   assert.equal(await panel.locator('input,details,.map-legend').count(),0);
+   assert.equal(await frame.locator('#grade6MapModeToggle').count(),0);
+   assert.equal(await frame.locator('#globeSidebar > :last-child').getAttribute('id'),'legendPanel');
+   assert.deepEqual(await panel.locator('#graticuleGroups > li > button').allTextContents(),g.entries.map(e=>g.label(e,lang)));
+   await idle(false);
    await select('parallel-0').focus();await select('parallel-0').press('Enter');await active('parallel-0');
    let n=0;
    for(const entry of g.entries){
@@ -91,28 +78,17 @@ export async function auditGraticule(browser,base,out){
    await stage.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    assert.equal(await mapLabel.evaluate(el=>el.style.top),poleTop,'Outward rotation moved camera away from a focused pole');
    await hit(select('parallel-0'));await active('parallel-0');
-   await hit(frame.locator('#factClose'));await idle(true);assert(!await mapLabel.isVisible());
+   await hit(frame.locator('#factClose'));await idle(false);assert(!await mapLabel.isVisible());
+   await hit(select('date-line'));await active('date-line');
+   await hit(frame.locator('#reset'));await idle(false);assert(!await mapLabel.isVisible());
+   await hit(select('parallel-0'));await active('parallel-0');
    await gesture.scrollIntoViewIfNeeded();
    const linePoint=await gesture.evaluate(el=>({x:el.clientWidth/2+el.clientWidth*.106,y:el.clientHeight/2}));
-   await hit(gesture,{position:linePoint});
-   await active('parallel-0');
-   await hit(select('equator-90w'));await active('equator-90w');
-   await hit(frame.locator('#factClose'));await idle(true);
-   await gesture.scrollIntoViewIfNeeded();
-   const centre=await gesture.evaluate(el=>({x:el.clientWidth/2,y:el.clientHeight/2}));
-   await hit(gesture,{position:centre});await active('equator-90w');
-   await hit(frame.locator('#factClose'));await idle(true);
-   await gesture.scrollIntoViewIfNeeded();
-   await hit(gesture,{position:{x:centre.x+11,y:centre.y}});
-   await active('parallel-0');
-   await hit(select('equator-90w'));await active('equator-90w');
-   await hit(frame.locator('#reset'));await idle(true);assert(!await mapLabel.isVisible());
-   await hit(select('equator-90w'));await active('equator-90w');
    const full=frame.locator('#fullscreen');
    await hit(full);
-   await frame.locator('#fullscreen[aria-pressed=true]').waitFor();await active('equator-90w');
+   await frame.locator('#fullscreen[aria-pressed=true]').waitFor();await active('parallel-0');
    await hit(full);
-   await frame.locator('#fullscreen[aria-pressed=false]').waitFor();await active('equator-90w');
+   await frame.locator('#fullscreen[aria-pressed=false]').waitFor();await active('parallel-0');
    let zoom=Number(await stage.getAttribute('data-zoom'));
    await hit(frame.locator('#minus'));
    await stage.evaluate((el,zoom)=>new Promise((resolve,reject)=>{
@@ -141,18 +117,13 @@ export async function auditGraticule(browser,base,out){
    await mapLabel.evaluate((el,top)=>new Promise((resolve,reject)=>{
     const start=performance.now();const tick=()=>el.style.top!==top?resolve():performance.now()-start>2000?reject(new Error('Manual drag did not rotate globe')):requestAnimationFrame(tick);tick();
    }),projected);
-   await frame.locator('#reset').press('Enter');await idle(true);assert(!await mapLabel.isVisible());
-   const mode=frame.locator('#grade6MapModeToggle');
-   await hit(mode);await panel.waitFor({state:'hidden'});await idle(false);
-   assert.notEqual(await frame.locator('#mapMode').textContent(),basemap[lang]);
-   await hit(mode);await panel.waitFor();await idle(false);
-   assert.equal(await frame.locator('#mapMode').textContent(),basemap[lang]);
+   await frame.locator('#reset').press('Enter');await idle(false);assert(!await mapLabel.isVisible());
    for(const grade of [7,8,9,10,11,6]){
     await page.goto(base+'/#nomenclature/'+grade);
     if(grade===6){await idle(false);await panel.waitFor();}else await panel.waitFor({state:'hidden'});
    }
    assert.deepEqual(errors,[]);
-   console.log('GRATICULE_BROWSER',lang,width,offline?'offline':'online',n,'objects; map line and point input; reset; grades 6–11');
+   console.log('GRATICULE_BROWSER',lang,width,offline?'offline':'online',n,'objects; keyboard/touch; date line; reset; grades 6–11');
   }finally{await context.close();}
  }
 }

@@ -104,7 +104,7 @@ assert(html.includes('const rows=country')&&html.includes('[d.urbanPeople,urban.
 assert(html.includes('const helpText={')&&html.includes('updateHelp()'),'RU/BE/EN user guidance required');
 assert(html.includes('function mapFor(o)')&&html.includes('visibleMap()'),'Map-specific object separation required');
 assert(!html.includes('data-area-layer'),'No manual object contour layer toggles');
-assert.deepEqual([...html.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)].map(([tag])=>tag.match(/\bid="([^"]+)"/)?.[1]),['graticuleToggle'],'Only the separate Grade 6 graticule has a checkbox in globe markup');
+assert.deepEqual([...html.matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)].map(([tag])=>tag.match(/\bid="([^"]+)"/)?.[1]),[],'The Grade 6 graticule must not add static checkboxes');
 assert(html.includes('src="./vector-map.js"'),'Local dynamic vector basemap required');
 assert(!html.includes('data-lang="ru"'),'Standalone globe language buttons must be removed');
 assert(html.includes("localStorage.getItem('geo_site_lang')"),'Globe must inherit global homepage language');
@@ -162,14 +162,16 @@ assert.equal(Number(cities.get('Гомель','ru').population.replace(/\D/g,'')
 
 const mapFn=html.match(/function mapFor\(o\)\{[\s\S]*?\n\}/);
 assert(mapFn,'Physical/political classifier not found');
-const mapFor=vm.runInNewContext('('+mapFn[0]+')');
+const mapContext={};
+const mapFor=vm.runInNewContext('('+mapFn[0]+')',mapContext);
 const physicallyTyped=/^(Материк|Часть света|Океан|Горы|Горная система|Горный массив|Горная вершина|Вершина|Высшая точка|Низменность|Равнина|Плоскогорье|Нагорье|Море|Море-озеро|Залив|Пролив|Река|Приток|Озеро|Группа озёр|Впадина|Котловина|Желоб|Хребет|Пустыня|Вулкан(?:, вершина)?|Вулканический пояс|Водопад|Ледник|Болото|Течение|Артезианский бассейн|Остров|Мыс|Полуостров|Гряда|Возвышенность|Водохранилище|Национальный парк|Биосферный заповедник|Заказник|Щит фундамента|Антеклиза|Тектоническая впадина|Тектонический прогиб|Тектоническая седловина|Выступ фундамента|Месторождение нефти|Месторождение калийных солей|Месторождение каменной соли|Месторождение доломитов|Литосферная плита|Тектоническая плита|Складчатый пояс|Платформа|Архипелаг|Канал|Риф|Плато|Подлёдное озеро|Шельфовый ледник|Океаническая котловина|Депрессия|Нефтегазоносная провинция|Месторождение железных руд|Угольный бассейн)/;
 let physicalCount=0,politicalCount=0;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
  for(const row of rows.split(';')){
   const [name,,,type]=row.split('|');
+  mapContext.grade=grade;
   const actual=mapFor({rawName:name,rawType:type});
-  const expected=physicallyTyped.test(type)?'physical':'political';
+  const expected=grade===6||physicallyTyped.test(type)?'physical':'political';
   assert.equal(actual,expected,'Wrong globe mode for '+name+' ('+type+')');
   if(actual==='physical')physicalCount++;else politicalCount++;
  }
