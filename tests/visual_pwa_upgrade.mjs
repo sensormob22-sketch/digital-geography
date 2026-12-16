@@ -24,7 +24,7 @@ try{
   await globe.locator('#stage[data-flight="done"][data-selected-climate-belt="1"]').waitFor();
   assert((await globe.locator('#factName').textContent()).includes('Экваториальный'));
   if(newCore.includes('graticule-v2')){
-   const plate=globe.getByRole('button',{name:/Тихоокеанская литосферная плита/});
+   const plate=globe.locator('#groups button[data-obj]').filter({hasText:'Тихоокеанская литосферная плита'}).first();
    const group=plate.locator('xpath=ancestor::details').first();
    if(await group.getAttribute('open')===null)await group.locator('summary').click();
    await plate.click();
