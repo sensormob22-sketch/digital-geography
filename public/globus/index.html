@@ -842,7 +842,7 @@ function drawPoints(){
  if(!chosen?.naturalZone)climateBelts?.draw(over,w,h,zoom,longitude,latitude);
  const naturalZone=grade===7&&mapMode==='physical'&&chosen?.naturalZone||0;
  stage.dataset.selectedNaturalZone=String(naturalZone||'');
- const zoneFrame=drawNaturalZones?.(over,w,h,zoom,longitude,latitude,naturalZone,lang);
+ const zoneFrame=drawNaturalZones?.(over,w,h,zoom,longitude,latitude,naturalZone,lang,true);
  stage.dataset.naturalZoneVisible=String(Boolean(zoneFrame));
  stage.dataset.selectedClimateBelt=chosen?.climateBelt||'';
  VECTOR_MAP.draw?.(over,vectorGeo||geo,project,zoom,mapMode,w,h,camera,activeIntegration);
@@ -925,7 +925,8 @@ function drawPoints(){
  stage.dataset.tectonicMicroLabels=String(tectonicRecords.filter(r=>r.category==='micro').length);
  stage.dataset.tectonicPlatformLabels=String(tectonicRecords.filter(r=>r.category==='platform').length);
  stage.dataset.tectonicPlatformOutlineLabels=String(tectonicRecords.filter(r=>r.category==='platform-outline').length);
- const zoneLabels=zoneFrame?.drawLabels()||[];
+ // During a PWA update, the current page can still be controlled by the preceding worker.
+ const zoneLabels=zoneFrame?.drawLabels?.()??zoneFrame?.labels??[];
  stage.dataset.naturalZoneLabels=JSON.stringify(zoneLabels);
  const activeLabel=chosen&&labelPoint&&!onRail&&!zoneLabels.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name):null;
  const regionalLabelBoxes=[];

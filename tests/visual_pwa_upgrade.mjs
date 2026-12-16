@@ -6,7 +6,7 @@ assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CA
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 const gridUpgrade=newCore.includes('grade6-graticule');
 const selectedOnly=newCore.includes('graticule-v3');
-const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js']:[])];
+const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js','natural-zones.js']:[])];
 try{
  await runUpgrade(browser,{
   oldDir,newDir,oldCore,newCore,
@@ -18,6 +18,10 @@ try{
   await globe.locator('[data-obj="natural-zone-1"]').click();
   await globe.locator('#stage[data-flight="done"][data-selected-natural-zone="1"]').waitFor();
   assert.equal(await globe.locator('#factName').textContent(),'Влажные экваториальные леса');
+  if(selectedOnly){
+   const labels=JSON.parse(await globe.locator('#stage').getAttribute('data-natural-zone-labels'));
+   assert(labels.length&&labels.every(label=>label==='Влажные экваториальные леса'),'Natural-zone captions must survive a cold offline upgrade');
+  }
   await globe.locator('#factClose').click();
   await globe.locator('#climateBeltsPanel summary').click();
   if(!selectedOnly)await globe.locator('#climateBeltsToggle').check();

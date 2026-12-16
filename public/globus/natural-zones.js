@@ -167,7 +167,7 @@ function outlineAndAnchors(pixels,w,h){
 function renderer(doc){
   const surface=doc.createElement('canvas'), ctx=surface.getContext('2d');
   let frame,key=null,anchors=[];
-  return function draw(out,w,h,zoom,lon,lat,id,lang='ru'){
+  return function draw(out,w,h,zoom,lon,lat,id,lang='ru',deferLabels=false){
     if(!ctx||!data?.anchors.has(id)||!w||!h)return false;
     const cam=camera(w,h,zoom,lon,lat);
     if(!cam)return false;
@@ -218,7 +218,7 @@ function renderer(doc){
       out.restore();
       return drawn;
     }
-    return {drawLabels};
+    return deferLabels?{drawLabels}:{labels:drawLabels()};
   };
 }
 root.GLOBE_NATURAL_ZONES=Object.freeze({load,group,fact,renderer,hitSelected,decodeZoneGrid,zoneAt,camera,pick,renderZoneColors,outlineAndAnchors,zoneCodes});
