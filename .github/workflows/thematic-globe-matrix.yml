@@ -71,6 +71,7 @@ jobs:
           node tests/visual_belarus_protected.mjs
           node tests/visual_grade7_regional_lists.mjs
           node tests/visual_grade8_population.mjs
+          node tests/visual_grade8_coal.mjs
       - name: Флаги столиц, государств и экономических центров
         env:
           GLOBE_QA_CASE: ${{ matrix.locale }}-${{ matrix.width }}-${{ matrix.network }}
