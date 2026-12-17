@@ -2,12 +2,17 @@ import assert from 'node:assert/strict';
 import '../public/globus/graticule.js';
 const g=globalThis.GLOBE_GRATICULE;
 const R=Math.PI/180;
-const parallels=[-75,-60,-45,-30,-15,0,15,30,45,60,75,-23-26/60,23+26/60,-66-34/60,66+34/60].sort((a,b)=>a-b);
-const meridians=Array.from({length:24},(_,i)=>-165+15*i);
-assert.equal(new Set(g.entries.map(e=>e.id)).size,45);
-assert.deepEqual(g.entries.filter(e=>e.kind===0).map(e=>e.lat).sort((a,b)=>a-b),parallels);
-assert.deepEqual(g.entries.filter(e=>e.kind===1).map(e=>e.lon).sort((a,b)=>a-b),meridians);
-assert.deepEqual(g.entries.filter(e=>e.kind===2).map(e=>[e.lat,e.lon]).sort(),[[90,0],[-90,0],[0,0],[0,90],[0,-90],[0,180]].sort());
+const ids=['north-pole','south-pole','parallel-0','meridian-0','north-tropic','south-tropic','north-polar-circle','south-polar-circle','meridian-180','date-line'];
+assert.deepEqual(g.entries.map(e=>e.id),ids);
+assert.deepEqual(g.entries.map(e=>g.label(e,'ru')),['Северный полюс','Южный полюс','Экватор','Нулевой меридиан','Северный тропик','Южный тропик','Северный полярный круг','Южный полярный круг','Меридиан 180','Линия перемены дат']);
+assert.deepEqual(g.entries.filter(e=>e.kind===0).map(e=>e.lat),[0,23+26/60,-23-26/60,66+34/60,-66-34/60]);
+assert.deepEqual(g.entries.filter(e=>e.kind===2).map(e=>[e.lat,e.lon]),[[90,0],[-90,0]]);
+const raw=(phi,lam)=>({x:lam/R,y:phi/R,vis:1});
+const lineCoordinates=id=>g.segments(g.get(id),raw).flat();
+const dateline=lineCoordinates('date-line');
+assert(dateline.some(p=>p.x<170&&p.y>60),'Date line bends west in the Bering region');
+assert(dateline.some(p=>p.x>209&&p.y<0),'Date line bends east around Kiribati');
+assert(lineCoordinates('meridian-180').every(p=>Math.abs(p.x-180)<1e-10),'180th meridian stays straight and separate');
 const project=(lon,lat,r,x0=0,y0=0)=>(phi,lam)=>{
  const d=lam-lon,c=Math.cos(phi);
  return {x:x0+r*c*Math.sin(d),y:y0+r*(Math.sin(lat)*c*Math.cos(d)-Math.cos(lat)*Math.sin(phi)),
@@ -19,7 +24,7 @@ for(const entry of g.entries){
   assert(g.mapLabel(entry,lang).includes(g.coordinates(entry,lang)));
  }
  if(entry.kind===2)continue;
- for(const t of [-90,-47,0,47,90]){
+ if(entry.id!=='date-line')for(const t of [-90,-47,0,47,90]){
   const [phi,lam]=g.sample(entry,t);
   assert.equal(phi,(entry.kind===0?entry.lat:t)*R);
   assert.equal(lam,(entry.kind===1?entry.lon:t)*R);
@@ -47,6 +52,6 @@ for(const entry of g.entries){
 }
 assert.equal(g.coordinates(g.get('north-tropic'),'ru'),'23°26′ с. ш.');
 assert.equal(g.coordinates(g.get('south-polar-circle'),'be'),'66°34′ пд. ш.');
-assert.equal(g.coordinates(g.get('equator-90w'),'en'),'0° · 90° W');
+assert.equal(g.coordinates(g.get('date-line'),'en'),'≈ 180°');
 assert.equal(g.coordinates(g.get('meridian-180'),'en'),'180°');
-console.log('45 objects, spherical sampling, horizon, antimeridian and fit verified');
+console.log('10 curriculum features, spherical sampling, horizon, antimeridian and fit verified');

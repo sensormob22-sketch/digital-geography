@@ -43,3 +43,43 @@
   для карты. Атрибуция видна на глобусе. Геоданные и [описание лицензии](../public/globus/transsib-route.ODbL.md)
   поставляются отдельно от кода и доступны офлайн. Длина линии не заменяет
   официальный километраж железной дороги.
+
+### Население экономических центров
+
+Население указано для всех 13 объектов типа «Экономический центр» из
+региональных разделов «Столицы и экономические центры»: Азия — Мумбаи (1),
+Европа — нет (в разделе только столицы), Африка, Австралия и Океания —
+Александрия, Кейптаун, Йоханнесбург, Сидней, Мельбурн (5), Южная Америка —
+Сан-Паулу и Рио-де-Жанейро (2), Северная Америка — Торонто, Монреаль,
+Нью-Йорк, Лос-Анджелес, Сан-Франциско (5). Столицы и отдельные отраслевые
+группы России не затронуты.
+
+Источник: United Nations, Department of Economic and Social Affairs,
+Population Division (2025), *World Urbanization Prospects 2025*,
+[таблица F21, лист Data](https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx),
+[CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+SHA-256 файла: `3a96030d87aec6c1c50f658d5321067d6345e1ab936c5d2854524f972caa75c0`.
+Отобраны строки по паре ISO2 + City_Code (коды приведены рядом со значениями
+в `grade8-data.js`); колонка 2025 в тысячах умножена на 1000, без
+смешения с муниципальными или иными оценками. Это население городской
+зоны DEGURBA в середине 2025 года, не население административного города.
+Данные поставляются в локальном модуле, сетевой запрос при открытии
+карточки не нужен.
+
+### Sovereign flags on the globe
+
+A selected Grade 8 country or a linked city gets a 28 × 21 CSS-pixel flag on
+the political globe. The city-to-country link comes from the existing
+nomenclature; selection does not add a city to the list or change its type.
+The current European group contains capitals but no entries typed as
+economic centres; selecting a capital there also shows its country's flag.
+
+The flag uses the site's existing local SVG. Its anchor must be inside
+the matching country geometry (the bundled Natural Earth 1:50m topology,
+or 1:110m while the detailed geometry loads). Positioning prefers a fully
+interior footprint with space around linked points, labels and the
+selected-object panel. At a zoom where a territory is narrower than
+the fixed-size symbol, the anchor still stays inside the territory.
+
+Run the browser audit against an Astro build with Playwright Chromium:
+`node tests/visual_grade8_flags.mjs dist`.

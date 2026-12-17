@@ -26,7 +26,7 @@ assert(sw.includes('country-facts.js'),'Offline catalogue should cache state met
 assert(!globe.includes('id="back"'),'Recursive site button must never return');
 assert(globe.includes('class="grades" hidden'),'Standalone class buttons hidden in embedded UI');
 assert(globe.includes('for(const other of')&&globe.includes('other.open=false'),'Accordion must keep only one list expanded');
-assert(globe.includes("if(!(chosen&&activeWater))AREA_RENDER.draw"),'Duplicate lake ellipse must not render on verified water geometry');
+assert(/&&\s*!\(chosen&&activeWater\)\s*\?AREA_RENDER\.draw/.test(globe),'Duplicate lake ellipse must not render on verified water geometry');
 assert(globe.includes("loadBelarusProtected()"),'OSM national park contours must load');
 assert(globe.includes("authoritativeOnly"),'False approximate protected-area contours must be hidden');
 assert(sw.includes('protected-belarus-osm.json'),'Protected OSM outlines must be offline-cached');

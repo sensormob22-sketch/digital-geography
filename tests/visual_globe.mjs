@@ -69,8 +69,8 @@ try{
  async function choose(s){
   const button=page.locator('#groups button.place').filter({has:page.getByText(s,{exact:true})}).first();
   assert(await button.count(), 'Cannot locate catalogue item: '+s);
-  const group=button.locator('xpath=ancestor::details').first();
-  if(await group.getAttribute('open')===null)await group.locator('summary').click();
+  const groups=button.locator('xpath=ancestor::details');
+  for(const group of await groups.all())if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
   await button.click();
   await page.waitForFunction(n=>document.getElementById('factName').textContent.trim()===n,s,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('stage').dataset.flight==='done',null,{timeout:30000});
@@ -94,8 +94,8 @@ try{
  await setSiteLanguage('ru');
  await open('/globus/index.html?grade=7&lang=ru');
  await page.locator('#stage[data-natural-zones-status="ready"]').waitFor();
- assert.equal(await page.locator('#groups details').count(),9);
- assert.equal(await page.locator('#groups button.place:not([data-obj^="natural-zone-"])').count(),168);
+ assert.equal(await page.locator('#groups > details[data-id]').count(),9);
+ assert.equal(await page.locator('#groups button.place[data-obj]:not([data-obj^="natural-zone-"])').count(),168);
  assert.equal(await page.locator('#groups button.place[data-obj^="natural-zone-"]').count(),11);
  assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
  async function expectGrade7TectonicsOff(){
@@ -115,14 +115,15 @@ try{
  await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
  const mapLabels=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.tectonicContextLabels||'[]'));
  assert(!mapLabels.some(row=>row[2]==='micro'),'Microplate captions must be hidden in the overview');
- assert.equal(new Set(mapLabels.map(row=>row[0])).size,mapLabels.length,'Plate captions must not duplicate');
+ assert.equal(mapLabels.length,1,'Only the active tectonic feature may be labelled');
 
  await page.locator('#stage[data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor({timeout:15000});
  assert.match(await page.locator('#factDescription').innerText(),/Hasterok/);
  await choose('Пустыня Сахара');
  await expectGrade7TectonicsOff();
  await choose('Аравийская платформа');
- await page.locator('#stage[data-tectonic-features="5"]').waitFor();
+ await page.locator('#stage[data-flight="done"][data-tectonic-features="6"][data-tectonic-selected="Аравийская платформа"][data-tectonic-platform-outline-labels="1"]').waitFor();
+ assert.equal(await page.locator('#factDescription a').textContent(),'Источник');
  await page.locator('#factClose').click();
  await expectGrade7TectonicsOff();
 
@@ -144,7 +145,8 @@ try{
  assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
  await climateToggle.uncheck();
  await page.locator('#climateBeltsControls[data-active="false"]').waitFor();
- assert.equal(await page.locator('#climateBeltsKey').isVisible(),false,'Turning climate belts off must hide their key');
+ assert.equal(await climatePanel.locator('button[data-climate-belt]').count(),13,'The catalogue must keep all belt choices available when the overlay is off');
+ assert(await climatePanel.locator('button[data-climate-belt="1"]').isVisible(),'A belt must remain directly selectable');
  await open('/globus/index.html?grade=8&lang=ru');
  assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
  assert.equal(await page.locator('#groups button.place').count(),161);
@@ -155,6 +157,12 @@ try{
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.grade8Labels).includes('Буэнос-Айрес'));
  await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').click();
  await page.locator('#factName').filter({hasText:'Буэнос-Айрес'}).waitFor({timeout:15000});
+ assert.equal(await page.locator('#factMeta').getByText('Население городской зоны',{exact:true}).count(),0);
+ await page.locator('#grade8Filter').selectOption('all');
+ await choose('Мумбаи');
+ const populationRow=page.locator('#factMeta dd').filter({hasText:/20\s203\s056/});
+ assert.match(await populationRow.innerText(),/середина 2025 г\./);
+ assert.match(await populationRow.getByRole('link',{name:'Источник'}).getAttribute('href'),/F21.*\.xlsx$/);
  await page.locator('#grade8Filter').selectOption('industry');
  await choose('Транссибирская железнодорожная магистраль');
  await page.locator('#stage[data-rail-line="visible"]').waitFor({timeout:15000});

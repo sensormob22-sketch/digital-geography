@@ -91,6 +91,7 @@ function draw(ctx,items,selected,areas,project,zoom,mode='physical'){
   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.9;ctx.stroke();
  }
  ctx.restore();
+ return done.valid?shape:null;
 }
 function distanceToSegment(x,y,a,b){
  const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;

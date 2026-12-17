@@ -101,12 +101,73 @@ function drawRoute(ctx,project){
 }
 const palette={country:'#ffd38a',capital:'#fff2b0',economic:'#90dcff',rail:'#ffd494',port:'#77dce8',resource:'#b8d985',industry:'#f0b5ff'};
 function colors(role){return palette[role]||'#63e8d4';}
-function drawLinks(ctx,state,cityPoints,project,w,h){
+// Numeric ISO IDs used by the local Natural Earth world topology.
+const countryIds={"ar":"032","am":"051","au":"036","az":"031","br":"076","by":"112","ca":"124","cl":"152","cn":"156","co":"170","de":"276","dk":"208","dz":"012","eg":"818","es":"724","ee":"233","fi":"246","fr":"250","gb":"826","ge":"268","gr":"300","in":"356","it":"380","jp":"392","kz":"398","kg":"417","lt":"440","lv":"428","mx":"484","ng":"566","no":"578","nz":"554","pe":"604","pl":"616","pt":"620","se":"752","tj":"762","tm":"795","ua":"804","us":"840","uz":"860","za":"710"};
+const markerWidth=28,markerHeight=21;
+const normalizedLon=lon=>((lon+540)%360)-180;
+const geographies=new WeakMap();
+function countryPolygons(geometry,iso){
+ if(!geometry)return [];
+ let cache=geographies.get(geometry);
+ if(!cache)geographies.set(geometry,cache=new Map());
+ if(!cache.has(iso))cache.set(iso,geometry.filter(p=>p.id===countryIds[iso]).map(p=>p.rings.map(ring=>{
+  const reference=ring[0][0];
+  const vertices=ring.map(([lon,lat])=>[reference+normalizedLon(lon-reference),lat]);
+  const xs=vertices.map(p=>p[0]),ys=vertices.map(p=>p[1]);
+  return {reference,vertices,left:Math.min(...xs),right:Math.max(...xs),bottom:Math.min(...ys),top:Math.max(...ys)};
+ })));
+ return cache.get(iso);
+}
+function inRing(ring,lon,lat){
+ const x=ring.reference+normalizedLon(lon-ring.reference);
+ if(x<ring.left||x>ring.right||lat<ring.bottom||lat>ring.top)return false;
+ let inside=false;
+ for(let i=0,j=ring.vertices.length-1;i<ring.vertices.length;j=i++){
+  const [a,b]=ring.vertices[i],[c,d]=ring.vertices[j];
+  if((b>lat)!==(d>lat)&&x<(c-a)*(lat-b)/(d-b)+a)inside=!inside;
+ }
+ return inside;
+}
+function flagAnchor(geometry,iso,point,{w,h,zoom,latitude,longitude},obstacles){
+ if(!point||point.vis<=.04)return null;
+ const polygons=countryPolygons(geometry,iso);
+ if(!polygons.length)return null;
+ const radius=Math.min(w,h)*.445*zoom,sl=Math.sin(latitude),cl=Math.cos(latitude);
+ function position(x,y){
+  const u=(x-w/2)/radius,v=(h/2-y)/radius,k=1-u*u-v*v;
+  if(k<=0)return null;
+  const z=Math.sqrt(k),lat=Math.asin(Math.max(-1,Math.min(1,z*sl+v*cl)))/rad;
+  const lon=normalizedLon((longitude+Math.atan2(u,z*cl-v*sl))/rad);
+  return polygons.some(([ext,...holes])=>inRing(ext,lon,lat)&&!holes.some(r=>inRing(r,lon,lat)))?{x,y,lon,lat}:null;
+ }
+ let partial=null;
+ // Test both the anchor and the corners. Only the anchor is mandatory:
+ // on a zoomed-out view a small state may be narrower than the fixed-size flag.
+ const hw=markerWidth/2,hh=markerHeight/2;
+ for(const [dx,dy] of flagOffsets){
+  const x=point.x+dx,y=point.y+dy,box={x:x-hw,y:y-hh,w:markerWidth,h:markerHeight};
+  if(box.x<4||box.y<4||x+hw>w-4||y+hh>h-4||obstacles.some(o=>intersects(box,o)))continue;
+  const p=position(x,y);
+  if(!p)continue;
+  const flag={...p,box};
+  partial??=flag;
+  if([[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].every(([ox,oy])=>position(x+ox,y+oy)))return flag;
+ }
+ return partial;
+}
+const flagOffsets=[[-25,16],[-26,-17],[0,28],[26,18],[-32,0],[0,-30],[30,0],[26,-18]];
+for(const distance of [38,52,68,88,112,140,175,215,260]){
+ for(let i=0;i<16;i++){
+  const angle=(1+i)*Math.PI/8;
+  flagOffsets.push([-distance*Math.cos(angle),distance*Math.sin(angle)]);
+ }
+}
+const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+function drawLinks(ctx,state,cityPoints,project,w,h,obstacles=[]){
  const list=[{...state,role:'country'},...cityPoints].sort((a,b)=>
   ['country','capital','economic'].indexOf(a.role)-['country','capital','economic'].indexOf(b.role));
  const points=list.map(o=>({o,p:project(o.lat*rad,o.lon*rad)})).filter(({p})=>p.vis>.04&&p.x>=5&&p.x<=w-5&&p.y>=5&&p.y<=h-5);
- const occupied=[];
- const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+ const occupied=obstacles.slice();
  ctx.save();ctx.font='700 12px system-ui,"Segoe UI",sans-serif';ctx.textBaseline='middle';
  for(const {o,p} of points){
   ctx.beginPath();ctx.arc(p.x,p.y,o.role==='country'?7:o.role==='capital'?5.6:4,0,2*Math.PI);
@@ -121,7 +182,7 @@ function drawLinks(ctx,state,cityPoints,project,w,h){
   const candidates=[[p.x+10,p.y-hh-5],[p.x+10,p.y+7],[p.x-ww-10,p.y-hh-5],[p.x-ww-10,p.y+7],[p.x-ww/2,p.y-hh-11],[p.x-ww/2,p.y+12]];
   for(const [x,y] of candidates){
    const box={x,y,w:ww,h:hh};
-   if(x<3||y<3||x+ww>w-3||y+hh>h-3||occupied.some(b=>overlaps(b,box))
+   if(x<3||y<3||x+ww>w-3||y+hh>h-3||occupied.some(b=>intersects(b,box))
       ||points.some(({p:q})=>q.x>x-4&&q.x<x+ww+4&&q.y>y-4&&q.y<y+hh+4))continue;
    ctx.fillStyle='#092642';ctx.strokeStyle=colors(o.role);ctx.lineWidth=1;
    ctx.beginPath();ctx.roundRect(x,y,ww,hh,5);ctx.fill();ctx.stroke();
@@ -131,5 +192,5 @@ function drawLinks(ctx,state,cityPoints,project,w,h){
  }
  ctx.restore();return placed;
 }
-window.GLOBE_GRADE8_MAP={railway,sourceLink,wording,type,groupFilter,description,loadRoute,railwayPoints,links,camera,colors,drawRoute,drawLinks,regionalTypes};
+window.GLOBE_GRADE8_MAP={railway,sourceLink,wording,type,groupFilter,description,loadRoute,railwayPoints,links,camera,colors,drawRoute,drawLinks,flagAnchor,regionalTypes};
 })();

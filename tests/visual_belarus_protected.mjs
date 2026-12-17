@@ -48,9 +48,9 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
     renderer.draw=function(ctx,items,selection,shapes,project,zoom,mode){
      const result=draw.call(this,ctx,items,selection,shapes,project,zoom,mode);
      const area=renderer.activeArea(selection,shapes,mode);
-     if(area&&el.dataset.flight==='done'){
-      // Flight completion schedules redraw for a later RAF. Inspect the
-      // canvas in that actual final render, not the penultimate buffer.
+     if(area&&['settling','done'].includes(el.dataset.flight)){
+      // The final viewport is drawn during settling; the public completion
+      // state is set after this frame (and retained on subsequent repaints).
       const cv=ctx.canvas;
       const {data}=ctx.getImageData(0,0,cv.width,cv.height);let pixels=0;
       for(let i=0;i<data.length;i+=4) if(data[i]===86&&data[i+1]===245&&data[i+2]===251&&data[i+3]===255)pixels++;

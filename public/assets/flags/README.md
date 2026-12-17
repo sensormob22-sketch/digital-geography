@@ -8,3 +8,5 @@ The accompanying `LICENSE.txt` preserves the required copyright and permission n
 
 The assets are served locally from this website and precached by its service worker
 so country flags remain available when the learning globe is used offline.
+
+Belarus (by.svg) uses the same pinned upstream 4:3 source.
