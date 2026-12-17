@@ -102,7 +102,7 @@ function drawRoute(ctx,project){
 const palette={country:'#ffd38a',capital:'#fff2b0',economic:'#90dcff',rail:'#ffd494',port:'#77dce8',resource:'#b8d985',industry:'#f0b5ff'};
 function colors(role){return palette[role]||'#63e8d4';}
 // Numeric ISO IDs used by the local Natural Earth world topology.
-const countryIds={"ar":"032","am":"051","au":"036","az":"031","br":"076","ca":"124","cl":"152","cn":"156","co":"170","de":"276","dk":"208","dz":"012","eg":"818","es":"724","ee":"233","fi":"246","fr":"250","gb":"826","ge":"268","gr":"300","in":"356","it":"380","jp":"392","kz":"398","kg":"417","lt":"440","lv":"428","mx":"484","ng":"566","no":"578","nz":"554","pe":"604","pl":"616","pt":"620","se":"752","tj":"762","tm":"795","ua":"804","us":"840","uz":"860","za":"710"};
+const countryIds={"ar":"032","am":"051","au":"036","az":"031","br":"076","by":"112","ca":"124","cl":"152","cn":"156","co":"170","de":"276","dk":"208","dz":"012","eg":"818","es":"724","ee":"233","fi":"246","fr":"250","gb":"826","ge":"268","gr":"300","in":"356","it":"380","jp":"392","kz":"398","kg":"417","lt":"440","lv":"428","mx":"484","ng":"566","no":"578","nz":"554","pe":"604","pl":"616","pt":"620","se":"752","tj":"762","tm":"795","ua":"804","us":"840","uz":"860","za":"710"};
 const markerWidth=28,markerHeight=21;
 const normalizedLon=lon=>((lon+540)%360)-180;
 const geographies=new WeakMap();

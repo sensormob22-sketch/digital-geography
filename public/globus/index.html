@@ -944,7 +944,8 @@ function drawPoints(){
  stage.dataset.belarusDeposits=JSON.stringify(belarusDeposits?.draw(over,project,w,h,chosen?.rawName,regionalLabelBoxes)||[]);
  const flagMarker=$('grade8MapFlag');
  const flagCountry=!flight&&mapMode==='political'?(state8?chosen.rawName:grade8City(chosen)?.country):null;
- const flagIso=G8_DATA.countries?.[flagCountry]?.iso;
+ const minskCapital=grade===9&&chosen?.rawType==='Столица'&&chosen.rawName==='Минск';
+ const flagIso=G8_DATA.countries?.[flagCountry]?.iso||(!flight&&minskCapital?'by':null);
  let flag=null;
  if(flagIso){
   const stageRect=stage.getBoundingClientRect();
