@@ -4,8 +4,13 @@ import { twoBuildServer } from './pwa_upgrade_support.mjs';
 import { globeBrowserMatrix } from './globe_browser_matrix.mjs';
 const a=await twoBuildServer('dist','dist');
 const b=await chromium.launch();
-const name='Канско-Ачинский буроугольный бассейн';
-const unsupported='Печорский угольный бассейн';
+const names=[
+ 'Канско-Ачинский буроугольный бассейн',
+ 'Печорский угольный бассейн',
+ 'Тунгусский угольный бассейн',
+ 'Аппалачский угольный бассейн',
+];
+const nonArea='Транссибирская железнодорожная магистраль';
 const source={ru:'Источник',be:'Крыніца',en:'Source'};
 try {
  for(const [lang,width,offline] of globeBrowserMatrix()){
@@ -29,20 +34,28 @@ try {
     await (mobile?row.tap():row.click());
     await p.locator('#stage[data-flight="done"]').waitFor();
    }
-   await select(name);
-   assert.equal(await stage.getAttribute('data-resource-outline'),name);
-   assert.equal(await p.locator('#factDescription a').textContent(),source[lang]);
-   assert.equal(await p.locator('#factDescription a').getAttribute('href'),'https://rosnedra.gov.ru/data/Files/File/7992.pdf#page=85');
-   const pixels=await p.locator('#points').evaluate(cv=>{
-    const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
-    let n=0;for(let i=0;i<d.length;i+=4) if(d[i]<145&&d[i+1]>230&&d[i+2]>235&&d[i+3]>235)n++;
-    return n;
-   });
-   assert(pixels>40,pixels+' contour pixels');
-   await select(unsupported);
-   assert.equal(await stage.getAttribute('data-resource-outline'),'');
+   for (const name of names) {
+    await select(name);
+    await p.waitForFunction(name=>document.querySelector('#stage').dataset.resourceOutline===name,name);
+    assert.equal(await stage.getAttribute('data-resource-outline'),name);
+    const link=p.locator('#factDescription a');
+    assert.equal(await link.count(),1,name);
+    assert.equal(await link.textContent(),source[lang]);
+    const expected=await p.evaluate(name=>(window.GLOBE_GRADE8_COAL_AREAS[name]
+       ||window.GLOBE_GRADE8_COAL_SUPPLEMENT[name]).source,name);
+    assert.equal(await link.getAttribute('href'),expected);
+    if(name===names[0])assert.equal(expected,'https://rosnedra.gov.ru/data/Files/File/7992.pdf#page=85');
+    const pixels=await p.locator('#points').evaluate(cv=>{
+     const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+     let n=0;for(let i=0;i<d.length;i+=4) if(d[i]<145&&d[i+1]>230&&d[i+2]>235&&d[i+3]>235)n++;
+     return n;
+    });
+    assert(pixels>40,name+': '+pixels+' contour pixels');
+    console.log('GRADE8_COAL_BROWSER',lang,width,offline?'offline':'online',name,pixels,'contour pixels');
+   }
+   await select(nonArea);
+   await p.locator('#stage[data-resource-outline=""]').waitFor();
    assert.deepEqual(errors,[]);
-   console.log('GRADE8_COAL_BROWSER',lang,width,offline?'offline':'online',pixels,'contour pixels');
   }finally{await c.close();}
  }
 }finally{await b.close();await a.close();}

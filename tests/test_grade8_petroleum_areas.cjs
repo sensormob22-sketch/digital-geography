@@ -68,3 +68,51 @@ for(const [w,h] of [[1365,735],[390,420]]){
 }
 assert.match(read('public/sw.js'), /'globus\/grade8-coal-areas\.js'/);
 console.log('Rosnedra coal outline: topology parts, controls, focus and precache passed.');
+
+vm.runInContext(read('public/globus/grade8-coal-supplement.js'), sandbox);
+const extraCoal = sandbox.window.GLOBE_GRADE8_COAL_SUPPLEMENT;
+const extent = {
+ 'Печорский угольный бассейн': [62, 73, 48, 71],
+ 'Тунгусский угольный бассейн': [51, 79, 74, 123],
+ 'Аппалачский угольный бассейн': [30, 45, -90, -73],
+};
+assert.deepEqual(Object.keys(extraCoal), Object.keys(extent));
+for (const [k, extra] of Object.entries(extraCoal)) {
+ assert.equal(extra.name,k);
+ assert.equal(extra.quality,'documented-coal');
+ assert.equal(new URL(extra.source).protocol,'https:');
+ assert(extra.rings.length>0&&extra.rings.every(r=>r.length>=4&&r[0][0]===r.at(-1)[0]&&r[0][1]===r.at(-1)[1]));
+ const [s,n,w,e]=extent[k];
+ assert(extra.rings.flat().every(([lat,lon])=>lat>s&&lat<n&&lon>w&&lon<e),k);
+ const m=catalogue.match(new RegExp(k+'\\|(-?[\\d.]+)\\|(-?[\\d.]+)\\|Угольный бассейн'));
+ assert.ok(m,k);
+ const obj={rawName:k,lat:Number(m[1]),lon:Number(m[2])};
+ assert.equal(extra.rings.filter(r=>ringContains([obj.lat,obj.lon],r)).length%2,1,k+': anchor');
+ const look={get:n=>extraCoal[n]};
+ assert.equal(renderer.activeArea(obj,look,'physical'),extra);
+ assert.equal(renderer.activeArea(obj,look,'political'),null);
+ for(const [w,h] of [[1365,735],[390,420]]){
+  const t=focus.focusFor(obj,look,null,null,w,h);
+  assert(t.zoom>=1&&t.zoom<40,k);
+  assert.equal(t.area,extra);
+ }
+}
+assert.match(read('public/sw.js'), /'globus\/grade8-coal-supplement\.js'/);
+console.log('Pechora, Tunguska, and Appalachian coal boundaries: extent, anchors, focus and precache passed.');
+const contains = (label, pt) => extraCoal[label].rings.filter(r=>ringContains(pt,r)).length%2===1;
+const pechora = 'Печорский угольный бассейн';
+for (const pt of [[67.50,64.04],[67.58,63.79],[66.04,60.13]])
+ assert(contains(pechora,pt),'Pechora known coal towns: '+pt);
+for (const pt of [[65.15,57.22],[66.53,66.60]])
+ assert(!contains(pechora,pt),'Pechora unrelated towns: '+pt);
+const tunguska = 'Тунгусский угольный бассейн';
+for (const pt of [[69.35,88.20],[64.27,100.21],[61.67,96.37]])
+ assert(contains(tunguska,pt),'Tunguska control: '+pt);
+for (const pt of [[56.02,92.89],[52.29,104.30],[62.04,129.73]])
+ assert(!contains(tunguska,pt),'Tunguska outside control: '+pt);
+const appalachian = 'Аппалачский угольный бассейн';
+assert.equal(extraCoal[appalachian].rings.length,201+15,'All Appalachian parts and holes are passed to renderer');
+for (const pt of [[40.44,-80],[37.85,-81.99],[37.25,-83.19],[33.83,-87.28]])
+ assert(contains(appalachian,pt),'Appalachian north, center, and south controls: '+pt);
+for (const pt of [[41.41,-75.665],[35.96,-83.92],[36.16,-86.78]])
+ assert(!contains(appalachian,pt),'Appalachian outside/anthracite control: '+pt);
