@@ -69,8 +69,8 @@ export async function auditRelease(browser,base,dir){
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
    }
    await ready(10);
-   await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
    if(width===390&&theme==='dark')await auditStatistics();
+   await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
    await metric(ship[i],i===2?/861\.33.*2024/:/861,33.*2024/);
    assert.doesNotMatch(await section('factPanel').innerText(),/\bTEU\b/);
    if(captures.has(label)){
