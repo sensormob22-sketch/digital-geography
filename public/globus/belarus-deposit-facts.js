@@ -10,6 +10,7 @@ const outputURL=id=>'https://mineral-map.belgeocentr.by/ajax/form.php?form_id=ob
 const thousand=triple('тыс. т','тыс. т','thousand t');
 const series=(id,measure,values)=>values.map((value,i)=>({asOf:String(2021+i),value,
  unit:thousand,measure,type:null,scope:'field',source:outputURL(id)}));
+const hydrocarbons=triple('Добыча углеводородов','Здабыча вуглевадародаў','Hydrocarbon extraction');
 const potash=triple('Калийные соли','Калійныя солі','Potash salts');
 const salt=triple('Каменная соль','Каменная соль','Rock salt');
 const dolomite=triple('Доломит','Даламіт','Dolomite');
@@ -24,15 +25,12 @@ const records={
   industrial:event('1967',oilHistory,triple('По технической хронологии разработки; промысел запустили раньше.',
    'Паводле тэхнічнай храналогіі распрацоўкі; промысел запусцілі раней.',
    'The technical field-development chronology distinguishes this from the earlier commissioning of the oil operation.'))
- }),
+ },[],[],series(15867,hydrocarbons,[580,684,702,695,768])),
  'Осташковичское':profile({
   discovered:event('1965',ostashHistory),
   trial:event('1967',ostashHistory),
   industrial:event('1969',ostashHistory)
- },[event('1968-10-01','https://earthpapers.net/osobennosti-raspredeleniya-ostatochnyh-zapasov-nefti-v-karbonatnyh-kollektorah-mezhsolevyh-otlozheniy-pripyatskogo-progib',
-  triple('Дата состояния запасов в архивном разведочном отчёте; это не дата начала разведки.',
-   'Дата стану запасаў у архіўнай разведачнай справаздачы; гэта не дата пачатку разведкі.',
-   'Reserve date in the historical exploration report; not the date when exploration began.'))]),
+ },[],[],series(15859,hydrocarbons,[184,208,228,185,198])),
  'Старобинское':profile({
   discovered:event('1949-07-09','https://belaruskali.by/company/proizvodstvo/1-rudoupravlenie/'),
   exploration:event('1949-05-11',kaliHistory),
@@ -81,26 +79,11 @@ const missingReserves=triple(
  'No reserve figures with a confirmed assessment date have been published in an available source.');
 const archiveLabel=triple('Архив: запасы руды в недрах','Архіў: запасы руды ў нетрах','Historical in-place ore estimate');
 const sourceIds={'Речицкое':15867,'Осташковичское':15859,'Старобинское':5676,'Петриковское':1506,'Мозырское':5088,'Руба':310};
-const registerCaveat=triple(
- 'В карточке реестра для запасов не указана дата состояния; значения не приведены как текущий баланс.',
- 'У картцы рэестра для запасаў не паказана дата стану; значэнні не прыведзены як бягучы баланс.',
- 'The register card does not give a reserve assessment date; its figures are not reported here as current balance figures.');
-const oilCaveat=triple(
- 'Реестр показывает добычу в объединённой категории углеводородов без разбивки на нефть и другие виды сырья.',
- 'Рэестр паказвае здабычу ў аб’яднанай катэгорыі вуглевадародаў без падзелу на нафту і іншыя віды сыравіны.',
- 'The register gives extraction in a combined hydrocarbon category without identifying the oil-only share.');
-const unitCaveat=triple(
- 'Это добыча из реестра, а не выпуск готового хлорида калия или пересчёт на K₂O.',
- 'Гэта здабыча з рэестра, а не выпуск гатовага хларыду калію ці пералік на K₂O.',
- 'This is extraction as entered in the register, not finished potassium chloride production or a K₂O equivalent.');
-const saltCaveat=triple(
- 'Реестр приводит добычу по месторождению, не выпуск пищевой соли.',
- 'Рэестр прыводзіць здабычу па радовішчы, а не выпуск харчовай солі.',
- 'The register gives extraction for the deposit, not finished table salt production.');
-const dolomiteCaveat=triple(
- 'Реестр приводит добычу по месторождению, не выпуск переработанного доломита и не отдельную добычу карьера Гралёво.',
- 'Рэестр прыводзіць здабычу па радовішчы, а не выпуск перапрацаванага даламіту ці здабычу асобна па кар’еры Гралёва.',
- 'The register gives deposit-wide extraction, not processed dolomite output or a figure for Gralyova quarry alone.');
+const archiveDate={
+ 'Осташковичское':{asOf:'1968-10-01',source:'https://earthpapers.net/osobennosti-raspredeleniya-ostatochnyh-zapasov-nefti-v-karbonatnyh-kollektorah-mezhsolevyh-otlozheniy-pripyatskogo-progib'}
+};
+const archiveDateLabel=triple('Архивная дата оценки запасов',
+ 'Архіўная дата ацэнкі запасаў','Historical reserve assessment date');
 const locale={
  ru:{history:'История разработки',discovered:'Открытие',exploration:'Начало разведки',trial:'Пробная эксплуатация',industrial:'Промышленная разработка',reserves:'Запасы',output:'Годовая добыча',more:'Уточнение',source:'Источник',asOf:'На дату',year:'Отчётный год',missing:'Данные по отдельному месторождению не опубликованы в доступном источнике.',unknown:'Дата не подтверждена.',checked:'Источники проверены',field:'По месторождению'},
  be:{history:'Гісторыя распрацоўкі',discovered:'Адкрыццё',exploration:'Пачатак разведкі',trial:'Пробная эксплуатацыя',industrial:'Прамысловая распрацоўка',reserves:'Запасы',output:'Гадавая здабыча',more:'Удакладненне',source:'Крыніца',asOf:'На дату',year:'Справаздачны год',missing:'Даныя па асобным радовішчы не апублікаваны ў даступнай крыніцы.',unknown:'Дата не пацверджана.',checked:'Крыніцы правераны',field:'Па радовішчы'},
@@ -143,13 +126,16 @@ function render(root,name,lang){
   const section=add(root,'section');section.dataset.depositFact=key;add(section,'h3',d[key]);
   const eligible=entries.filter(e=>e.scope==='field').sort((a,b)=>b.asOf.localeCompare(a.asOf));
   if(!eligible.length){
-   add(section,'p',key==='reserves'?localized(missingReserves):d.missing);
-   const p=add(section,'p',localized(key==='reserves'?registerCaveat:oilCaveat)+' ');
+   const p=add(section,'p',(key==='reserves'?localized(missingReserves):d.missing)+' ');
    cite(p,key==='reserves'?card(sourceIds[name]):outputURL(sourceIds[name]));
    if(key==='reserves'&&archive[name]){
     const a=archive[name];
     row(add(section,'ul'),localized(archiveLabel)+':',
      [number(a.value)+' '+localized(a.unit),a.category,d.asOf+': '+a.asOf].join(' · '),a.source);
+   }
+   if(key==='reserves'&&archiveDate[name]){
+    const a=archiveDate[name];
+    row(add(section,'ul'),localized(archiveDateLabel)+':',a.asOf,a.source);
    }
    return;
   }
@@ -161,14 +147,10 @@ function render(root,name,lang){
     (key==='reserves'?d.asOf:d.year)+': '+entry.asOf,d.field].filter(Boolean).join(' · ');
    row(values,localized(entry.measure)+':',fields,entry.source);
   }
-  if(key==='output'&&['Старобинское','Петриковское','Мозырское','Руба'].includes(name)){
-   const hint=['Старобинское','Петриковское'].includes(name)?unitCaveat:name==='Руба'?dolomiteCaveat:saltCaveat;
-   add(section,'p',localized(hint));
-  }
+
  }
  metrics('reserves',record.reserves);
  metrics('output',record.output);
- add(root,'p',d.checked+': '+checked).className='map-legend-note';
 }
 window.GLOBE_BELARUS_DEPOSIT_FACTS={get,text,checked,render};
 })();

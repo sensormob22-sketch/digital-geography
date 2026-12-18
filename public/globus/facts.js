@@ -18,6 +18,9 @@ const rows=[
 ['Брест','Областной центр на юго-западе Беларуси, недалеко от границы с Польшей.','Абласны цэнтр на паўднёвым захадзе Беларусі, недалёка ад мяжы з Польшчай.','A regional capital in southwestern Belarus near the Polish border.'],
 ['Гомель','Областной центр на юго-востоке Беларуси, расположенный на реке Сож.','Абласны цэнтр на паўднёвым усходзе Беларусі, размешчаны на рацэ Сож.','A regional capital in southeastern Belarus on the Sozh River.'],
 ['Россия','Государство, занимающее обширные территории в Восточной Европе и Северной Азии.','Дзяржава, якая займае вялікія тэрыторыі ва Усходняй Еўропе і Паўночнай Азіі.','A country stretching across eastern Europe and northern Asia.'],
+// Height: joint Belstat–Rosstat collection «Беларусь и Россия», 2024, p. 13.
+// https://www.rosstat.gov.ru/storage/mediabank/Belarus-Russia_2024.pdf#page=13
+['Гора Дзержинская','Высшая точка Беларуси: 345 м над уровнем моря.','Найвышэйшы пункт Беларусі: 345 м над узроўнем мора.','Belarus’s highest point: 345 m above sea level.'],
 ['Белорусская гряда','Цепь возвышенностей в центральной части Беларуси.','Паласа ўзвышшаў у цэнтральнай частцы Беларусі.','A chain of uplands across central Belarus.'],
 ['Босваш (Приатлантический)','Протяжённая урбанизированная зона северо-востока США между Бостоном и Вашингтоном. Её границы условны.','Працяглая ўрбанізаваная зона паўночнага ўсходу ЗША паміж Бостанам і Вашынгтонам. Яе межы ўмоўныя.','An extended urban corridor in the northeastern USA between Boston and Washington. Its boundaries are approximate.'],
 ['Голубой банан','Условно выделяемый пояс крупных городов и экономических центров Западной Европы.','Умоўна вылучаны пояс буйных гарадоў і эканамічных цэнтраў Заходняй Еўропы.','An approximate belt of large cities and economic centers in western Europe.'],

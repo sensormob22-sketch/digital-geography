@@ -72,6 +72,13 @@ export async function auditRelease(browser,base,dir){
    await metric(robot[i],/31[\s,\u00a0\u202f]?200.*2024/);
    assert.equal(await section('factMeta').locator('dt').count(),5,'State profile must still show all five facts');
    await close();
+   await pick('Украина — Россия');
+   assert.equal(await section('factPanel').locator('a[href]').count(),0);
+   assert.match(await section('factProgram').textContent(),/2[\s,\u00a0\u202f]?872[\s,\u00a0\u202f]?612.*2024/);
+   assert.doesNotMatch(await section('factPanel').innerText(),/World Migration Report 2026|точный маршрут|дакладны маршрут|exact migration route/);
+   assert.doesNotMatch(await section('mapLegend').innerText(),/точный маршрут|дакладны маршрут|exact migration route/);
+   await page.locator('#stage[data-migration-route="Украина — Россия"]').waitFor({state:'attached'});
+   await close();
    // Check a separate class and an object-specific primary reference.
    await ready(11);
    await pick('Большое тихоокеанское мусорное пятно');
