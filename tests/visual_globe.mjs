@@ -503,7 +503,7 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
- assert.equal(await page.locator('#groups button.place').count(),76,'Preserve 71 current Grade 9 records and add five provinces');
+ assert.equal(await page.locator('#groups button.place').count(),77,'Grade 9 must retain 71 base objects, add the Podlasie–Brest Depression, and show five provinces');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
  const waterLayer=page.locator('#byLayer-water');
