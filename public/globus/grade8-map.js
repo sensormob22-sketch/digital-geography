@@ -110,7 +110,8 @@ function countryPolygons(geometry,iso){
  if(!geometry)return [];
  let cache=geographies.get(geometry);
  if(!cache)geographies.set(geometry,cache=new Map());
- if(!cache.has(iso))cache.set(iso,geometry.filter(p=>p.id===countryIds[iso]).map(p=>p.rings.map(ring=>{
+ const id=countryIds[iso]||window.GLOBE_COUNTRY_FLAG_ANCHORS?.[iso]?.[3];
+ if(!cache.has(iso))cache.set(iso,geometry.filter(p=>p.id===id).map(p=>p.rings.map(ring=>{
   const reference=ring[0][0];
   const vertices=ring.map(([lon,lat])=>[reference+normalizedLon(lon-reference),lat]);
   const xs=vertices.map(p=>p[0]),ys=vertices.map(p=>p[1]);

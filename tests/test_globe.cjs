@@ -306,7 +306,7 @@ assert(html.includes('country-facts.js'),'Country profiles need script import');
 assert(html.includes('belarus-cities.js')&&html.includes('belarus-regions.js'),'Belarus city and region layers must load');
 assert(html.includes('belarus-view.js')&&html.includes('urban-facts.js'),'Belarus camera and urban settlement assets must load');
 assert(html.includes('const city9=grade===9&&Boolean(BELARUS_CITIES'),'Only Belarusian cities may use the atlas city focus');
-assert(html.includes('const rows=country')&&html.includes('[d.urbanPeople,urban.population]')&&html.includes('[d.urbanCenters,urban.centers]'),'Agglomerations and megalopolises must show population and constituent cities');
+assert(html.includes('const rows=profile?profile.metrics:country8')&&html.includes('[d.urbanPeople,urban.population]')&&html.includes('[d.urbanCenters,urban.centers]'),'Agglomerations and megalopolises must show population and constituent cities');
 
 assert(html.includes('const helpText={')&&html.includes('updateHelp()'),'RU/BE/EN user guidance required');
 assert(html.includes('function mapFor(o)')&&html.includes('visibleMap()'),'Map-specific object separation required');
@@ -325,7 +325,7 @@ const disclosure=fs.readFileSync(path.resolve(root,'../assets/disclosures.js'),'
 assert(disclosure.includes('geo-disclosure-change'),'Shared disclosure control required');
 assert(!html.includes('id="count"')&&!html.includes('class="counter"'),'Object and topic counters must be absent');
 assert(!html.includes("$('count')")&&!html.includes('g.objects.length+'), 'No hidden count rendering');
-assert(html.includes('const rows=country')&&html.includes('[d.territory,country.area]')&&html.includes('[d.structure,country.structure]'),'Country profiles must have five geography fields');
+assert(html.includes('const rows=profile?profile.metrics:country8')&&html.includes('[d.territory,country.area]')&&html.includes('[d.structure,country.structure]'),'Country profiles must prefer the six-field common reference');
 assert(html.includes(':[[d.type,chosen.type],[d.topic,group],[d.coordinate,coords]]'),'Non-country objects should keep their three metadata fields');
 const expectedCountries=new Set();
 for(const grade of [10,11])for(const [,rows] of catalog[grade])
@@ -334,10 +334,10 @@ for(const grade of [10,11])for(const [,rows] of catalog[grade])
   if(['Россия','Канада','Китай','США','Бразилия','Индия','Индонезия','Пакистан','Бахрейн','Монголия','Катар','Папуа — Новая Гвинея','Саудовская Аравия','Германия','Япония','Сингапур','Сомали','Нигер','Бангладеш','Нигерия','Норвегия'].includes(name))expectedCountries.add(name);
  }
 assert.equal(expectedCountries.size,21,'Country name set unexpectedly changed');
-assert.deepEqual(Array.from(countries.names()).sort(),Array.from(expectedCountries).sort(),'Country metadata must exactly cover all 10–11 grade countries');
+assert.deepEqual(Array.from(countries.names()).sort(),Array.from(expectedCountries).sort(),'Legacy fallback list must remain compatible');
 for(const name of countries.names())for(const language of ['ru','be','en']){
  const info=countries.get(name,language);
- for(const field of ['area','capital','population','government','structure','kind','note'])
+ for(const field of ['area','capital','population','government','structure','kind'])
   assert(info[field]&&String(info[field]).length>2,'Missing '+language+' '+field+' for '+name);
  assert(info.population.includes('2025'),'Population year must be explicit');
 }

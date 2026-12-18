@@ -3,6 +3,7 @@ import { auditTerritorialProfiles } from './visual_territorial_profiles.mjs';
 import { auditDependentTerritories } from './visual_dependent_territories.mjs';
 import { auditArchipelagoLabels } from './visual_archipelago_labels.mjs';
 import { auditCountryMetricLabels } from './visual_country_metric_labels.mjs';
+import { auditSovereignProfiles } from './visual_sovereign_profiles.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditClimateBelts } from './visual_climate_belts.mjs';
 // Browser-level visual regression for the actual built Astro site.
@@ -640,8 +641,8 @@ try{
  const indiaName=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Индия','be'));
  await choose(indiaName);
  assert.deepEqual(await page.locator('#factMeta dt').allInnerTexts(),
-  ['Плошча тэрыторыі','Сталіца','Насельніцтва','Форма кіравання','Тып дзяржаўнага ўладкавання']);
- assert.equal(await page.locator('#factMeta dd').count(),5,'State reference must show precisely five facts');
+  ['Сталіца','Агульная плошча','Насельніцтва','Форма кіравання','Адміністрацыйна-тэрытарыяльны лад','Валюта']);
+ assert.equal(await page.locator('#factMeta dd').count(),6,'State reference must show all six verified facts');
  assert.match(await page.locator('#factMeta').innerText(),/2025/,'Country population needs a dated estimate');
  assert.match(await page.locator('#factMeta').innerText(),/Нью-Дэлі/,'Country capital must be correct');
  assert(!/Кропка-арыенцір|Тэматычная група/.test(await page.locator('#factPanel').innerText()),
@@ -672,6 +673,8 @@ try{
  await auditNaturalZones(browser,BASE,dir);
  await auditBelarusProvinces(browser,BASE);
  await auditBelarusProtected(browser,BASE,dir);
+ await auditSovereignProfiles(browser,BASE,dir,{lang:'ru',width:1365});
+ await auditSovereignProfiles(browser,BASE,dir,{lang:'be',width:390,offline:true});
  await auditRelease(browser,BASE,dir);
  await auditCountryMetricLabels(browser,BASE,dir);
  await auditPowerPlantMarkers(browser,BASE);

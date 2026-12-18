@@ -89,7 +89,7 @@ export async function auditRelease(browser,base,dir){
     await metric(robot[i],value,false);
     assert(await section('factExtra').isHidden(),'No extra source/method prose in the installations card');
     assert(await section('selectedDetail').isHidden(),'No extra installations note on the globe');
-    assert(await section('factMeta').locator('dt').count()>=5,'State profile must retain its facts');
+    assert.equal(await section('factMeta').locator('dt').count(),6,'State profile must show all six facts');
     await close();
    }
    await pick('Украина — Россия');

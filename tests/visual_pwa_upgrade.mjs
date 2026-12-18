@@ -4,7 +4,8 @@ import {runUpgrade} from './pwa_upgrade_support.mjs';
 const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
 assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
-const coalUpgrade=newCore.includes('coal-basins-v2');
+const issue29=newCore.includes('issue29-v1');
+const coalUpgrade=issue29||newCore.includes('coal-basins-v2');
 const schoolUpgrade=coalUpgrade||newCore.includes('school-platforms');
 const gridUpgrade=schoolUpgrade||newCore.includes('grade6-graticule');
 const selectedOnly=schoolUpgrade||newCore.includes('graticule-v3');
@@ -12,7 +13,10 @@ const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',
 try{
  await runUpgrade(browser,{
   oldDir,newDir,oldCore,newCore,
-  candidateAssets:names.map(n=>'/globus/'+n)
+  candidateAssets:[...names.map(n=>'/globus/'+n),...(issue29?[
+   '/globus/belarus-podlasie-brest.json','/globus/grade10-urban-outlines.js','/globus/mineral-markers.js',
+   '/globus/power-plant-markers.js','/globus/archipelago-labels.js','/globus/country-profiles.js',
+   '/globus/territorial-profiles.js','/assets/flags/ls.svg']:[])]
  },async(page,base)=>{
   const globe=page.frameLocator('#geographyGlobe');
   await globe.locator('#stage[data-natural-zones-status="ready"]').waitFor();
