@@ -81,7 +81,9 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
     const factName=globe.locator('#factName');
     assert.equal(await factName.textContent(),expected);
     assert(await factName.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Card title must not clip horizontally');
-    assert.equal(await globe.locator('#selectedName').textContent(),expected);
+    const selected=await globe.locator('#selectedName').textContent();
+    if(suffix)assert.equal(selected,expected);
+    else assert(selected===text||selected.startsWith(text+' ('),'Country rows may carry a thematic value');
     await stage.evaluate(el=>new Promise(resolve=>el.ownerDocument.defaultView.requestAnimationFrame(resolve)));
     if(suffix){
      const paint=await stage.evaluate(el=>({width:el.getBoundingClientRect().width,lines:el.ownerDocument.defaultView.pointLabels}));

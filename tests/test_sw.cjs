@@ -17,7 +17,7 @@ const volcano=await event('fetch',{request:{method:'GET',url:base+'globus/volcan
 const volcanoBytes=new Uint8Array(await volcano.arrayBuffer());
 if(!volcano.ok||volcanoBytes[0]!==137||volcanoBytes[1]!==80||volcanoBytes[2]!==78||volcanoBytes[3]!==71)throw Error('Volcano PNG missing offline');
 
-for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json','belarus-layers.js','belarus-grade9-names.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','belarus-pripyat-atlas.js','belarus-provinces.json','belarus-province-facts.js','belarus-provinces-layer.js']){
+for(const file of ['belarus-tectonics.js','belarus-tectonic-geometry.json','belarus-podlasie-brest.json','belarus-layers.js','belarus-grade9-names.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','belarus-pripyat-atlas.js','belarus-provinces.json','belarus-province-facts.js','belarus-provinces-layer.js']){
  const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
  if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 9 tectonics missing offline: '+file);
 }
@@ -51,7 +51,7 @@ if(!offlinePlatforms?.ok||JSON.parse(await offlinePlatforms.text()).platforms.le
 if(!offlineTectonic?.ok||JSON.parse(await offlineTectonic.text()).levels.length!==3||!offlineProjection?.ok)
  throw Error('Tectonic data or projection missing from offline cache');
 
-for(const asset of ['globus/grade8-data.js','globus/grade8-map.js','globus/grade8-coal-areas.js','globus/grade8-coal-supplement.js','globus/transsib-route.json','assets/flags/by.svg','assets/flags/ar.svg','assets/flags/az.svg','assets/flags/dz.svg']){
+for(const asset of ['globus/grade8-data.js','globus/grade8-map.js','globus/grade8-coal-areas.js','globus/grade8-coal-supplement.js','globus/grade10-urban-outlines.js','globus/transsib-route.json','assets/flags/by.svg','assets/flags/ar.svg','assets/flags/az.svg','assets/flags/dz.svg']){
  const cached=await event('fetch',{request:{method:'GET',url:base+asset,mode:'cors'}});
  if(!cached?.ok||!(await cached.text()).length)throw Error('Grade 8 offline asset missing: '+asset);
 }

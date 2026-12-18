@@ -5,10 +5,10 @@ import {twoBuildServer} from './pwa_upgrade_support.mjs';
 import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 
 const dist=path.resolve(process.argv[2]||'dist');
-const app=await twoBuildServer(dist,dist),browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+const app=await twoBuildServer(dist,dist),browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 const cases=[
  ['Речицкое','oil','Припятский прогиб',0],['Осташковичское','oil','Припятский прогиб',0],
- ['Старобинское','potash','Припятский прогиб',0],['Петриковское','potash','Припятский прогиб',1],
+ ['Старобинское','potash','Припятский прогиб',1],['Петриковское','potash','Припятский прогиб',1],
  ['Мозырское','rock-salt','Припятский прогиб',0],['Руба','dolomite','Оршанская впадина',42]
 ];
 try{

@@ -2,6 +2,9 @@
 (function(){
 'use strict';
 const source='https://www.arcgis.com/home/item.html?id=91a4c886df2b4f5b9b692a1c03e3da44';
+const podlasie='Подлясско-Брестская впадина';
+const podlasieSource='https://commons.wikimedia.org/wiki/File:Belarus_tectonic_map.svg';
+const sourceFor=name=>name===podlasie?podlasieSource:source;
 const palette=Object.freeze({positive:'#df393b',negative:'#2672cf',transition:'#78818d'});
 const language={
  ru:{title:'Тектоническое строение Беларуси',positive:'Положительные структуры',negative:'Отрицательные структуры',transition:'Переходные структуры (седловины)',level:'Геологический уровень',basement:'Кристаллический фундамент',point:'Точка привязки',note:'Границы структур недоступны.',source:'Источник: электронный атлас'},
@@ -26,6 +29,10 @@ const entries=[
   'На северо-востоке страны кристаллический фундамент погружён под осадочный чехол.',
   'На паўночным усходзе краіны крышталічны фундамент апушчаны пад асадкавы чахол.',
   'In northeastern Belarus the crystalline basement lies deeper beneath the sedimentary cover.'],
+ [podlasie,'Падляска-Брэсцкая ўпадзіна','Podlasie–Brest Depression','negative',52.31,24.24,
+  'Отрицательная структура на юго-западе Беларуси, продолжающаяся в Польшу. На карте показана белорусская часть.',
+  'Адмоўная структура на паўднёвым захадзе Беларусі, якая працягваецца ў Польшчу. На карце паказана беларуская частка.',
+  'A depressed tectonic structure in southwestern Belarus continuing into Poland. The map shows its Belarusian section.'],
  ['Припятский прогиб','Прыпяцкі прагін','Pripyat Trough','negative',52.32,29.90,
   'Разломами ограничена глубокая структура юга Беларуси. Она развивалась в девоне; прогиб не совпадает с долиной реки Припять.',
   'Разломамі абмежавана глыбокая структура поўдня Беларусі. Яна развівалася ў дэвоне; прагін не супадае з далінай ракі Прыпяць.',
@@ -108,8 +115,11 @@ function controls(root,getState,redraw,onGeometry){
   note.hidden=!enabled||shapes.size===records.size;
   if(geo&&!requested){
    requested=true;
-   fetch('./belarus-tectonic-geometry.json').then(r=>{if(!r.ok)throw Error('Regional tectonic layer: '+r.status);return r.json();})
-    .then(p=>{shapes=decode(p,geo);sync();onGeometry?.();redraw();}).catch(error=>console.info(error));
+   // The independently licensed new contour is isolated from the previous atlas.
+   for(const file of ['belarus-tectonic-geometry.json','belarus-podlasie-brest.json'])
+    fetch('./'+file).then(r=>{if(!r.ok)throw Error('Regional tectonic layer: '+r.status);return r.json();})
+     .then(p=>{for(const [name,shape] of decode(p,geo))shapes.set(name,shape);sync();onGeometry?.();redraw();})
+     .catch(error=>console.info(error));
   }
   root.dataset.active=String(enabled);
  }
@@ -182,5 +192,5 @@ function controls(root,getState,redraw,onGeometry){
  }
  return {sync,active,select,draw,hit,areas,focus,hasOutline:name=>shapes.has(name)};
 }
-window.GLOBE_BELARUS_TECTONICS={get,entries,text,localized,source,palette,visible,marker,decode,note,controls};
+window.GLOBE_BELARUS_TECTONICS={get,entries,text,localized,source,sourceFor,palette,visible,marker,decode,note,controls};
 })();

@@ -62,7 +62,7 @@ function uniqueObjects(items,areas,flags){
  const result=[],seen=new Set();
  for(const o of items){
   const name=o.rawName||o.name;
-  const shape=areas.get(name);
+  const shape=areas.get(name,o);
   if(!shape||seen.has(name)||!flags[shape.kind])continue;
   seen.add(name);result.push({object:o,shape});
  }
@@ -71,7 +71,7 @@ function uniqueObjects(items,areas,flags){
 /* One outline appears only for the selected object, in its matching map. */
 function activeArea(selected,areas,mode){
  if(!selected||!areas?.get)return null;
- const shape=areas.get(selected.rawName||selected.name);
+ const shape=areas.get(selected.rawName||selected.name,selected);
  if(!shape||((shape.kind==='urban'?'political':'physical')!==mode))return null;
  return shape;
 }

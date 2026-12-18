@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../public/globus'),window={};
 const context=vm.createContext({window});
-for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js','power-plant-markers.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+for(const file of ['objects.js','translations.js','program-nomenclature.js','territorial-profile-data.js','territorial-profiles.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js','power-plant-markers.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
 assert.equal(program[10].length,62,'Grade 10 must register 62 thematic groups');
@@ -11,6 +11,58 @@ assert.equal(program[11].length,17,'Grade 11 must register 17 thematic groups');
 const programCount=grade=>program[grade].reduce((n,g)=>n+g[1].split(';').filter(Boolean).length,0);
 assert.equal(programCount(10),218,'Grade 10 must register 218 catalogue records');
 assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
+const territorySuffixes={
+ 'Гренландия':['Королевство Дания','Каралеўства Данія','Kingdom of Denmark'],
+ 'Пуэрто-Рико':['США','ЗША','United States'],'Гуам':['США','ЗША','United States'],
+ 'Бермудские Острова':['Великобритания','Вялікабрытанія','United Kingdom'],
+ 'Новая Каледония':['Франция','Францыя','France'],
+ 'Фолклендские Острова':['адм. Великобритания','адм. Вялікабрытанія','UK-administered'],
+ 'Гибралтар':['адм. Великобритания','адм. Вялікабрытанія','UK-administered']
+};
+const classifiedTerritories=[];
+for(const grade of [6,7,8,9,10,11]){
+ for(const [,rows] of program[grade]||window.GLOBE_CATALOG[grade]){
+  for(const row of rows.split(';')){
+   const [name,,,type]=row.split('|');
+   if(type!=='Зависимая территория')continue;
+   classifiedTerritories.push([grade,name]);
+   for(const [i,lang] of ['ru','be','en'].entries()){
+    const entry=program.territory(name,type,lang);
+    assert.equal(entry?.suffix,territorySuffixes[name]?.[i],name+' '+lang);
+    assert.equal(Boolean(entry?.note),['Фолклендские Острова','Гибралтар'].includes(name));
+   }
+  }
+ }
+}
+assert.deepEqual(classifiedTerritories,Object.keys(territorySuffixes).map(name=>[10,name]));
+assert.equal(program.territory('Гренландия','Остров','en'),null);
+assert.equal(program.territory('Гибралтарский пролив','Пролив','ru'),null);
+assert.equal(program.territory('Гонконг','Финансовый центр','en'),null);
+assert.equal(program.territory('Неизвестная территория','Зависимая территория','ru'),null);
+assert.equal(program.territory('Гибралтар','Зависимая территория','en').searchAlias,'United Kingdom');
+const territorial=window.GLOBE_TERRITORIAL_PROFILES;
+const handledTypes=new Set(['Зависимая территория','Самопровозглашённое государственное образование']);
+const handledNames=new Set();
+for(const grade of [6,7,8,9,10,11])for(const [,rows] of program[grade]||window.GLOBE_CATALOG[grade]){
+ for(const row of rows.split(';')){
+  const [name,,,type]=row.split('|');
+  const actual=territorial.get(name,type);
+  if(!handledTypes.has(type)){assert.equal(actual,null);continue;}
+  handledNames.add(name);
+  assert(actual&&actual.sources.length>=2,name+' must have a sourced profile');
+  assert(Number.isFinite(actual.center.lat)&&Math.abs(actual.center.lat)<=90&&Number.isFinite(actual.center.lon)&&Math.abs(actual.center.lon)<=180);
+  assert(Number.isFinite(actual.population.value)&&/^\d{4}(?:-\d{2}){0,2}$/.test(actual.population.asOf));
+  for(const lang of ['ru','be','en']){
+   for(const field of ['center','government','structure','currency'])assert(actual[field][lang],name+' '+field+' '+lang);
+   assert(territorial.population(actual,lang).includes(actual.population.asOf.slice(0,4)));
+  }
+  for(const flag of actual.flags)assert(fs.existsSync(path.join(root,'../assets/flags',flag+'.svg')),name+' missing local flag');
+ }
+}
+assert.equal(handledNames.size,11);
+assert.equal(Object.keys(territorial.data).length,11);
+assert.equal(territorial.data['Новая Каледония'].flags.join(','),'fr,nc');
+
 const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
 assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
 const robotGroup='Машиностроение — новые установки промышленных роботов (2025)',robotCode='SRC:IFR:INSTALL:2025';
@@ -461,11 +513,11 @@ const localFile='belarus-tectonics.js';
 vm.runInContext(fs.readFileSync(path.join(root,localFile),'utf8'),tectCtx,{filename:localFile});
 const local=tectCtx.window.GLOBE_BELARUS_TECTONICS;
 const rows9=catalog[9].flatMap(([,rows])=>rows.split(';'));
-assert.equal(rows9.length,71);
-assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,71,'No grade 9 duplicates');
+assert.equal(rows9.length,72);
+assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,72,'No grade 9 duplicates');
 for(const row of require('./fixtures/grade9-base.json').legacy)assert(rows9.includes(row),'Legacy grade 9 row changed: '+row);
-const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
-assert.equal(local.entries.length,8);
+const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Подлясско-Брестская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
+assert.equal(local.entries.length,9);
 assert(local.visible(9,'physical')&&!local.visible(9,'political'));
 assert.deepEqual({...local.palette},{positive:'#df393b',negative:'#2672cf',transition:'#78818d'});
 assert.equal(local.text('ru').transition,'Переходные структуры (седловины)');
@@ -495,6 +547,19 @@ for(const [name,rec] of regionalPolygons){
 assert.equal(localGeometry.features.reduce((n,f)=>n+f.geometry.coordinates.flat().length,0),1983);
 const demo={type:'Feature',properties:{name:'Украинский щит',classification:'positive',level:'crystalline basement',source:'TEST',year:2026,scale:'TEST',license:'TEST',dateRetrieved:'2026-12-11'},
  geometry:{type:'Polygon',coordinates:[[[28,51],[29,51],[29,52],[28,52],[28,51]]]}};
+const podlasieName='Подлясско-Брестская впадина';
+const podlasieData=JSON.parse(fs.readFileSync(path.join(root,'belarus-podlasie-brest.json'),'utf8'));
+const podlasie=local.decode(podlasieData,geo).get(podlasieName);
+assert.equal(local.get(podlasieName).kind,'negative');
+assert.equal(podlasie.metadata.sourceAuthor,'JerzyKundrat');
+assert.equal(podlasie.metadata.license,'CC BY-SA 4.0');
+assert.equal(local.sourceFor(podlasieName),podlasie.metadata.source);
+assert.equal(local.sourceFor('Оршанская впадина'),local.source);
+assert.equal(podlasieData.features[0].geometry.coordinates[0].length,56);
+for(const [lon,lat] of [[23.6878,52.0975],[24.3564,52.2137],[24.4642,52.5574],[24.24,52.31]])
+ assert(geo.geoContains(podlasie.geometry,[lon,lat]));
+for(const [lon,lat] of [[24.9748,52.5315],[26.0951,52.1151],[23.8131,53.6694],[23.5812,52.7436],[23.9167,51.4917]])
+ assert(!geo.geoContains(podlasie.geometry,[lon,lat]));
 const withFeature=features=>({type:'FeatureCollection',features});
 assert.equal(local.decode(withFeature([demo]),geo).size,1,'Regional geometry validator should support Polygon');
 const multi={...demo,geometry:{type:'MultiPolygon',coordinates:[demo.geometry.coordinates]}};

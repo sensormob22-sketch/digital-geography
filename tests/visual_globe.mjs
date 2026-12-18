@@ -1,3 +1,6 @@
+import { auditMineralFacts } from './visual_mineral_facts.mjs';
+import { auditTerritorialProfiles } from './visual_territorial_profiles.mjs';
+import { auditDependentTerritories } from './visual_dependent_territories.mjs';
 import { auditArchipelagoLabels } from './visual_archipelago_labels.mjs';
 import { auditCountryMetricLabels } from './visual_country_metric_labels.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
@@ -517,9 +520,13 @@ try{
  await choose('Жлобінская седлавіна');
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
- await page.locator('#stage[data-belarus-tectonic-outlines="8"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#factFootnote').isVisible(),false);
  assert.match(await page.locator('#factExtra a').getAttribute('href'),/arcgis/);
+ await choose('Падляска-Брэсцкая ўпадзіна');
+ await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Подлясско-Брестская впадина'));
+ assert.match(await page.locator('#factExtra a').getAttribute('href'),/commons[.]wikimedia[.]org/);
+
  await page.locator('#factClose').click();
  await belarusTectonicToggle.uncheck();
  await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
@@ -669,6 +676,9 @@ try{
  await auditCountryMetricLabels(browser,BASE,dir);
  await auditPowerPlantMarkers(browser,BASE);
  await auditArchipelagoLabels(browser,BASE);
+ await auditMineralFacts(browser,BASE);
+ await auditDependentTerritories(browser,BASE);
+ await auditTerritorialProfiles(browser,BASE);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));

@@ -6,7 +6,7 @@ import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 
 const names={ru:['Килиманджаро','Гора Дзержинская','Горная вершина'],be:['Кіліманджара','Гара Дзяржынская','Горная вяршыня'],en:['Mount Kilimanjaro','Dzyarzhynskaya Hill','Mountain peak']};
 const dist=path.resolve(process.argv[2]||'dist');
-const app=await twoBuildServer(dist,dist),browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+const app=await twoBuildServer(dist,dist),browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 try{
  for(const [lang,width,offline] of globeBrowserMatrix()){
   const mobile=width===390,context=await browser.newContext({viewport:{width,height:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
