@@ -417,7 +417,7 @@ try{
  assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
  assert(!await page.locator('#factFootnote').isVisible());
  assert.equal(await page.locator('#factExtra a').textContent(),'Источник');
- assert.match(await page.locator('#factExtra a').getAttribute('href'),/population\.un\.org/);
+ assert.equal(await page.locator('#factExtra a').getAttribute('href'),'https://doi.org/10.2905/1ea967e5-bedc-4cf3-a0b0-3851742ee7e2','The compact source link must cite the JRC urban contour');
  await choose('Токио');
  assert.match(await page.locator('#factMeta').innerText(),/33[.,]413/);
  await choose('Дели');

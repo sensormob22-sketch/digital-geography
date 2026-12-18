@@ -28,9 +28,16 @@ try{
    await page.goto(app.base+'/globus/index.html?grade=9&lang='+lang);
    const hit=locator=>mobile?locator.tap():locator.click();
    async function choose(raw,kind,host){
-    const name=await page.evaluate(([raw,lang])=>window.GLOBE_TRANSLATIONS.name(raw,lang),[raw,lang]);
+    const {name,type}=await page.evaluate(([raw,lang])=>{
+     const row=window.GLOBE_CATALOG[9].flatMap(([,items])=>items.split(';'))
+      .map(item=>item.split('|')).find(item=>item[0]===raw);
+     return {name:window.GLOBE_TRANSLATIONS.name(raw,lang),type:window.GLOBE_TRANSLATIONS.type(row[3],lang)};
+    },[raw,lang]);
     await page.locator('#search').fill(name);
-    const row=page.locator('.place').filter({has:page.getByText(name,{exact:true})}).first();
+    // The deposit and city both read “Mazyr” in English.
+    const row=page.locator('.place').filter({has:page.locator('strong').and(page.getByText(name,{exact:true}))})
+     .filter({has:page.locator('small').and(page.getByText(type,{exact:true}))});
+    assert.equal(await row.count(),1,raw+' must identify exactly one deposit in '+lang);
     const group=row.locator('xpath=ancestor::details').first();
     if(await group.getAttribute('open')===null)await hit(group.locator(':scope > summary'));
     await hit(row);
