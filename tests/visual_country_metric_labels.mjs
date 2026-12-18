@@ -92,8 +92,8 @@ export async function auditCountryMetricLabels(browser,base){
    }
    await current('Лесото','SRC:CURRICULUM','');
    await pick('Порт Шанхай','SRC:PORTS:CARGO:2024');
-   assert(!/789/.test(await frame.locator('#selectedName').textContent()),'Ports must not receive country metrics');
-   assert.match(await frame.locator('#factProgram').textContent(),/789/,'Excluded map objects still have their existing card metrics');
+   assert(!/861[,.]33/.test(await frame.locator('#selectedName').textContent()),'Ports must not receive country metrics');
+   assert.match(await frame.locator('#factProgram').textContent(),/861[,.]33.*2024/,'The verified Shanghai cargo figure belongs in the port card');
    assert.deepEqual(errors,[]);
    console.log('COUNTRY_METRIC_LABEL_OK',lang,width,mobile?'offline':'online');
   }finally{await context.close();}

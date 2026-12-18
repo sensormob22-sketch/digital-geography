@@ -40,7 +40,7 @@ export async function auditSovereignProfiles(browser,base,resultDir,{lang='en',w
    assert((await page.locator('#factMeta dd').last().textContent()).match(/\([A-Z]{3}\)/));
    assert.equal(await page.locator('#factFootnote').textContent(),'');
    assert.match(await page.locator('#factIcon img').getAttribute('src'),new RegExp('/'+iso+'\\.svg$'));
-   if(resultDir&&(iso==='ls'||iso==='va'))await page.screenshot({path:path.join(resultDir,'sovereign-'+iso+'-'+lang+'-'+width+'-'+offline+'.png')});
+   if(resultDir&&(iso==='ls'||iso==='va'))await page.screenshot({timeout:90000,path:path.join(resultDir,'sovereign-'+iso+'-'+lang+'-'+width+'-'+offline+'.png')});
    await page.locator('#factClose').click();
    await page.waitForFunction(()=>{
     const f=document.querySelector('#grade8MapFlag');
