@@ -554,12 +554,12 @@ try{
  await choose('Мінск');
  // The animation is marked done before its final frame is painted.
  await page.waitForFunction(()=>{
-  const {flightZoom,zoom}=document.getElementById('stage').dataset;
-  return Math.abs(Number(zoom)-Number(flightZoom))<.001;
+  const {flight,flightZoom,zoom}=document.getElementById('stage').dataset;
+  return flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
  },null,{timeout:12000});
  const belarusCityZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
- assert(Math.abs(belarusCityZoom/initialBelarus.home-1.08)<.025,
-  'Grade 9 city zoom must be gentle (~8%): '+JSON.stringify({belarusCityZoom,initialBelarus}));
+ assert(Math.abs(belarusCityZoom/initialBelarus.home-2.16)<.001,
+  'Grade 9 city zoom must double the previous 1.08× target: '+JSON.stringify({belarusCityZoom,initialBelarus}));
  assert.equal((await page.locator('#factName').innerText()).trim(),'Мінск');
  assert.match(await page.locator('#legendTitle').innerText(),/Умоўныя абазначэнні/);
  assert.match(await page.locator('#mapMode').innerText(),/Палітычны/);
