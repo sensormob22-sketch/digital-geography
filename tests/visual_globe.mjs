@@ -1,3 +1,4 @@
+import { auditCountryMetricLabels } from './visual_country_metric_labels.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditClimateBelts } from './visual_climate_belts.mjs';
 // Browser-level visual regression for the actual built Astro site.
@@ -558,8 +559,8 @@ try{
   return flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
  },null,{timeout:12000});
  const belarusCityZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
- assert(Math.abs(belarusCityZoom/initialBelarus.home-2.16)<.001,
-  'Grade 9 city zoom must double the previous 1.08× target: '+JSON.stringify({belarusCityZoom,initialBelarus}));
+ assert(Math.abs(belarusCityZoom/initialBelarus.home-3)<.001,
+  'Grade 9 city zoom must be 3× its initial atlas view: '+JSON.stringify({belarusCityZoom,initialBelarus}));
  assert.equal((await page.locator('#factName').innerText()).trim(),'Мінск');
  assert.match(await page.locator('#legendTitle').innerText(),/Умоўныя абазначэнні/);
  assert.match(await page.locator('#mapMode').innerText(),/Палітычны/);
@@ -658,6 +659,7 @@ try{
  await auditBelarusProvinces(browser,BASE);
  await auditBelarusProtected(browser,BASE,dir);
  await auditRelease(browser,BASE,dir);
+ await auditCountryMetricLabels(browser,BASE,dir);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));

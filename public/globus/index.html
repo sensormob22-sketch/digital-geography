@@ -24,7 +24,7 @@
 .map-legend-title{font-weight:800;margin-bottom:5px}.map-legend-scale{display:flex;height:9px;overflow:hidden;border-radius:6px;margin:3px 0}.map-legend-scale b{flex:1}.map-legend-axis{display:flex;justify-content:space-between;font-size:9px;opacity:.85;gap:8px}.map-legend-note{display:block;opacity:.8;margin-top:4px}
 @media(max-width:570px){.map-mode{top:46px;left:10px;font-size:9px;padding:4px 7px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
 .selected{position:absolute;bottom:16px;left:16px;right:16px;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:450px;z-index:8;pointer-events:none;box-shadow:0 14px 25px #0003}
-.selected[hidden],#selectedCoords[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}.selected{max-width:540px}.hint.up{bottom:195px}
+.selected[hidden],#selectedCoords[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0;overflow-wrap:anywhere}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}.selected{max-width:540px}.hint.up{bottom:195px}
 .hint{position:absolute;left:17px;bottom:15px;color:#bbd4e8;font-size:10px;pointer-events:none}.hint.up{bottom:129px}
 .status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#122f4be8;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center}
 .status[hidden]{display:none}
@@ -678,11 +678,23 @@ function renderThematicFact(){
   link.textContent=facts.sourceLabel;extra.append(link);extra.hidden=false;
  }
 }
+const metricMarkers=new WeakMap();
+function metricMarker(o){
+ if(!o)return '';
+ const cached=metricMarkers.get(o);
+ if(cached?.lang===lang)return cached.value;
+ const value=PROGRAM.mapMetric?.(o,lang)||'';
+ metricMarkers.set(o,{lang,value});
+ return value;
+}
+function metricMarkerName(o,metric=metricMarker(o)){
+ return o.name+(metric?' ('+metric+')':'');
+}
 function selectedLabel(){
  $('selected').hidden=!chosen;$('selected').dataset.graticule=String(Boolean(chosen?.graticule));$('hint').classList.toggle('up',!!chosen);
  if(!chosen)return;
  $('selectedDetail').hidden=!chosen.info;$('selectedDetail').textContent=chosen.info;
- $('selectedKind').textContent=chosen.type;$('selectedName').textContent=chosen.name;
+ $('selectedKind').textContent=chosen.type;$('selectedName').textContent=metricMarkerName(chosen);
  const province=regionalProvince(chosen)||chosen.climateBelt||chosen.naturalZone;$('selectedCoords').hidden=Boolean(province);
  $('selectedCoords').textContent=chosen.graticule?grid.coordinates(chosen.graticule,lang):province?'':Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
 }
@@ -809,16 +821,32 @@ function animate(){
  if(Math.abs(dx)+Math.abs(dy)+Math.abs(dz)>.002)requestAnimationFrame(animate);
  else{longitude=target.lon;latitude=target.lat;zoom=target.zoom||zoom;target=null;redraw()}
 }
-function drawMarkerLabel(ctx,x,y,value){
+function drawMarkerLabel(ctx,x,y,value,wrapLabel=false){
  let label=String(value||'');if(!label)return;
  ctx.save();ctx.font='700 13px system-ui,"Segoe UI",sans-serif';
- const maxText=Math.min(260,Math.max(80,w-32));
- while(ctx.measureText(label).width>maxText-23&&label.length>4)label=label.slice(0,-2).replace(/…$/,'')+'…';
- const width=Math.min(maxText,ctx.measureText(label).width+22),height=28;
+ const maxText=Math.min(w-16,wrapLabel?370:260);
+ if(maxText<=22){ctx.restore();return;}
+ let lines=[label];
+ if(wrapLabel){
+  lines=[];let line='';
+  // Split on ordinary spaces only to keep a formatted quantity together.
+  for(const word of label.split(/ +/u)){
+   const next=line?line+' '+word:word;
+   if(line&&ctx.measureText(next).width>maxText-22){lines.push(line);line=word;}
+   else line=next;
+  }
+  if(line)lines.push(line);
+ }else{
+  while(ctx.measureText(label).width>maxText-23&&label.length>4)label=label.slice(0,-2).replace(/…$/,'')+'…';
+  lines=[label];
+ }
+ const width=Math.min(maxText,Math.max(...lines.map(row=>ctx.measureText(row).width))+22);
+ const height=11+17*lines.length;
  const left=clamp(x+17,8,Math.max(8,w-width-8)),top=clamp(y-height-8,8,Math.max(8,h-height-8));
  ctx.fillStyle='rgba(8,33,59,.94)';ctx.strokeStyle='#b4e5ff';ctx.lineWidth=1.2;
  ctx.beginPath();ctx.roundRect(left,top,width,height,7);ctx.fill();ctx.stroke();
- ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(label,left+11,top+height/2);
+ ctx.fillStyle='#fff';ctx.textBaseline='middle';
+ lines.forEach((row,i)=>ctx.fillText(row,left+11,top+5.5+17*(i+.5),width-22));
  ctx.restore();
  return {x:left,y:top,w:width,h:height};
 }
@@ -944,7 +972,8 @@ function drawPoints(){
  // During a PWA update, the current page can still be controlled by the preceding worker.
  const zoneLabels=zoneFrame?.drawLabels?.()??zoneFrame?.labels??[];
  stage.dataset.naturalZoneLabels=JSON.stringify(zoneLabels);
- const activeLabel=chosen&&labelPoint&&!onRail&&!zoneLabels.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,chosen.name):null;
+ const activeMetric=metricMarker(chosen),activeMarkerName=chosen?metricMarkerName(chosen,activeMetric):'';
+ const activeLabel=chosen&&labelPoint&&!onRail&&!zoneLabels.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,activeMarkerName,Boolean(activeMetric)):null;
  const regionalLabelBoxes=[];
  stage.dataset.belarusTectonicLabels=JSON.stringify(belarusTectonic?.draw(over,project,w,h,chosen?.rawName,
   belarusDeposits?.markerBoxes(project,w,h),regionalLabelBoxes)||[]);
@@ -977,7 +1006,7 @@ function drawPoints(){
  }
  const linkedLabels=state8?G8.drawLinks(over,chosen,related,project,w,h,flag?[flag.box]:[]):[];
  $('stage').dataset.grade8Labels=JSON.stringify(linkedLabels);
- $('stage').dataset.markerLabel=gridLabelPoint?gridLabel.textContent:chosen&&(labelPoint||state8)?chosen.name:'';
+ $('stage').dataset.markerLabel=gridLabelPoint?gridLabel.textContent:chosen&&(labelPoint||state8)?activeMarkerName:'';
  $('stage').dataset.waterMarkers=String(visibleMap().filter(isWater).length);
 }
 function redraw(){if(!queued){queued=true;requestAnimationFrame(draw)}}

@@ -43,6 +43,43 @@ for(const grade of [10,11]){
  }
 }
 assert.equal(auditedProgramme,287);
+const included={10:0,11:0};
+for(const grade of [10,11])for(const [,rows] of program[grade])for(const row of rows.split(';')){
+ const [rawName,,,rawType,infoCode,integrationKey]=row.split('|');
+ const occurrence={rawName,rawType,infoCode,integrationKey};
+ for(const lang of ['ru','be','en']){
+  const metric=program.mapMetric(occurrence,lang);
+  const isState=rawType==='Государство'||rawType==='Пространственная форма государства';
+  assert.equal(Boolean(metric),isState&&program.card(rawName,infoCode,lang).value!==undefined,rawName+' · '+infoCode+' · '+lang);
+  assert(!metric.includes('undefined')&&!/\(20\d{2}\)/.test(metric),'Do not append dates or missing units');
+  if(metric&&lang==='ru')included[grade]++;
+ }
+}
+assert.equal(included[10]+included[11],132,'Map metrics for 132 measured country occurrences');
+const thematic=(rawName,infoCode,lang='en',rawType='Государство')=>program.mapMetric({rawName,infoCode,rawType},lang);
+assert.equal(thematic('Бразилия','SRC:FAO:CATTLE:2024'),'238.2m head');
+assert.match(thematic('Бразилия','SRC:FAO:CATTLE:2024','ru'),/^238,2 млн\. гол\.$/);
+assert.match(thematic('Бразилия','SRC:FAO:CATTLE:2024','be'),/^238,2 млн галоў$/);
+assert.equal(thematic('Бразилия','SRC:FAO:MEAT:2024'),'29.6 million tonnes');
+assert.equal(thematic('Китай','SRC:WORLDSTEEL:CRUDE:2024'),'1,005.1 million tonnes');
+assert.equal(thematic('Индия','SRC:WB:POP:2024'),'1,450.9 million people');
+assert.equal(thematic('Греция','SRC:EEA:2005-2024'),'30.3 → 21.2 Mtoe');
+assert.equal(thematic('Лесото','SRC:CURRICULUM','en','Пространственная форма государства'),'');
+assert.equal(thematic('Порт Шанхай','SRC:PORTS:CARGO:2024','en','Морской порт'),'');
+assert.equal(thematic('АЭС «Тяньвань»','SRC:PRIS:NET:2026','en','Атомная электростанция'),'');
+assert.equal(thematic('Германия','SRC:IFR:PRODUCTION:2024','ru'),'31,2 тыс. ед.');
+assert.equal(thematic('Германия','SRC:IFR:PRODUCTION:2024'),'31.2k units');
+assert.equal(thematic('ОАЭ','SRC:WB:DEATH:2024'),'0.972 per 1,000 residents');
+const hypothetical={rawType:'Государство',rawName:'Пример',infoCode:'SRC:TEST'};
+assert.equal(program.mapMetric.call({card:()=>({value:-0.00087123,unit:'growth',unitLabel:'%'})},hypothetical,'en'),'-0.000871 %');
+assert.equal(program.mapMetric.call({card:()=>({value:0,unit:'growth',unitLabel:'%'})},hypothetical,'ru'),'0 %');
+const cattleCard=program.card('Бразилия','SRC:FAO:CATTLE:2024','ru');
+assert.equal(cattleCard.value,238180757,'Keep exact original count in card data');
+assert.equal(cattleCard.formatted,'238\u202f180\u202f757 голов (2024)','Detailed card uses exact head count');
+assert.match(program.card('Бразилия','SRC:FAO:CATTLE:2024','be').formatted,/^238\s180\s757 галоў \(2024\)$/);
+assert.equal(program.card('Бразилия','SRC:FAO:CATTLE:2024','en').formatted,'238,180,757 head (2024)');
+assert.equal(program.card('Бразилия','SRC:FAO:MEAT:2024','en').formatted,'29.64 million tonnes (2024)','Other card units/format are unchanged');
+
 assert.equal(program.card('Германия','SRC:IFR:PRODUCTION:2024','ru').value,31200);
 assert.equal(program.card('Япония','SRC:IFR:2024','en').unit,'install');
 assert.equal(program.card('Япония','SRC:JARA:2024','en').unit,'production');
@@ -534,11 +571,11 @@ assert.equal(cityRows.filter(row=>row[3]==='Областной центр').leng
 assert.equal(cityRows.filter(row=>row[3]==='Столица').map(row=>row[0]).join(';'),'Минск');
 for(const [name,lat,lon] of cityRows)for(const fitted of [view.fit(960,800,boundData,.75,true),fitPhone,view.fit(390,450,null)]){
  const goal=view.cityTarget({lat:+lat,lon:+lon},fitted);
- assert.equal(goal.zoom,fitted.zoom*1.08*2,'City selection must double the previous final zoom: '+name);
+ assert.equal(goal.zoom,fitted.zoom*3,'City selection must reach 3× its initial atlas view: '+name);
  for(const [axis,deg] of [['lat',lat],['lon',lon]]){
   const coordinate=(+deg)*Math.PI/180;
   const old=coordinate-(fitted[axis]+(coordinate-fitted[axis])*.16);
-  assert(Math.abs(2*(coordinate-goal[axis])-old)<1e-10,'City marker must retain its framing: '+name);
+  assert(Math.abs((3/1.08)*(coordinate-goal[axis])-old)<1e-10,'City marker must retain its framing: '+name);
  }
 }
 assert(html.includes('const city9=grade===9&&Boolean(BELARUS_CITIES.get?.(o.rawName,lang));'),
