@@ -36,6 +36,10 @@ for(const file of ['program-nomenclature.js','integration-map.js','migration-map
  if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 10-11 programme or card module missing offline: '+file);
 }
 const offlineTectonic=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-geometry.json',mode:'cors'}});
+for(const file of ['archipelago-islands.js','archipelago-labels.js']){
+ const asset=await event('fetch',{request:{method:'GET',url:base+'globus/'+file,mode:'cors'}});
+ if(!asset?.ok||!(await asset.text()).length)throw Error('Grade 7 archipelago asset missing offline: '+file);
+}
 const offlineProjection=await event('fetch',{request:{method:'GET',url:base+'globus/vendor/globe-geodesy.js',mode:'cors'}});
 const offlinePlateLabels=await event('fetch',{request:{method:'GET',url:base+'globus/tectonic-labels.json',mode:'cors'}});
 if(!offlinePlateLabels?.ok||JSON.parse(await offlinePlateLabels.text()).labels.length!==70)

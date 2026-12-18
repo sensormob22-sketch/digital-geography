@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','area-renderer.js','vector-map.js','vendor/globe-geodesy.js','belarus-province-facts.js','belarus-provinces-layer.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','area-renderer.js','vector-map.js','vendor/globe-geodesy.js','belarus-province-facts.js','belarus-provinces-layer.js','archipelago-islands.js','archipelago-labels.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -91,6 +91,42 @@ fake.rect=()=>{};fake.clip=()=>{};
 vector.draw(fake,[country],projection,8,'political',900,700);
 assert(operations.stroke>strokesBefore,'Political country vector lines drawn at screen resolution');
 assert.notEqual(vector.hashHue('12'),vector.hashHue('13'),'Country fills have distinct colors');
+const arch=window.GLOBE_ARCHIPELAGO_LABELS,archData=window.GLOBE_ARCHIPELAGO_ISLANDS;
+const expectedCounts={'Гавайские острова':8,'Новая Зеландия':3,'Большие Зондские острова':4,'Японские острова':5,'Канадский Арктический архипелаг':15};
+const archipelagoes=cat[7].flatMap(([,rows])=>rows.split(';').map(r=>r.split('|'))).filter(row=>row[3]==='Архипелаг');
+assert.deepEqual(Array.from(archipelagoes,r=>r[0]).sort(),Object.keys(expectedCounts).sort());
+assert.deepEqual(Object.keys(archData).sort(),Object.keys(expectedCounts).sort());
+for(const [rawName,lat,lon,rawType] of archipelagoes){
+ const selected={rawName,lat:+lat,lon:+lon,rawType},rows=arch.islands(selected);
+ assert.equal(rows.length,expectedCounts[rawName]);
+ assert.equal(arch.islands({...selected,rawType:'Государство'}).length,0,'Homonymous countries do not get island labels');
+ assert.equal(new Set(Array.from(rows,r=>r.lat+'|'+r.lon)).size,rows.length);
+ for(const l of ['ru','be','en'])assert.equal(new Set(Array.from(rows,r=>r[l])).size,rows.length);
+ assert(rows.every(r=>Number.isFinite(r.lon)&&Number.isFinite(r.lat)&&Math.abs(r.lat)<=90&&Math.abs(r.lon)<=180&&r.ru&&r.be&&r.en));
+ const knownArea=data.get(rawName)||grade7Areas[rawName];
+ assert(knownArea?.rings.length,'Existing archipelago contour must remain available: '+rawName);
+ const frozen=JSON.stringify(knownArea);
+ for(const [w,h] of [[390,450],[980,750]]){
+  const fit=arch.focus(selected,knownArea,w,h,650);assert(fit&&fit.zoom>0);
+  const c=Math.cos(fit.lat),s=Math.sin(fit.lat),r=.445*Math.min(w,h)*fit.zoom;
+  const project=(lat,lon)=>{
+   const d=lon-fit.lon,u=Math.cos(lat),v=Math.sin(lat);
+   return {x:w/2+r*u*Math.sin(d),y:h/2-r*(c*v-s*u*Math.cos(d)),vis:s*v+c*u*Math.cos(d)};
+  };
+  for(const [phi,lambda] of knownArea.rings.flat()){
+   const p=project(phi*deg,lambda*deg);
+   assert(p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h&&p.vis>0,'Existing outline must fit the focused map: '+rawName);
+  }
+  const pad={headers:[{x:10,y:15,w:138,h:55}],controls:{x:w-53,y:10,w:43,h:182},bottom:[{x:10,y:h-130,w:120,h:15},{x:8,y:h-97,w:Math.min(w-16,470),h:85}]};
+  const ctx={save(){},restore(){},measureText(s){return {width:s.length*6};}};
+  for(const language of ['ru','be','en']){
+   const placed=arch.layout(ctx,selected,language,project,w,h,pad);
+   assert.equal(placed.length,rows.length,'All label anchors must be visible and fit: '+rawName+' '+language);
+   assert.equal(arch.layout(ctx,selected,language,(lat,lon)=>({...project(lat,lon),vis:-.25}),w,h,pad).length,0,'Rear hemisphere cannot display labels');
+  }
+ }
+ assert.equal(JSON.stringify(knownArea),frozen,'Island labels must not modify existing contours');
+}
 const provinces=window.GLOBE_BELARUS_PROVINCES,provinceGeo=sandbox.GlobeGeodesy;
 const atlasPayload=JSON.parse(fs.readFileSync(path.join(root,'belarus-provinces.json'),'utf8'));
 const atlas=provinces.decode(atlasPayload,provinceGeo);

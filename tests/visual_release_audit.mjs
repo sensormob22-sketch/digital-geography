@@ -8,7 +8,7 @@ export async function auditRelease(browser,base,dir){
  const legend=['Условные обозначения','Умоўныя абазначэнні','Map legend'];
  const ship=['Общий грузооборот','Агульны грузаабарот','Total cargo throughput'];
  const box=['Контейнерооборот','Кантэйнерны абарот','Container throughput'];
- const robot=['Выпущено промышленных роботов','Выпушчана прамысловых робатаў','Industrial robots produced'];
+ const robot=['Новые установки промышленных роботов','Новыя ўстаноўкі прамысловых робатаў','New industrial robot installations'];
  const captures=new Set(['1365-ru-light','1365-en-dark','390-be-dark','320-ru-light','768-en-light']);
  for(const width of [320,390,768,1365])for(const theme of ['light','dark'])for(const [i,lang] of langs.entries()){
   const label=width+'-'+lang+'-'+theme, mobile=width!==1365;
@@ -43,12 +43,25 @@ export async function auditRelease(browser,base,dir){
   async function lookupGroup(keyword){
    return await page.evaluate(term=>window.GLOBE_PROGRAM_NOMENCLATURE[10].findIndex(x=>x[0].includes(term)),keyword);
   }
-  async function metric(text,pattern){
+  async function metric(text,pattern,sourceLink=true){
    const value=section('factProgram');
    assert(await value.isVisible(),label+' statistic block is hidden');
    assert.equal(await value.locator('dt').textContent(),text);
    assert.match(await value.locator('dd').textContent(),pattern);
-   assert.match(await section('factExtra').locator('a').getAttribute('href'),/^https:\/\//);
+   if(sourceLink)assert.match(await section('factExtra').locator('a').getAttribute('href'),/^https:\/\//);
+  }
+  async function auditStatistics(){
+   const data=[
+    ['Ватикан','в возрасте 60 лет', ['Доля населения в возрасте 60+','Доля насельніцтва ва ўзросце ад 60 гадоў','Share of population aged 60+'], /49[,.]65.*2024/],
+    ['Афганистан','трущобным характером', ['Доля городского населения, живущего в трущобах','Доля гарадскога насельніцтва, якое жыве ў трушчобах','Share of urban population living in slums'], /71[,.]59.*2022/],
+    ['Россия','добыча нефти', ['Добыча сырой нефти с промысловым конденсатом','Здабыча сырой нафты з прамысловым кандэнсатам','Crude oil production including lease condensate'], /9[,.]9.*2024/],
+    ['США','ведущие страны по числу прибытий', ['Международные прибытия с ночёвкой','Міжнародныя прыбыцці з начлегам','International overnight arrivals'], /72[,.]39.*2024/],
+   ];
+   for(const [name,group,text,value] of data){
+    await pick(name,await lookupGroup(group));
+    await metric(text[i],value);
+    await close();
+   }
   }
   try{
    if(width===390&&theme==='dark'){
@@ -57,7 +70,8 @@ export async function auditRelease(browser,base,dir){
    }
    await ready(10);
    await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
-   await metric(ship[i],i===2?/789\.59.*2024/:/789,59.*2024/);
+   if(width===390&&theme==='dark')await auditStatistics();
+   await metric(ship[i],i===2?/861\.33.*2024/:/861,33.*2024/);
    assert.doesNotMatch(await section('factPanel').innerText(),/\bTEU\b/);
    if(captures.has(label)){
     await page.locator('#stage[data-flight="done"]').waitFor({state:'attached'});
@@ -66,12 +80,18 @@ export async function auditRelease(browser,base,dir){
    await close();
    await pick('Порт Шанхай',await lookupGroup('контейнерные порты'));
    await metric(box[i],i===2?/51\.51.*TEU.*2024/:/51,51.*TEU.*2024/);
-   assert.doesNotMatch(await section('factPanel').innerText(),/789[,.]59/);
+   assert.doesNotMatch(await section('factPanel').innerText(),/861[,.]33/);
    await close();
-   await pick('Германия',await lookupGroup('производство промышленных роботов:'));
-   await metric(robot[i],/31[\s,\u00a0\u202f]?200.*2024/);
-   assert.equal(await section('factMeta').locator('dt').count(),5,'State profile must still show all five facts');
-   await close();
+   const robotGroup=await lookupGroup('новые установки промышленных роботов');
+   assert(robotGroup>=0,'New installations group must exist');
+   for(const [name,value] of [['Китай',/354[\s,]?226.*2025/],['США',/38[\s,]?428.*2025/],['Япония',/36[\s,]?219.*2025/]]){
+    await pick(name,robotGroup);
+    await metric(robot[i],value,false);
+    assert(await section('factExtra').isHidden(),'No extra source/method prose in the installations card');
+    assert(await section('selectedDetail').isHidden(),'No extra installations note on the globe');
+    assert(await section('factMeta').locator('dt').count()>=5,'State profile must retain its facts');
+    await close();
+   }
    await pick('Украина — Россия');
    assert.equal(await section('factPanel').locator('a[href]').count(),0);
    assert.match(await section('factProgram').textContent(),/2[\s,\u00a0\u202f]?872[\s,\u00a0\u202f]?612.*2024/);
@@ -89,7 +109,7 @@ export async function auditRelease(browser,base,dir){
    for(const [name,id] of [['Беловежская пуща',4096466],['Браславские озёра (нацпарк)',4520555]]){
     await pick(name);
     assert.equal(await section('factExtra').locator('a').getAttribute('href'),'https://www.openstreetmap.org/relation/'+id);
-    assert.match(await section('factFootnote').textContent(),/OpenStreetMap/);
+    assert(!await section('factFootnote').isVisible());
     assert(await page.locator('#groups .place.active.has-contour').count());
     if(name.startsWith('Браслав')&&captures.has(label)){
      await page.locator('#stage[data-flight="done"]').waitFor({state:'attached'});
@@ -138,7 +158,9 @@ export async function auditRelease(browser,base,dir){
     await page.locator('#stage[data-tectonic-features="0"]').waitFor();
     await ready(10);
     await pick('Порт Шанхай',await lookupGroup('по общему грузообороту'));
-    await metric(ship[i],i===2?/789\.59.*2024/:/789,59.*2024/);
+    await metric(ship[i],i===2?/861\.33.*2024/:/861,33.*2024/);
+    await close();
+    await auditStatistics();
    }
    assert.deepEqual(errors,[],label+' JavaScript errors');
    console.log('RELEASE_AUDIT_OK',label,width===390&&theme==='dark'?'offline reload + grade switching':'online');

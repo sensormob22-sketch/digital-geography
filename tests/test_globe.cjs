@@ -6,16 +6,17 @@ const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js','power-plant-markers.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
-assert.equal(program[10].length,63,'Grade 10 must register 63 thematic groups');
+assert.equal(program[10].length,62,'Grade 10 must register 62 thematic groups');
 assert.equal(program[11].length,17,'Grade 11 must register 17 thematic groups');
 const programCount=grade=>program[grade].reduce((n,g)=>n+g[1].split(';').filter(Boolean).length,0);
-assert.equal(programCount(10),221,'Grade 10 must register 221 catalogue records');
+assert.equal(programCount(10),218,'Grade 10 must register 218 catalogue records');
 assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
 const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
 assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
-assert.deepEqual(grade10Groups.get('Машиностроение — производство промышленных роботов: примеры (2024)'),['Китай','Япония','Германия'],'Grade 10 must include robot-producing countries, not only installation markets');
+const robotGroup='Машиностроение — новые установки промышленных роботов (2025)',robotCode='SRC:IFR:INSTALL:2025';
+assert.deepEqual([...grade10Groups.keys()].filter(name=>name.includes('промышленных роботов')),[robotGroup]);
+assert.deepEqual(grade10Groups.get(robotGroup),['Китай','США','Япония'],'Order the three countries by comparable annual new installations');
 assert(grade10Groups.has('Дополнительная номенклатура — крупнейшие контейнерные порты (2024)'),'Container throughput must remain explicitly supplementary');
-assert(grade10Groups.has('Дополнительная номенклатура — установки промышленных роботов (2024)'),'Robot installations must remain explicitly supplementary');
 
 const powerMarkers=window.GLOBE_POWER_PLANT_MARKERS;
 const powerCatalogue=Object.fromEntries([6,7,8,9,10,11].map(grade=>{
@@ -95,7 +96,7 @@ for(const grade of [10,11]){
    assert(type&&technicalCode.test(code),ru+': '+name);
    for(const lang of ['ru','be','en']){
     const detail=programmeTranslations.detail(code,lang), card=program.card(name,code,lang);
-    if(type==='Миграционный коридор')assert.equal(detail, '',name+' must not show source boilerplate');
+    if(code===robotCode||type==='Миграционный коридор')assert.equal(detail,'',name+' must not show explanatory UI notes');
     else assert(detail&&detail===card.info&&!technicalCode.test(detail),name+' missing source translation '+code+' '+lang);
     const display=programmeTranslations.name(name,lang),displayType=programmeTranslations.type(type,lang);
     assert(display&&displayType,name+' missing translation '+lang);
@@ -106,7 +107,7 @@ for(const grade of [10,11]){
   }
  }
 }
-assert.equal(auditedProgramme,287);
+assert.equal(auditedProgramme,284);
 const included={10:0,11:0};
 for(const grade of [10,11])for(const [,rows] of program[grade])for(const row of rows.split(';')){
  const [rawName,,,rawType,infoCode,integrationKey]=row.split('|');
@@ -119,7 +120,7 @@ for(const grade of [10,11])for(const [,rows] of program[grade])for(const row of 
   if(metric&&lang==='ru')included[grade]++;
  }
 }
-assert.equal(included[10]+included[11],132,'Map metrics for 132 measured country occurrences');
+assert.equal(included[10]+included[11],137,'Map metrics for 137 measured country occurrences');
 const thematic=(rawName,infoCode,lang='en',rawType='Государство')=>program.mapMetric({rawName,infoCode,rawType},lang);
 assert.equal(thematic('Бразилия','SRC:FAO:CATTLE:2024'),'238.2m head');
 assert.match(thematic('Бразилия','SRC:FAO:CATTLE:2024','ru'),/^238,2 млн\. гол\.$/);
@@ -131,8 +132,8 @@ assert.equal(thematic('Греция','SRC:EEA:2005-2024'),'30.3 → 21.2 Mtoe');
 assert.equal(thematic('Лесото','SRC:CURRICULUM','en','Пространственная форма государства'),'');
 assert.equal(thematic('Порт Шанхай','SRC:PORTS:CARGO:2024','en','Морской порт'),'');
 assert.equal(thematic('АЭС «Тяньвань»','SRC:PRIS:NET:2026','en','Атомная электростанция'),'');
-assert.equal(thematic('Германия','SRC:IFR:PRODUCTION:2024','ru'),'31,2 тыс. ед.');
-assert.equal(thematic('Германия','SRC:IFR:PRODUCTION:2024'),'31.2k units');
+assert.equal(thematic('США',robotCode,'ru'),'38,4 тыс. ед.');
+assert.equal(thematic('США',robotCode),'38.4k units');
 assert.equal(thematic('ОАЭ','SRC:WB:DEATH:2024'),'0.972 per 1,000 residents');
 const hypothetical={rawType:'Государство',rawName:'Пример',infoCode:'SRC:TEST'};
 assert.equal(program.mapMetric.call({card:()=>({value:-0.00087123,unit:'growth',unitLabel:'%'})},hypothetical,'en'),'-0.000871 %');
@@ -144,11 +145,44 @@ assert.match(program.card('Бразилия','SRC:FAO:CATTLE:2024','be').formatt
 assert.equal(program.card('Бразилия','SRC:FAO:CATTLE:2024','en').formatted,'238,180,757 head (2024)');
 assert.equal(program.card('Бразилия','SRC:FAO:MEAT:2024','en').formatted,'29.64 million tonnes (2024)','Other card units/format are unchanged');
 
-assert.equal(program.card('Германия','SRC:IFR:PRODUCTION:2024','ru').value,31200);
-assert.equal(program.card('Япония','SRC:IFR:2024','en').unit,'install');
-assert.equal(program.card('Япония','SRC:JARA:2024','en').unit,'production');
+for(const [name,value] of [['Китай',354226],['США',38428],['Япония',36219]])for(const lang of ['ru','be','en']){
+ const card=program.card(name,robotCode,lang);
+ assert.equal(card.value,value);
+ assert.equal(card.year,2025);
+ assert.equal(card.unit,'install');
+ assert.equal(card.info,'');
+ assert.equal(card.description,undefined);
+ assert.match(card.url,/^https:\/\/ifr\.org\//);
+}
+for(const [name,stale] of [['Китай','SRC:IFR:2024'],['Китай','SRC:NBS:2024'],['Япония','SRC:JARA:2024'],['Германия','SRC:IFR:PRODUCTION:2024'],['Германия',robotCode]]){
+ assert.equal(program.card(name,stale,'en').value,undefined,'Do not fall back to a production measure or 2024 data');
+}
 assert.equal(program.card('Порт Шанхай','SRC:PORTS:2024','en').unit,'teu');
-assert.equal(program.card('Порт Шанхай','SRC:PORTS:CARGO:2024','en').value,789.59);
+const comparableStatistics=[
+ ['SRC:WPP:2024',2024,'age60',{'Ватикан':49.65,'Япония':35.91},'WPP2024_POP_F02_1'],
+ ['SRC:UNHABITAT:SLUM:2022',2022,'slums',{'Чад':82,'Демократическая Республика Конго':67.9,'Афганистан':71.59},'EN_LND_SLUM'],
+ ['SRC:EIA:2024',2024,'crude',{'США':13.2,'Россия':9.9,'Саудовская Аравия':9.2},'id=67844'],
+ ['SRC:PORTS:CARGO:2024',2024,'tonnes',{'Порт Нинбо-Чжоушань':1377.09,'Порт Таншань (Цаофэйдянь)':862.16,'Порт Шанхай':861.33},'#page=256'],
+ ['SRC:UNTOUR:2024',2024,'tourists',{'Франция':102,'Испания':93.759,'США':72.390},'international-tourism-highlights-2025-edition.pdf'],
+];
+const statisticRecords=Array.from(program[10]).flatMap(([,rows])=>rows.split(';').map(r=>r.split('|')));
+for(const [code,year,unit,values,source] of comparableStatistics){
+ assert.deepEqual(statisticRecords.filter(r=>r[4]===code).map(r=>r[0]).sort(),Object.keys(values).sort(),code+' must be used by the expected curriculum records');
+ for(const [name,value] of Object.entries(values)){
+  const labels=new Set();
+  for(const lang of ['ru','be','en']){
+   const card=program.card(name,code,lang);
+   assert.equal(card.value,value,name+' '+lang);
+   assert.equal(card.year,year);
+   assert.equal(card.unit,unit);
+   assert.equal(card.info,({ru:'Источник',be:'Крыніца',en:'Source'})[lang]);
+   assert(card.url.startsWith('https://')&&card.url.includes(source));
+   assert(card.formatted.endsWith('('+year+')'));
+   labels.add(card.label);
+  }
+  assert.equal(labels.size,3,'Indicator labels must be translated: '+code);
+ }
+}
 assert.equal(program.card('АЭС «Тяньвань»','SRC:PRIS:NET:2026','en').value,7411);
 assert.deepEqual(grade10Groups.get('Энергетика — крупнейшие АЭС: подключённая нетто-мощность (2026)'),['АЭС «Касивадзаки-Карива»','АЭС «Тяньвань»','АЭС «Брюс»']);
 assert.equal(program.card('Гаити','SRC:WB:HUNGER:2024','en').value,51.4);
@@ -181,7 +215,7 @@ assert(facts.get('Гималаи','en').includes('Himalayas'),'English Himalayas
 assert(facts.get('Минск','be').includes('Беларусь'),'Belarusian Minsk reference missing');
 assert(facts.get('Порт Нинбо-Чжоушань','ru').includes('1,377 млрд'),'Ningbo-Zhoushan total cargo fact missing');
 assert(facts.get('Порт Таншань (Цаофэйдянь)','en').includes('862 million tonnes'),'Tangshan total cargo fact missing');
-assert(facts.get('Порт Шанхай','be').includes('790 млн тон'),'Shanghai total cargo fact missing');
+assert(facts.get('Порт Шанхай','be').includes('861 млн тон'),'Shanghai total cargo fact missing');
 assert(catalog&&translations,'The globe catalogue and translations must load');
 let count=0,names=new Set(),groups=0;
 for(const grade of [6,7,8,9,10,11]){
@@ -433,6 +467,10 @@ for(const row of require('./fixtures/grade9-base.json').legacy)assert(rows9.incl
 const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
 assert.equal(local.entries.length,8);
 assert(local.visible(9,'physical')&&!local.visible(9,'political'));
+assert.deepEqual({...local.palette},{positive:'#df393b',negative:'#2672cf',transition:'#78818d'});
+assert.equal(local.text('ru').transition,'Переходные структуры (седловины)');
+assert.equal(local.text('be').transition,'Пераходныя структуры (седлавіны)');
+assert.equal(local.text('en').transition,'Transitional structures (saddles)');
 for(const grade of [6,7,8,10,11])assert(!local.visible(grade,'physical'),'Regional Belarus layer leaked to grade '+grade);
 for(const name of structureNames){
  const data=local.get(name),row=rows9.find(r=>r.startsWith(name+'|')).split('|');
@@ -480,6 +518,48 @@ for(const [name,kind] of Object.entries(expectedDeposits)){
  for(const lang of ['ru','be','en'])assert(item.description[lang]&&item.region[lang]&&deposits.text(lang)[kind]);
  assert.equal(deposits.mapPoint(item,()=>({x:150,y:150,vis:-1}),300,300),null);
 }
+
+// Grade 9 selection is an overlay over manual choices, not a mutation of them.
+const fakeDocument={createElement(tag){return {tag,style:{},dataset:{},children:[],events:{},
+ get childNodes(){return this.children;},setAttribute(){},append(...nodes){this.children.push(...nodes);},
+ replaceChildren(...nodes){this.children=nodes;},addEventListener(key,fn){this.events[key]=fn;}};}};
+const depositScope=vm.createContext({window:{},document:fakeDocument,Image:class {constructor(){this.naturalWidth=32;}}});
+for(const f of ['belarus-deposit-data.js','belarus-deposits.js','belarus-tectonics.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),depositScope);
+const depositModule=depositScope.window.GLOBE_BELARUS_DEPOSITS,tectonicModule=depositScope.window.GLOBE_BELARUS_TECTONICS;
+const mode9={grade:9,mode:'physical',lang:'be',depositName:null},state9=()=>mode9;
+const draw9={save(){},restore(){},beginPath(){},arc(){},fill(){},stroke(){},roundRect(){},fillText(){},drawImage(){},measureText(s){return {width:s.length*6};}};
+const center=()=>({x:400,y:310,vis:1});
+const dr=fakeDocument.createElement('div'),tr=fakeDocument.createElement('div');
+const dc=depositModule.controls(dr,state9,()=>{},n=>n),tc=tectonicModule.controls(tr,state9,()=>{});
+dc.sync();tc.sync();
+const [manualToggle]=dr.children[0].children,[filter]=dr.children[1].children[0].children.slice(-1);
+assert.deepEqual(filter.children.map(o=>o.value),['oil','potash','rock-salt','dolomite']);
+assert.equal(dc.active(),false);
+manualToggle.checked=true;manualToggle.events.change();
+assert.equal(filter.value,'oil','Manual activation starts with one resource type');
+filter.value='rock-salt';filter.events.change();
+for(const [name,kind] of Object.entries(expectedDeposits)){
+ mode9.depositName=name;dc.sync();tc.sync();
+ const opts=depositModule.focus(name),host=name==='Руба'?'Оршанская впадина':'Припятский прогиб';
+ assert.equal(opts.host,host);
+ assert.deepEqual([...regionalPolygons].filter(([,p])=>geo.geoContains(p.geometry,[opts.lon,opts.lat])).map(([k])=>k),[host]);
+ assert.equal(filter.value,kind);
+ assert(filter.disabled&&manualToggle.disabled);
+ const markers=dc.draw(draw9,center,800,600,name);
+ assert(markers.some(r=>r[0]===name)&&markers.every(r=>r[1]===kind));
+ assert(!tc.active(),'Deposit label should not enable the regional tectonic polygons');
+ assert.deepEqual([...tc.draw(draw9,center,800,600,name,dc.markerBoxes(center,800,600),[],opts)],[host]);
+}
+mode9.depositName=null;dc.sync();tc.sync();
+assert(!filter.disabled&&!manualToggle.disabled);
+assert.equal(filter.value,'rock-salt');
+assert.deepEqual([...new Set(dc.draw(draw9,center,800,600,null).map(r=>r[0]))],['Мозырское']);
+assert.equal(tc.draw(draw9,center,800,600,null).length,0);
+tc.select();
+const independentProject=(lat,lon)=>({x:400+(lon-.46)*1500,y:310-(lat-.92)*1200,vis:1});
+assert(tc.draw(draw9,independentProject,800,600,null).length>1);
+assert.equal(depositModule.focus('Неизвестное'),null);
+
 for(const [kind,file] of Object.entries(deposits.files)){
  const svg=fs.readFileSync(path.join(root,file),'utf8');
  assert(svg.startsWith('<svg')&&svg.includes('viewBox="0 0 32 32"')&&svg.includes('#fff')&&svg.includes('#121619'),kind+' symbol needs a local outline and light halo');

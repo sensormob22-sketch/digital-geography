@@ -121,7 +121,7 @@ site('Голубой банан',49.5,8.5,'Мегалополис','SRC:URBAN:EX
 site('Дельта реки Янцзы',31.0,121.5,'Мегалополис','SRC:URBAN:EXTRA'),
 site('Дельта Жемчужной реки (Гуандун)',22.7,113.5,'Мегалополис','SRC:URBAN:EXTRA')]),
 group('Городские проблемы — страны с трущобным характером расселения','Гарадскія праблемы — краіны з трущобным характарам рассялення','Urban challenges — countries with extensive informal settlements',[
-country('Чад','SRC:CURRICULUM'),country('Демократическая Республика Конго','SRC:CURRICULUM'),country('Афганистан','SRC:CURRICULUM')]),
+country('Чад','SRC:UNHABITAT:SLUM:2022'),country('Демократическая Республика Конго','SRC:UNHABITAT:SLUM:2022'),country('Афганистан','SRC:UNHABITAT:SLUM:2022')]),
 group('Транснациональные корпорации — примеры крупнейших ТНК','Транснацыянальныя карпарацыі — прыклады найбуйнейшых ТНК','Transnational corporations — major examples',[
 site('Toyota Motor',35.08,137.16,'Транснациональная корпорация','SRC:TNC:CURRICULUM'),
 site('Volkswagen Group',52.42,10.79,'Транснациональная корпорация','SRC:TNC:CURRICULUM'),
@@ -184,10 +184,8 @@ group('Машиностроение — судостроение (2024)','Маш
 country('Китай','SRC:UNCTAD:2024'),country('Южная Корея','SRC:UNCTAD:2024'),country('Япония','SRC:UNCTAD:2024')]),
 group('Машиностроение — производство автомобилей всех видов (2024)','Машынабудаванне — вытворчасць аўтамабіляў усіх відаў (2024)','Engineering — motor vehicle production, all types (2024)',[
 country('Китай','SRC:OICA:2024'),country('США','SRC:OICA:2024'),country('Япония','SRC:OICA:2024')]),
-group('Дополнительная номенклатура — установки промышленных роботов (2024)','Дадатковая наменклатура — устаноўкі прамысловых робатаў (2024)','Supplementary catalogue — industrial robot installations (2024)',[
-country('Китай','SRC:IFR:2024'),country('Япония','SRC:IFR:2024'),country('США','SRC:IFR:2024')]),
-group('Машиностроение — производство промышленных роботов: примеры (2024)','Машынабудаванне — вытворчасць прамысловых робатаў: прыклады (2024)','Engineering — industrial robot production: examples (2024)',[
-country('Китай','SRC:NBS:2024'),country('Япония','SRC:JARA:2024'),country('Германия','SRC:IFR:PRODUCTION:2024')]),
+group('Машиностроение — новые установки промышленных роботов (2025)','Машынабудаванне — новыя ўстаноўкі прамысловых робатаў (2025)','Engineering — new industrial robot installations (2025)',[
+country('Китай','SRC:IFR:INSTALL:2025'),country('США','SRC:IFR:INSTALL:2025'),country('Япония','SRC:IFR:INSTALL:2025')]),
 group('Машиностроение — производство станков (2025)','Машынабудаванне — вытворчасць станкоў (2025)','Engineering — machine tool production (2025)',[
 country('Китай','SRC:VDW:2025'),country('Германия','SRC:VDW:2025'),country('Япония','SRC:VDW:2025')]),
 group('Химическая промышленность — производство калийных удобрений (2024)','Хімічная прамысловасць — вытворчасць калійных угнаенняў (2024)','Chemical industry — potash fertilizer production (2024)',[
@@ -399,15 +397,16 @@ const types={
 'Региональный конфликт':['Рэгіянальны канфлікт','Regional conflict']
 };
 const detail={
+'SRC:UNHABITAT:SLUM:2022':['Источник','Крыніца','Source'],
 'SRC:WB:POP:GROWTH:2024':['Источник: Всемирный банк (WDI), годовые темпы общего изменения численности, включая миграцию','Крыніца: Сусветны банк (WDI), гадавыя тэмпы агульнай змены колькасці, уключаючы міграцыю','Source: World Bank (WDI), annual population growth including migration'],
 'SRC:WB:HUNGER:2024':['Источник: Всемирный банк, годовой ряд WDI на данных ФАО','Крыніца: Сусветны банк, гадавы шэраг WDI на даных ФАО','Source: World Bank, WDI annual series based on FAO data'],
 'SRC:EI:TES:2024':['Источник: Energy Institute, общий объём энергоснабжения (метод физического содержания энергии)','Крыніца: Energy Institute, агульны аб’ём энергазабеспячэння (метад фізічнага змесціва энергіі)','Source: Energy Institute, total energy supply (physical energy content method)'],
 'SRC:WB:2025':["Источник: Всемирный банк, оценки 2025 года",'Крыніца: Сусветны банк, ацэнкі 2025 года','Source: World Bank, 2025 estimates'],
 'SRC:WB:2024':["Источник: Всемирный банк, показатель за 2024 год",'Крыніца: Сусветны банк, паказчык за 2024 год','Source: World Bank, 2024 indicator'],
-'SRC:WPP:2024':["Источник: ООН, World Population Prospects 2024; доля населения в возрасте 60 лет и старше",'Крыніца: ААН, World Population Prospects 2024; доля насельніцтва ва ўзросце 60+','Source: UN, World Population Prospects 2024; population aged 60+'],
+'SRC:WPP:2024':['Источник','Крыніца','Source'],
 'SRC:UNHCR:2026':['Источник: УВКБ ООН, Mid-Year Trends 2026, рис. 4; не включает внутреннее перемещение','Крыніца: УВКБ ААН, Mid-Year Trends 2026, мал. 4; не ўключае ўнутранае перамяшчэнне','Source: UNHCR Mid-Year Trends 2026, Figure 4; excludes internal displacement'],
 'SRC:FAO:2024':["Источник: FAOSTAT, данные за 2024 год",'Крыніца: FAOSTAT, 2024 год','Source: FAOSTAT, 2024'],
-'SRC:EIA:2024':["Источник: Управление энергетической информации США, данные за 2024 год",'Крыніца: U.S. Energy Information Administration, 2024 год','Source: U.S. Energy Information Administration, 2024'],
+'SRC:EIA:2024':['Источник','Крыніца','Source'],
 'SRC:EI:2024':["Источник: Energy Institute, данные за 2024 год",'Крыніца: Energy Institute, 2024 год','Source: Energy Institute, 2024'],
 'SRC:IEA:2024':["Источник: Международное энергетическое агентство, данные за 2024 год",'Крыніца: International Energy Agency, 2024 год','Source: International Energy Agency, 2024'],
 'SRC:EMBER:2024':["Источник: Ember, данные за 2024 год",'Крыніца: Ember, 2024 год','Source: Ember, 2024'],
@@ -430,18 +429,16 @@ const detail={
 'SRC:ILO:2022':["Источник: МОТ, мировые цепочки экспорта одежды, данные за 2022 год",'Крыніца: ILO, звесткі аб сусветных экспартных ланцужках адзення, 2022 год','Source: ILO, global apparel export-chain data, 2022'],
 'SRC:WTO:2024':["Источник: ВТО, Global Trade Outlook and Statistics, торговля услугами за 2024 год",'Крыніца: WTO Global Trade Outlook and Statistics, 2025; гандаль паслугамі за 2024 год','Source: WTO Global Trade Outlook and Statistics, 2025; 2024 services trade'],
 'SRC:TEXTILE:2024':['Источник: ЮНИДО, таблица 1, экспорт текстиля без одежды за 2024 год','Крыніца: ЮНІДА, табліца 1, экспарт тэкстылю без адзення за 2024 год','Source: UNIDO, Table 1, 2024 textile exports excluding apparel'],
-'SRC:IFR:2024':["Источник: Международная федерация робототехники, World Robotics 2025; установки промышленных роботов за 2024 год",'Крыніца: International Federation of Robotics, World Robotics 2025; устаноўкі прамысловых робатаў за 2024 год','Source: International Federation of Robotics, World Robotics 2025; industrial robot installations in 2024'],
-'SRC:NBS:2024':["Источник: Национальное бюро статистики Китая; выпуск промышленных роботов за 2024 год на предприятиях выше установленного порога",'Крыніца: Нацыянальнае бюро статыстыкі Кітая, вытворчасць прамысловых робатаў за 2024 год (прамысловыя прадпрыемствы вышэй за вызначаны парог)','Source: National Bureau of Statistics of China, 2024 industrial robot production (industrial enterprises above the designated size)'],
-'SRC:JARA:2024':["Источник: Японская ассоциация робототехники; выпуск промышленных роботов за 2024 год (члены и не члены ассоциации)",'Крыніца: Japan Robot Association, вытворчасць прамысловых робатаў за 2024 год (удзельнікі і неўдзельнікі асацыяцыі)','Source: Japan Robot Association, 2024 industrial robot production (members and non-members)'],
-'SRC:IFR:PRODUCTION:2024':["Источник: Международная федерация робототехники, World Robotics 2025; производство промышленных роботов в Германии за 2024 год",'Крыніца: IFR, World Robotics 2025, вытворчасць прамысловых робатаў у Германіі за 2024 год','Source: IFR, World Robotics 2025, 2024 industrial robot production in Germany'],
-'SRC:PORTS:CARGO:2024':["Источник: Министерство транспорта КНР; общий грузооборот морского порта за 2024 год",'Крыніца: Міністэрства транспарту КНР, агульны грузаабарот марскога порта за 2024 год','Source: Ministry of Transport of China, total seaport cargo throughput in 2024'],
+// The exact provenance is recorded in program-data-sources.md, not shown as explanatory copy.
+'SRC:IFR:INSTALL:2025':['','',''],
+'SRC:PORTS:CARGO:2024':['Источник','Крыніца','Source'],
 'SRC:ASEAN:2026':["Источник: Устав АСЕАН, редакция ноября 2026 года; 11 полноправных участников, включая Тимор-Лешти",'Крыніца: ASEAN Charter, рэдакцыя лістапада 2026 года; 11 паўнапраўных дзяржаў-удзельніц, уключаючы Усходні Тымор','Source: ASEAN Charter, November 2026 edition; 11 full member states, including Timor-Leste'],
 'SRC:SOMALILAND:2026':["Источник: МИД Израиля, заявление о признании от 26.12.2025; статус оспаривается Сомали и не признан большинством государств — членов ООН",'Крыніца: Міністэрства замежных спраў Ізраіля, заява аб прызнанні ад 26.12.2025; статус аспрэчваецца Самалі і не прызнаны большасцю дзяржаў — членаў ААН','Source: Israel Ministry of Foreign Affairs, recognition statement of 26 Dec 2025; status is disputed by Somalia and not recognised by most UN member states'],
 'SRC:SDG:2030':["Источники: Цели устойчивого развития ООН до 2030 года и Программа ООН по окружающей среде",'Крыніца: ААН, Мэты ўстойлівага развіцця да 2030 года і Праграма ААН па навакольным асяроддзі','Source: UN Sustainable Development Goals 2030 and UN Environment Programme'],
 'SRC:SDG:2035':["Источник: Стратегия Беларуси до 2035 года приведена по школьной программе; более поздний документ Минэкономики рассчитан до 2040 года.",'Стратэгія Беларусі да 2035 года прыведзена паводле вучэбнай праграмы; пазнейшы дакумент Мінэканомікі разлічаны да 2040 года.','The curriculum refers to the Belarus strategy through 2035; the Ministry of Economy has since published a strategy through 2040.'],
 'SRC:PORTS:2024':["Источники: Министерство транспорта КНР и Морская и портовая администрация Сингапура; контейнерооборот за 2024 год",'Крыніца: Міністэрства транспарту КНР і Марская і партовая адміністрацыя Сінгапура; кантэйнерны абарот за 2024 год','Source: Ministry of Transport of China and Maritime and Port Authority of Singapore; 2024 container throughput'],
 'SRC:ACI:2025':["Источник: Международный совет аэропортов, пассажиропоток за 2025 год",'Крыніца: Airports Council International, пасажырапаток за 2025 год','Source: Airports Council International, passenger traffic, 2025'],
-'SRC:UNTOUR:2024':["Источник: UN Tourism, международные туристические прибытия за 2024 год",'Крыніца: UN Tourism; міжнародныя турыстычныя прыбыцці за 2024 год','Source: UN Tourism; international tourist arrivals, 2024'],
+'SRC:UNTOUR:2024':['Источник','Крыніца','Source'],
 'SRC:GFCI:2026':["Источник: Global Financial Centres Index 40, сентябрь 2026 года",'Крыніца: Global Financial Centres Index 40, верасень 2026 года','Source: Global Financial Centres Index 40, September 2026'],
 'SRC:ITU:2026':["Источник: Международный союз электросвязи, ICT Development Index 2026",'Крыніца: International Telecommunication Union, ICT Development Index 2026','Source: International Telecommunication Union, ICT Development Index 2026'],
 'SRC:MEMBERSHIP':["Подсвечены только полноправные участники, без кандидатов и ассоциированных членов",'Склад паказаны толькі для паўнапраўных дзяржаў-удзельніц; кандыдаты і асацыяваныя ўдзельнікі не ўключаны','Only full member states are highlighted; candidates and associate members are excluded'],
@@ -460,7 +457,8 @@ const detail={
 };
 // Each metric belongs to one source/measure and one catalogue name, never to the name alone.
 const mot='https://xxgk.mot.gov.cn/2020/jigou/zhghs/202503/P020250326508512684765.pdf';
-const ifr='https://ifr.org/news/global-robot-demand-in-factories-doubles-over-10-years';
+const ifrSummary='https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf';
+const ifrRelease='https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally';
 const fao='https://www.fao.org/statistics/highlights-archive/highlights-detail/agricultural-production-statistics-2010-2024/en';
 const worldsteel='https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2026.pdf#page=10';
 const textile='https://www.unido.org/sites/default/files/unido-publications/2025-12/DPP-Report-V_1.6-lr.pdf#page=20';
@@ -474,7 +472,11 @@ const wto='https://www.wto.org/english/news_e/news25_e/stat_07oct25_e.pdf#page=3
 const aci='https://aci.aero/resources/busiest-airports-in-the-world/';
 const gfci='https://www.longfinance.net/programmes/financial-centre-futures/global-financial-centres-index/gfci-publications/the-global-financial-centres-index-40/';
 const itu='https://www.itu.int/itu-d/reports/statistics/IDI2026/';
-const tourism='https://wtr.untourism.int/destinations/';
+const tourism='https://mekongtourism.org/wp-content/uploads/2026/05/2026-international-tourism-highlights-2025-edition.pdf#page=16';
+const agePopulation='https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/EXCEL_FILES/2_Population/WPP2024_POP_F02_1_POPULATION_5-YEAR_AGE_GROUPS_BOTH_SEXES.xlsx';
+const slumPopulation='https://unstats.un.org/SDGAPI/v1/sdg/Series/Data?seriesCode=EN_LND_SLUM&areaCode=4&areaCode=148&areaCode=180&timePeriod=2022';
+const crudeProduction='https://www.eia.gov/todayinenergy/detail.php?id=67844';
+const portCargo='https://pdf.dfcfw.com/pdf/H2_AN202610221830808478_1.pdf#page=256';
 const irena='https://testing.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_DAT_RE_Statistics_2026.pdf#page=94';
 const vdw='https://vdw.de/wp-content/uploads/2026/06/VDW-Marktbericht-2025.pdf#page=42';
 const tepco='https://www.tepco.co.jp/en/corpinfo/illustrated/electricity-supply/nuclear-e.html';
@@ -486,6 +488,9 @@ const unctad='https://unctadstat.unctad.org/datacentre/dataviewer/US.ShipBuildin
 const refugees='https://www.unhcr.org/sites/default/files/docs/default/2026-11/mid-year-trends-report-2026.pdf#page=14';
 const pris='https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/IAEA_World_Nuclear_Reactors/FeatureServer/0';
 const measurements={
+ 'SRC:EIA:2024':{'США':[13.2,'crude',crudeProduction],'Россия':[9.9,'crude',crudeProduction],'Саудовская Аравия':[9.2,'crude',crudeProduction]},
+ 'SRC:UNHABITAT:SLUM:2022':{'Чад':[82,'slums',slumPopulation],'Демократическая Республика Конго':[67.9,'slums',slumPopulation],'Афганистан':[71.59,'slums',slumPopulation]},
+ 'SRC:WPP:2024':{'Ватикан':[49.65,'age60',agePopulation],'Япония':[35.91,'age60',agePopulation]},
  'SRC:UNMIG:UA-RU:2024':{'Украина — Россия':[2872612,'migrantStock','https://www.un.org/development/desa/pd/content/international-migrant-stock']},
  'SRC:PRIS:NET:2026':{'АЭС «Касивадзаки-Карива»':[7965,'netMW',pris],'АЭС «Тяньвань»':[7411,'netMW',pris],'АЭС «Брюс»':[6433,'netMW',pris]},
  'SRC:HYDRO:2025':{'ГЭС «Три ущелья»':[22500,'hydroMW',ctg],'ГЭС «Байхэтань»':[16000,'hydroMW',ctg],'ГЭС «Итайпу»':[14000,'hydroMW',ctg]},
@@ -513,7 +518,7 @@ const measurements={
  'SRC:WTO:EXPORT:2024':{'США':[1122,'serviceExport',wto],'Великобритания':[645,'serviceExport',wto],'Ирландия':[519,'serviceExport',wto]},
  'SRC:WTO:IMPORT:2024':{'США':[815,'serviceImport',wto],'Китай':[608,'serviceImport',wto],'Германия':[550,'serviceImport',wto]},
  'SRC:ACI:2025':{'Аэропорт Атланта':[106.3,'passengers',aci],'Аэропорт Дубай':[95.2,'passengers',aci],'Аэропорт Токио Ханэда':[91.7,'passengers',aci]},
- 'SRC:UNTOUR:2024':{'Франция':[102.2,'tourists',tourism+'france/'],'Испания':[93.8,'tourists',tourism+'spain/'],'США':[72.3,'tourists',tourism+'united-states/']},
+ 'SRC:UNTOUR:2024':{'Франция':[102,'tourists',tourism],'Испания':[93.759,'tourists',tourism],'США':[72.390,'tourists',tourism]},
  'SRC:GFCI:2026':{'Нью-Йорк':[1,'rank',gfci],'Лондон':[2,'rank',gfci],'Гонконг':[3,'rank',gfci]},
  'SRC:ITU:2026':{'Саудовская Аравия':[99.8,'index',itu],'ОАЭ':[98.8,'index',itu],'Эстония':[98.5,'index',itu]},
 
@@ -536,12 +541,12 @@ const measurements={
  'SRC:FAO:RICE:2024':{'Индия': [217.868, 'rice', fao], 'Китай': [207.53, 'rice', fao], 'Бангладеш': [60.57, 'rice', fao]},
  'SRC:FAO:MAIZE:2024':{'США': [377.633, 'harvest', fao], 'Китай': [294.92, 'harvest', fao], 'Бразилия': [114.953, 'harvest', fao]},
  'SRC:FAO:WHEAT:2024':{'Китай': [140.1, 'harvest', fao], 'Индия': [113.292, 'harvest', fao], 'Россия': [82.588, 'harvest', fao]},
- 'SRC:PORTS:CARGO:2024':{'Порт Нинбо-Чжоушань':[1377.09,'tonnes',mot],'Порт Таншань (Цаофэйдянь)':[862.16,'tonnes',mot],'Порт Шанхай':[789.59,'tonnes',mot]},
+ 'SRC:PORTS:CARGO:2024':{'Порт Нинбо-Чжоушань':[1377.09,'tonnes',portCargo],'Порт Таншань (Цаофэйдянь)':[862.16,'tonnes',portCargo],'Порт Шанхай':[861.33,'tonnes',portCargo]},
  'SRC:PORTS:2024':{'Порт Шанхай':[51.51,'teu',mot],'Порт Нинбо-Чжоушань':[39.30,'teu',mot],'Порт Сингапур':[41.12,'teu','https://www.mpa.gov.sg/media-centre/details/strong-growth-momentum-for-maritime-singapore']},
- 'SRC:IFR:2024':{'Китай':[295000,'install',ifr],'Япония':[44500,'install',ifr],'США':[34200,'install',ifr]},
- 'SRC:NBS:2024':{'Китай':[556369,'production','https://www.stats.gov.cn/english/PressRelease/202501/t20250124_1958448.html']},
- 'SRC:JARA:2024':{'Япония':[176215,'production','https://www.jara.jp/e/data/dl/year/IR_CY2024_e.pdf']},
- 'SRC:IFR:PRODUCTION:2024':{'Германия':[31200,'production','https://ifr.org/downloads/press_docs/2025-09-25-IFR_Pressemeldung_deutscher_Markt_-_deutsch.pdf']}
+ 'SRC:IFR:INSTALL:2025':{
+  'Китай':[354226,'install',ifrSummary+'#page=4'],'США':[38428,'install',ifrSummary+'#page=5'],
+  'Япония':[36219,'install',ifrRelease]
+ }
 };
 detail['SRC:FAO:WHEAT:2024']=detail['SRC:FAO:2024'];
 detail['SRC:FAO:MAIZE:2024']=detail['SRC:FAO:2024'];
@@ -589,7 +594,10 @@ const units={
  serviceExport:[['Экспорт коммерческих услуг','млрд долл. США'],['Экспарт камерцыйных паслуг','млрд дол. ЗША'],['Commercial services exports','billion USD']],
  serviceImport:[['Импорт коммерческих услуг','млрд долл. США'],['Імпарт камерцыйных паслуг','млрд дол. ЗША'],['Commercial services imports','billion USD']],
  passengers:[['Пассажиропоток','млн чел.'],['Пасажырапаток','млн чал.'],['Passenger traffic','million passengers']],
- tourists:[['Международные туристические прибытия','млн'],['Міжнародныя турыстычныя прыбыцці','млн'],['International tourist arrivals','million']],
+ tourists:[['Международные прибытия с ночёвкой','млн'],['Міжнародныя прыбыцці з начлегам','млн'],['International overnight arrivals','million']],
+ age60:[['Доля населения в возрасте 60+','%'],['Доля насельніцтва ва ўзросце ад 60 гадоў','%'],['Share of population aged 60+','%']],
+ slums:[['Доля городского населения, живущего в трущобах','%'],['Доля гарадскога насельніцтва, якое жыве ў трушчобах','%'],['Share of urban population living in slums','%']],
+ crude:[['Добыча сырой нефти с промысловым конденсатом','млн барр./сут.'],['Здабыча сырой нафты з прамысловым кандэнсатам','млн бар./сут.'],['Crude oil production including lease condensate','million barrels/day']],
  rank:[['Место в GFCI 40',''],['Месца ў GFCI 40',''],['GFCI 40 rank','']],
  index:[['Индекс развития ИКТ (данные за 2024 год)','из 100'],['Індэкс развіцця ІКТ (даныя за 2024 год)','са 100'],['ICT Development Index (2024 data)','out of 100']],
 
@@ -608,8 +616,7 @@ const units={
  herd:[['Поголовье','голов'],['Пагалоўе','галоў'],['Livestock population','head']],
  tonnes:[['Общий грузооборот','млн т'],['Агульны грузаабарот','млн т'],['Total cargo throughput','million tonnes']],
  teu:[['Контейнерооборот','млн TEU'],['Кантэйнерны абарот','млн TEU'],['Container throughput','million TEU']],
- install:[['Установлено промышленных роботов','ед.'],['Усталявана прамысловых робатаў','адз.'],['Industrial robot installations','units']],
- production:[['Выпущено промышленных роботов','ед.'],['Выпушчана прамысловых робатаў','адз.'],['Industrial robots produced','units']]
+ install:[['Новые установки промышленных роботов','ед.'],['Новыя ўстаноўкі прамысловых робатаў','адз.'],['New industrial robot installations','units']]
 };
 const ecoFacts={
  "Карьер Чукикамата": [
@@ -857,7 +864,7 @@ Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'mapMetric',{value:funct
  // Only raw counts need a multiplier. Other units (e.g. million tonnes
  // or GWh) already carry their own scale and must keep it.
  const locale=locales[lang]||locales.ru;
- const rawCount=['herd','install','production'].includes(card.unit);
+ const rawCount=['herd','install'].includes(card.unit);
  const rate=['ships','birth','death','natural','machineTools','fibre','index','growth','hunger'].includes(card.unit);
  const magnitude=Math.max(...values.map(Math.abs));
  const [divisor,prefix]=rawCount?([

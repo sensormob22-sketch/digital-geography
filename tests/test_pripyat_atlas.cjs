@@ -25,5 +25,5 @@ assert(html.includes('src="./belarus-pripyat-atlas.js"'));
 assert(fs.readFileSync('public/sw.js','utf8').includes("'globus/belarus-pripyat-atlas.js'"));
 assert(html.includes("const approvedProtectedOutline=osmOutline?.quality==='atlas'||osmOutline?.quality==='ramsar';"));
 assert(html.includes("if(approvedProtectedOutline&&osmOutline.source)"));
-assert(html.includes("factFootnote').textContent=province||approvedProtectedOutline?'':"));
+assert(html.includes("factFootnote').textContent='';"));
 console.log('Припятский: 130 unique vertices, Grade 9 selection, no non-Grade-9 override, local cache manifest OK');

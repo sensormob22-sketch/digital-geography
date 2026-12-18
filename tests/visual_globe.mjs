@@ -1,3 +1,4 @@
+import { auditArchipelagoLabels } from './visual_archipelago_labels.mjs';
 import { auditCountryMetricLabels } from './visual_country_metric_labels.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditClimateBelts } from './visual_climate_belts.mjs';
@@ -373,8 +374,8 @@ try{
 // Grade 10: BosWash is a required megalopolis in the settlement section.
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
- assert.equal(await page.locator('#groups button.place').count(),221,'Grade 10 must expose all 221 catalogue records');
- assert.equal(await page.locator('#groups details').count(),63,'Grade 10 must expose 63 thematic groups');
+ assert.equal(await page.locator('#groups button.place').count(),218,'Grade 10 must expose all 218 catalogue records');
+ assert.equal(await page.locator('#groups details').count(),62,'Grade 10 must expose 62 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
@@ -410,7 +411,9 @@ try{
  assert.equal(await page.locator('html').getAttribute('lang'),'ru','Grade 10 test must use Russian labels');
  await choose('Джакарта');
  assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
- assert.match(await page.locator('#factFootnote').innerText(),/World Urbanization Prospects 2025/);
+ assert(!await page.locator('#factFootnote').isVisible());
+ assert.equal(await page.locator('#factExtra a').textContent(),'Источник');
+ assert.match(await page.locator('#factExtra a').getAttribute('href'),/population\.un\.org/);
  await choose('Токио');
  assert.match(await page.locator('#factMeta').innerText(),/33[.,]413/);
  await choose('Дели');
@@ -454,7 +457,7 @@ try{
   const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
    stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
   assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
-  assert.equal(metrics.groups,grade===10?221:66,'Grade '+grade+' mobile catalogue count');
+  assert.equal(metrics.groups,grade===10?218:66,'Grade '+grade+' mobile catalogue count');
   await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
   const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
   await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});
@@ -508,6 +511,9 @@ try{
  assert(!await belarusTectonicToggle.isChecked());
  await belarusTectonicToggle.check();
  await page.locator('#belarusTectonicControls[data-active="true"]').waitFor({timeout:15000});
+ for(const [kind,color] of Object.entries({positive:'rgb(223, 57, 59)',negative:'rgb(38, 114, 207)',transition:'rgb(120, 129, 141)'}))
+  assert.equal(await page.locator('#belarusTectonicControls [data-tectonic-kind="'+kind+'"] .tectonic-dot').evaluate(el=>getComputedStyle(el).backgroundColor),color);
+
  await choose('Жлобінская седлавіна');
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
@@ -662,6 +668,7 @@ try{
  await auditRelease(browser,BASE,dir);
  await auditCountryMetricLabels(browser,BASE,dir);
  await auditPowerPlantMarkers(browser,BASE);
+ await auditArchipelagoLabels(browser,BASE);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));
