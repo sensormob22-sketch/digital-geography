@@ -62,7 +62,13 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
    });
    for(const [raw,quality,source] of areas){
     const name=await stage.evaluate((el,{raw,lang})=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(raw==='Браславские озёра (нацпарк)'?'Браславские озёра':raw,lang),{raw,lang});
-    const button=globe.locator('button.place.natural-contour').filter({has:globe.getByText(name,{exact:true})});
+    // The lake group and national park now intentionally share a localized title.
+    const allWithName=globe.locator('#groups button.place').filter({has:globe.getByText(name,{exact:true})});
+    if(raw==='Браславские озёра (нацпарк)'){
+     assert.equal(await allWithName.count(),2,'Preserve both the national park and the separate lake group');
+     assert.equal(await allWithName.locator('small').evaluateAll(nodes=>new Set(nodes.map(n=>n.textContent)).size),2,'The two objects retain different types');
+    }
+    const button=globe.locator('#groups details.group[data-id="6"] button.place.natural-contour').filter({has:globe.getByText(name,{exact:true})});
     assert.equal(await button.count(),1,'Missing or duplicate catalogue object: '+raw);
     const group=globe.locator('#groups details').filter({has:button});
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
