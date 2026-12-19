@@ -20,7 +20,22 @@ export async function auditBelarusProvinces(browser,base,only=null){
   const page=await context.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   try{
-   await context.addInitScript(locale=>localStorage.setItem('geo_site_lang',locale),lang);
+   await context.addInitScript(locale=>{
+    localStorage.setItem('geo_site_lang',locale);
+    const trace=[];
+    window.__provincePointerTrace=trace;
+    for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture']){
+     addEventListener(type,event=>{
+      const stage=document.getElementById('stage');
+      if(!stage)return;
+      const rect=stage.getBoundingClientRect();
+      trace.push({type,target:event.target.id,x:event.clientX-rect.left,y:event.clientY-rect.top,
+       width:rect.width,height:rect.height,zoom:stage.dataset.zoom,selected:stage.dataset.selectedProvince,
+       flight:stage.dataset.flight,frameScrollY:scrollY,parentScrollY:parent.scrollY});
+      if(trace.length>16)trace.shift();
+     },{capture:true,passive:true});
+    }
+   },lang);
    if(offline){
     await page.goto(base+'/');
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -107,7 +122,21 @@ export async function auditBelarusProvinces(browser,base,only=null){
     await globe.locator('#stage[data-selected-province=""]').waitFor();
     const gesture=globe.locator('#gesture'),pos={position:{x:candidate.x,y:candidate.y}};
     if(mobile)await gesture.tap(pos);else await gesture.click(pos);
-    await globe.locator('#stage[data-selected-province="'+code+'"]').waitFor();
+    try{
+     await globe.locator('#stage[data-selected-province="'+code+'"]').waitFor();
+    }catch(error){
+     const hit=await stage.evaluate((el,p)=>{
+      const doc=el.ownerDocument,v=doc.defaultView;
+      const rect=el.getBoundingClientRect(),target=doc.elementFromPoint(rect.left+p.x,rect.top+p.y);
+      return {candidateTarget:target?.id||target?.tagName||null,stage:rect.toJSON(),zoom:el.dataset.zoom,
+       fact:doc.getElementById('factPanel').hidden?null:doc.getElementById('factName').textContent,
+       selected:el.dataset.selectedProvince,flight:el.dataset.flight,viewport:v.visualViewport?.height,
+       pointerTrace:v.__provincePointerTrace};
+     },candidate).catch(e=>({captureError:String(e)}));
+     console.error('BELARUS_PROVINCE_TAP_FAILED',JSON.stringify({code,lang,width,offline,candidate,hit}));
+     await page.screenshot({path:path.join(evidenceDir,`failed-province-${code}-${lang}-${width}.png`),timeout:5000}).catch(()=>{});
+     throw error;
+    }
     assert.equal(await globe.locator('#factName').textContent(),provinceName,'Map click must open the selected province: '+code);
     console.log('BELARUS_PROVINCE_SELECTION_OK',code,lang,width,offline?'offline':'online');
    }
