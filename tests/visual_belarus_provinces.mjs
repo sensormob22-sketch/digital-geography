@@ -76,7 +76,13 @@ export async function auditBelarusProvinces(browser,base,only=null){
     assert(fields[2].length>55);
     assert.equal(await globe.locator('#selectedName').textContent(),provinceName);
     assert(await globe.locator('#selectedCoords').evaluate(node=>node.hidden),'A polygon is not presented as a fixed coordinate');
-    assert.equal(await globe.locator('#selected').evaluate(node=>getComputedStyle(node).zIndex),'8');
+    const stack=await globe.locator('#selected').evaluate(node=>{
+     const stage=node.closest('#stage');
+     return [node,stage.querySelector('.caption'),stage.querySelector('#mapMode')]
+      .map(layer=>Number(getComputedStyle(layer).zIndex));
+    });
+    assert.equal(stack[0],10,'Selected province card has the shared foreground z-index');
+    assert(stack.slice(1).every(z=>z>0&&stack[0]>z),'Selected province card stays above both map captions');
     await stage.evaluate(el=>new Promise(resolve=>el.ownerDocument.defaultView.requestAnimationFrame(resolve)));
 
     // Capture the actual physical province and open card, not the oblast map.
