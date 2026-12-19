@@ -39,7 +39,8 @@ export async function auditArchipelagoLabels(browser,base,{language=null,pacific
     await context.setOffline(true);
    }
    await page.goto(base+'/#nomenclature/7');
-   const globe=page.frameLocator('iframe#geographyGlobe'),stage=globe.locator('#stage');
+   const frameFor=grade=>page.frameLocator('iframe#geographyGlobe[src*="grade='+grade+'"]');
+   let globe=frameFor(7),stage=globe.locator('#stage');
    await globe.locator('#stage[data-archipelago-labels="[]"]').waitFor();
    assert(await globe.locator('#archipelagoIslandNames').evaluate(el=>el.hidden));
    async function pick(rawName,type=null){
@@ -98,7 +99,16 @@ export async function auditArchipelagoLabels(browser,base,{language=null,pacific
     await pick('Охотское море');
     await globe.locator('#stage[data-archipelago-labels="[]"]').waitFor();
     await page.goto(base+'/#nomenclature/8');
-    await page.locator('iframe#geographyGlobe[src*="grade=8"]').waitFor();
+    // Reacting to the iframe's src alone can still evaluate against the old
+    // document or a new document whose translation script has not run yet.
+    await page.waitForFunction(()=>{
+     const frame=document.querySelector('iframe#geographyGlobe');
+     const doc=frame?.contentDocument;
+     return !!doc && new URL(doc.URL).searchParams.get('grade')==='8'
+      && typeof frame.contentWindow.GLOBE_TRANSLATIONS?.name==='function'
+      && !!doc.getElementById('search');
+    });
+    globe=frameFor(8);stage=globe.locator('#stage');
     await pick('Новая Зеландия','country');
     await globe.locator('#stage[data-archipelago-labels="[]"]').waitFor();
    }
