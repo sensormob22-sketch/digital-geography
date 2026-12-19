@@ -82,9 +82,10 @@ export async function auditMicroplateCaptions(browser,base,out){
    assert.deepEqual([...new Set(checked.seen.map(v=>v.lod))],['0','1','2']);
    assert(checked.seen.every(v=>v.n===5&&v.micro.length===0),JSON.stringify(checked.seen.filter(v=>v.n!==5||v.micro.length)));
    assert(checked.pixelsOn>checked.pixelsOff+20,JSON.stringify({on:checked.pixelsOn,off:checked.pixelsOff}));
-   assert(checked.major>0&&checked.unchangedControl,'Major labels and actual layer options must remain');
+   assert.equal(checked.major,0,'With no selected object the renderer must not paint background plate names');
+   assert(checked.unchangedControl,'The layer control must remain intact');
    assert.deepEqual(errors,[]);
-   console.log('MICROPLATE_CAPTIONS_BROWSER',lang,width,offline?'offline':'online','42 views; boundaries visible; major labels retained');
+   console.log('MICROPLATE_CAPTIONS_BROWSER',lang,width,offline?'offline':'online','42 views; boundaries visible; only the selected plate is labelled');
   }finally{await context.close();}
  }
 }
