@@ -76,6 +76,9 @@ try{
  assert.equal(await loc('#mapMode').textContent(),'Физический глобус');
  await loc('#stage[data-geoeco-geometry=marker]').waitFor({state:'attached'});
  await loc('#factClose').click();
+ await loc('#factPanel').waitFor({state:'hidden'});
+ // Clearing the Canvas publishes marker state on the next animation frame.
+ await loc('#stage[data-catalog-pins="[]"][data-geoeco-geometry=""]').waitFor({state:'attached'});
  assert.deepEqual(await markerNames(),[]);
  assert.equal(await loc('#mapMode').textContent(),'Политический глобус');
  assert.deepEqual(errors,[]);
