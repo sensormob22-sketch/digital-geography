@@ -201,16 +201,6 @@ const source=`
 Дельта Жемчужной реки (Гуандун)|Дэльта Жамчужнай ракі (Гуандун)|Pearl River Delta (Guangdong)
 Сан-Рио|Сан-Рыу|San-Rio
 Карьер Чукикамата|Кар’ер Чукікамата|Chuquicamata Mine
-Исландская вулканическая зона|Ісландская вулканічная зона|Icelandic volcanic zone
-Гималайский горный пояс|Гімалайскі горны пояс|Himalayan mountain belt
-Эль-Ниньо — экваториальная часть Тихого океана|Эль-Ніньё — экватарыяльная частка Ціхага акіяна|El Niño — equatorial Pacific
-Остров Борнео|Востраў Барнэа|Borneo Island
-Бассейн реки Конго|Басейн ракі Конга|Congo River Basin
-Экосистема Серенгети|Экасістэма Серэнгеці|Serengeti ecosystem
-Мадагаскарские экосистемы|Мадагаскарскія экасістэмы|Madagascar ecosystems
-Сахель — опустынивание и деградация земель|Сахель — апустыньванне і дэградацыя зямель|Sahel — desertification and land degradation
-Амазония — обезлесение и изменение землепользования|Амазонія — высечка лясоў і змяненне землекарыстання|Amazonia — deforestation and land-use change
-Центральная Азия — деградация почв|Цэнтральная Азія — дэградацыя глеб|Central Asia — soil degradation
 Аральское море|Аральскае мора|Aral Sea
 Кузнецкий угольный бассейн|Кузнецкі вугальны басейн|Kuznetsk Coal Basin
 Рурский промышленный район|Рурскі прамысловы раён|Ruhr Industrial Region
@@ -526,9 +516,6 @@ const groupEn=`
 Мегалополисы — Азия|Megalopolises — Asia
 Мегалополисы — Латинская Америка|Megalopolises — Latin America
 Геоэкологические проблемы литосферы|Geoecological problems of the lithosphere
-Геоэкологические изменения литосферы|Geoecological changes in the lithosphere
-Геоэкологические изменения гидросферы|Geoecological changes in the hydrosphere
-Геоэкологические изменения биосферы|Geoecological changes in the biosphere
 Атмосфера и климат|Atmosphere and climate
 Воды и биосфера|Water and biosphere
 Социально-экономические проблемы|Socioeconomic problems
@@ -555,7 +542,6 @@ const groupEn=`
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
-Геоэкологический объект|Геаэкалагічны аб’ект|Geoecological feature
 Заказник|Заказнік|Nature reserve
 Месторождение нефти|Радовішча нафты|Oil field
 Месторождение калийных солей|Радовішча калійных солей|Potash deposit

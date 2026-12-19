@@ -23,7 +23,7 @@ try{
     await page.goto(app.base+'/');
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     assert(await page.evaluate(async()=>Boolean(await caches.match(new URL('/globus/grade11-geoeco-areas.js',location.origin)))));
-    assert(await page.evaluate(async()=>Boolean(await caches.match(new URL('/globus/translations.js',location.origin)))));
+    assert(await page.evaluate(async()=>Boolean(await caches.match(new URL('/globus/program-nomenclature.js',location.origin)))));
     await ctx.setOffline(true);
    }
    await page.goto(app.base+'/#nomenclature/11',{waitUntil:'domcontentloaded'});
