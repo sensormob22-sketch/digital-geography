@@ -64,9 +64,13 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
        if(data[j]===target[0]&&data[j+1]===target[1]&&data[j+2]===target[2])bolt++;
        if(data[j]===255&&data[j+1]===255&&data[j+2]===255)white++;
       }
-      return {bolt,white,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};
+      const rect=el.getBoundingClientRect(),css=getComputedStyle(el);
+      return {bolt,white,width:rect.width,height:rect.height,cssWidth:css.width,cssHeight:css.height};
      },rgb[i]);
-     assert(icon.bolt>24&&icon.white>250&&icon.width===22&&icon.height===22,JSON.stringify(icon));
+     assert(icon.bolt>24&&icon.white>250,JSON.stringify(icon));
+     assert.deepEqual([icon.cssWidth,icon.cssHeight],['22px','22px'],JSON.stringify(icon));
+     // DOMRect uses floating-point coordinates; allow one Chromium layout unit.
+     assert([icon.width,icon.height].every(size=>Math.abs(size-22)<=1/64),JSON.stringify(icon));
     }
     await legend.locator(':scope > summary').click();
    }
