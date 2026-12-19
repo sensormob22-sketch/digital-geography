@@ -15,12 +15,12 @@ export async function auditDependentTerritories(browser,base){
    localStorage.setItem('geo_site_lang',lang);
    window.__markerText=[];
    const fill=CanvasRenderingContext2D.prototype.fillText;
-   CanvasRenderingContext2D.prototype.fillText=function(text,...args){
-    if(this.canvas.id==='points'&&String(text).includes(' (')){
-     window.__markerText.push(text);
-     if(window.__markerText.length>120)window.__markerText.shift();
+   CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...args){
+    if(this.canvas.id==='points'&&args.length===1){
+     window.__markerText.push({text:String(text),x,y});
+     if(window.__markerText.length>240)window.__markerText.shift();
     }
-    return fill.call(this,text,...args);
+    return fill.call(this,text,x,y,...args);
    };
   },lang);
   const p=await c.newPage(),errors=[];
@@ -52,14 +52,28 @@ export async function auditDependentTerritories(browser,base){
    assert.equal(await b.count(),1,lang+' '+full);
    const group=b.locator('xpath=ancestor::details').first();
    if(await group.getAttribute('open')===null)await group.locator('summary').click();
+   await stage.evaluate(el=>el.ownerDocument.defaultView.__markerText.length=0);
    await b.click();
    assert.equal(await globe.locator('#factName').textContent(),full);
    assert.equal(await globe.locator('#factExtra a').count(),0);
    if(i>=5)assert.match(await globe.locator('#factDescription').textContent(),/суверенитета|суверэнітэту|sovereignty/);
    // With the mobile catalogue below the globe, scroll back to inspect the map.
    await stage.scrollIntoViewIfNeeded();
-   await globe.locator('#stage[data-marker-label='+JSON.stringify(full)+']').waitFor({timeout:60000});
-   assert(await stage.evaluate((el,full)=>el.ownerDocument.defaultView.__markerText.includes(full),full),'Canvas rendered the full text '+full);
+   await globe.locator('#stage[data-flight="done"][data-marker-label='+JSON.stringify(full)+']').waitFor({timeout:60000});
+   // The renderer may wrap long territory names. Match actual consecutive canvas
+   // lines at the same left edge, not just the marker's unwrapped data attribute.
+   assert(await stage.evaluate((el,full)=>{
+    const rows=el.ownerDocument.defaultView.__markerText;
+    return rows.some((first,i)=>{
+     let text=first.text;
+     for(let j=i+1;text!==full&&full.startsWith(text+' ')&&j<rows.length;j++){
+      const row=rows[j],prev=rows[j-1];
+      if(row.x!==first.x||Math.abs(row.y-prev.y-17)>0.01)break;
+      text+=' '+row.text;
+     }
+     return text===full;
+    });
+   },full),'Canvas rendered the full text '+full);
   }
   await go(7);
   const island={ru:'Остров Гренландия',be:'Востраў Грэнландыя',en:'Greenland'}[lang];
