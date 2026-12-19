@@ -17,13 +17,16 @@
 #grade8MapFlag{position:absolute;z-index:3;pointer-events:none;width:28px;height:21px;transform:translate(-50%,-50%);border-radius:3px;box-shadow:0 0 0 1px #082642,0 1px 5px #082642b0}
 #points,#focusLayer{pointer-events:none}.eco-symbol{background:#15324b;font-weight:800;text-align:center;line-height:12px}
 .gesture{position:absolute;inset:0;touch-action:none;cursor:grab}.gesture:active{cursor:grabbing}
-.caption{position:absolute;left:19px;top:16px;color:#e1f4ff;pointer-events:none}.caption strong{display:block;font-size:13px;font-weight:900;letter-spacing:.06em}.caption span{display:block;color:#b7d4e7;font-size:11px;margin-top:3px}
+/* The explanatory HUD must cover map geometry and its DOM/canvas labels.
+   Keep the selected-object panel above it and let map gestures pass through. */
+.caption,.map-mode{z-index:9;pointer-events:none}
+.caption{position:absolute;left:15px;top:12px;padding:4px 6px;border-radius:7px;background:#102d48;color:#e1f4ff}.caption strong{display:block;font-size:13px;font-weight:900;letter-spacing:.06em}.caption span{display:block;color:#b7d4e7;font-size:11px;margin-top:3px}
 .zoom{position:absolute;top:14px;right:14px;display:grid;gap:7px;z-index:6}
-.map-mode{position:absolute;top:67px;left:18px;padding:6px 10px;border-radius:8px;background:#102d48de;color:#e0f3ff;font-size:11px;font-weight:800;pointer-events:none}
+.map-mode{position:absolute;top:67px;left:18px;padding:6px 10px;border-radius:8px;background:#102d48;color:#e0f3ff;font-size:11px;font-weight:800}
 .map-legend{position:absolute;right:14px;top:166px;bottom:auto;max-width:240px;background:#0d2944e6;color:#ecfaff;border:1px solid #82c5d455;border-radius:11px;padding:9px 10px;font-size:10px;line-height:1.35;pointer-events:none}
 .map-legend-title{font-weight:800;margin-bottom:5px}.map-legend-scale{display:flex;height:9px;overflow:hidden;border-radius:6px;margin:3px 0}.map-legend-scale b{flex:1}.map-legend-axis{display:flex;justify-content:space-between;font-size:9px;opacity:.85;gap:8px}.map-legend-note{display:block;opacity:.8;margin-top:4px}
-@media(max-width:570px){.map-mode{top:46px;left:10px;font-size:9px;padding:4px 7px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
-.selected{position:absolute;bottom:16px;left:16px;right:16px;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:450px;z-index:8;pointer-events:none;box-shadow:0 14px 25px #0003}
+@media(max-width:570px){.map-mode{top:57px;left:10px;font-size:9px;padding:4px 7px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
+.selected{position:absolute;bottom:16px;left:16px;right:16px;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:450px;z-index:10;pointer-events:none;box-shadow:0 14px 25px #0003}
 .selected[hidden],#selectedCoords[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0;overflow-wrap:anywhere}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}.selected{max-width:540px}.hint.up{bottom:195px}
 .hint{position:absolute;left:17px;bottom:15px;color:#bbd4e8;font-size:10px;pointer-events:none}.hint.up{bottom:129px}
 .status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#122f4be8;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center}
@@ -47,7 +50,7 @@
 @media(max-width:970px){.layout{grid-template-columns:1fr}.stage{min-height:500px}.panel{max-height:600px}}
 @media(max-width:570px){.top{padding:12px;gap:10px}.top h1{font-size:21px}.head-right{gap:5px}.go-site{padding:8px 10px}.grades{padding:9px}.grade-buttons{width:100%;gap:4px}.grade{flex:1;padding:9px 7px}.source{width:100%;text-align:center}.layout{padding:9px;gap:9px}
 .stage{height:400px;min-height:0;border-radius:17px}.zoom{top:10px;right:9px}.zoom button{width:37px;height:37px}
-.caption{top:12px;left:12px}.caption span{display:none}.hint{left:12px}.selected{left:9px;right:9px;bottom:9px;padding:10px 12px}.selected strong{font-size:16px}.selected small,.selected span{font-size:10px}
+.caption{top:8px;left:8px}.hint{left:12px}.selected{left:9px;right:9px;bottom:9px;padding:10px 12px}.selected strong{font-size:16px}.selected small,.selected span{font-size:10px}
 .panel{border-radius:17px;max-height:525px}}
 
 .sidebar-content{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;height:var(--globe-h);overflow:hidden}
