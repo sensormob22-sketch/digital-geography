@@ -67,18 +67,17 @@ function decode(payload,geo){
 function controls(root,getState,redraw,onGeometry){
  if(!root)return null;
  const doc=root.ownerDocument,geo=window.GlobeGeodesy;
- const label=doc.createElement('label'),input=doc.createElement('input'),title=doc.createElement('strong');
- input.type='checkbox';input.id='belarusProvincesToggle';label.className='legend-row';label.append(input,title);
+ const title=doc.createElement('strong');
  const key=doc.createElement('div'),note=doc.createElement('p');
  key.className='province-key';note.className='map-legend-note';note.setAttribute('role','status');
- let enabled=false,wording,shapes=new Map(),status='idle';
- const active=()=>{const {grade,mode}=getState();return enabled&&visible(grade,mode);};
+ let wording,shapes=new Map(),status='idle';
+ const active=()=>{const {grade,mode,selected}=getState();return Boolean(selected)&&visible(grade,mode);};
  function sync(){
   const {grade,mode,lang}=getState(),words=text(lang);
-  root.hidden=!visible(grade,mode);
+  root.hidden=!active();
   if(root.hidden)root.replaceChildren();
   else{
-   if(!root.childNodes.length)root.append(label,key,note);
+   if(!root.childNodes.length)root.append(title,key,note);
    if(wording!==lang){
     wording=lang;title.textContent=words.group;
     key.replaceChildren(...ids.map(id=>{
@@ -87,9 +86,8 @@ function controls(root,getState,redraw,onGeometry){
      dot.setAttribute('aria-hidden','true');caption.textContent=localized(get(id)?.names,lang);row.append(dot,caption);return row;
     }));
    }
-   input.checked=enabled;
-   key.hidden=!enabled||status!=='ready';
-   note.hidden=!enabled||status==='ready';
+   key.hidden=status!=='ready';
+   note.hidden=status==='ready';
    note.textContent=status==='error'?words.failed:words.loading;
   }
   root.dataset.active=String(active());
@@ -101,8 +99,7 @@ function controls(root,getState,redraw,onGeometry){
     .catch(()=>{status='error';sync();redraw();});
   }
  }
- input.addEventListener('change',()=>{enabled=input.checked;sync();redraw();});
- function select(){enabled=true;sync();redraw();}
+ function select(){sync();redraw();}
  function focus(id,w,h){
   const bounds=shapes.get(id)?.bounds;
   if(!bounds||!w||!h)return null;
@@ -122,7 +119,7 @@ function controls(root,getState,redraw,onGeometry){
   for(const [id,r] of ordered){
    const current=id===selected;
    ctx.beginPath();path(r.sphere);
-   ctx.fillStyle=palette[id];ctx.globalAlpha=current ? .34 : .17;ctx.fill('evenodd');
+   ctx.fillStyle=palette[id];ctx.globalAlpha=current ? .34 : .075;ctx.fill('evenodd');
    ctx.globalAlpha=current?1:.72;ctx.strokeStyle='#20354b';ctx.lineWidth=current?4:2.5;ctx.stroke();
    ctx.strokeStyle=palette[id];ctx.lineWidth=current?2.45:1.35;ctx.stroke();
   }

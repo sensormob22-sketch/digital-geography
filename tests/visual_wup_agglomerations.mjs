@@ -52,9 +52,9 @@ try{
      const geom=window.GLOBE_GRADE10_URBAN_OUTLINES[name];
      const bounds=el.getBoundingClientRect();
      const fit=window.GLOBE_WATER_FOCUS.focusFor({lat,lon,rawName:name},{get:()=>geom},null,null,bounds.width,bounds.height);
-     return {count,occupy:Math.max((xmax-xmin)/w,(ymax-ymin)/h),inset:xmin>2&&ymin>2&&xmax<w-3&&ymax<h-3,zoom:+el.dataset.zoom,target:fit.zoom};
+     return {count,occupy:Math.max((xmax-xmin)/w,(ymax-ymin)/h),inset:xmin>2&&ymin>2&&xmax<w-3&&ymax<h-3,zoom:+el.dataset.zoom,target:Math.max(.55,fit.zoom*.82)};
     },[name,lat,lon]);
-    assert(draw.count>200&&draw.inset&&draw.occupy>.60&&draw.occupy<.88,JSON.stringify(draw));
+    assert(draw.count>200&&draw.inset&&draw.occupy>.49&&draw.occupy<.74,JSON.stringify(draw));
     assert(Math.abs(draw.zoom-draw.target)<.002,JSON.stringify(draw));
     await page.locator('#factClose').click();
     await page.locator('#stage[data-agglomeration-outline=""]').waitFor();

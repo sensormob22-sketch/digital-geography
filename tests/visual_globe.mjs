@@ -69,7 +69,8 @@ try{
  async function open(url){
   const response=await page.goto(BASE+url,{waitUntil:'domcontentloaded',timeout:30000});
   assert(response?.ok(),'Failed to open '+url);
-  await page.waitForSelector('#groups .place',{timeout:15000});
+  await page.waitForSelector('#groups .place',{state:'attached',timeout:15000});
+  assert.equal(await page.locator('#groups details[open]').count(),0,'Catalogue starts collapsed');
   await page.waitForFunction(()=>document.getElementById('status').hidden,{timeout:20000});
   await page.waitForFunction(()=>document.documentElement.dataset.geodata==='50m',{timeout:20000});
  }
@@ -145,15 +146,15 @@ try{
  await climatePanel.waitFor({state:'visible'});
  assert.equal(await climatePanel.evaluate(el=>el.open),false,'Climate belts disclosure should start closed');
  await climatePanel.locator('summary').click();
- const climateToggle=page.locator('#climateBeltsToggle');
- assert(!await climateToggle.isChecked(),'Climate belts should start off');
- await climateToggle.check();
+ const control=page.locator('#climateBeltsControls');
+ assert.equal(await control.getAttribute('data-active'),'false','Opening the list alone must not enable the layer');
+ assert.equal(await control.locator('input[type=checkbox]').count(),0);
+ await climatePanel.locator('button[data-climate-belt="1"]').click();
  await page.locator('#climateBeltsControls[data-active="true"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#climateBeltsKey .legend-row').count(),7);
- await climateToggle.uncheck();
+ await page.locator('#factClose').click();
  await page.locator('#climateBeltsControls[data-active="false"]').waitFor();
- assert.equal(await climatePanel.locator('button[data-climate-belt]').count(),13,'The catalogue must keep all belt choices available when the overlay is off');
- assert(await climatePanel.locator('button[data-climate-belt="1"]').isVisible(),'A belt must remain directly selectable');
+ assert.equal(await climatePanel.locator('button[data-climate-belt]').count(),13,'All belt choices remain available with the overlay off');
  await open('/globus/index.html?grade=8&lang=ru');
  assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
  assert.equal(await page.locator('#groups button.place').count(),161);
@@ -161,7 +162,8 @@ try{
  assert.equal(await page.locator('#groups button.place').count(),41);
  await choose('Аргентина');
  await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').waitFor({timeout:15000});
- await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.grade8Labels).includes('Буэнос-Айрес'));
+ assert.equal(await page.locator('#stage').getAttribute('data-grade8-labels'),'[]');
+ assert.match(await page.locator('#stage').getAttribute('data-marker-label'),/^Аргентина/);
  await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').click();
  await page.locator('#factName').filter({hasText:'Буэнос-Айрес'}).waitFor({timeout:15000});
  assert.equal(await page.locator('#factMeta').getByText('Население городской зоны',{exact:true}).count(),0);
@@ -449,7 +451,7 @@ try{
  assert.equal(await page.locator('#groups details').count(),17,'Grade 11 must expose 17 thematic groups');
  await choose('Аральское море');
  assert.match(await page.locator('#factMeta').innerText(),/Геоэкологический объект/);
- assert.equal(await page.locator('#mapMode').innerText(),'Политический глобус');
+ assert.equal(await page.locator('#mapMode').innerText(),'Физический глобус');
  const grade11Desktop=path.join(dir,'grade11_geoecology_desktop_ru.jpg');
  await page.screenshot({path:grade11Desktop,type:'jpeg',quality:72,fullPage:true});
  emit('grade11_geoecology_desktop_ru',grade11Desktop);
@@ -505,20 +507,15 @@ try{
  assert.equal(await page.locator('#tectonicControls input').count(),0);
  assert.equal(await page.locator('#groups button.place').count(),77,'Grade 9 must retain 71 base objects, add the Podlasie–Brest Depression, and show five provinces');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
- for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
- const waterLayer=page.locator('#byLayer-water');
- await waterLayer.uncheck();
- assert(!(await waterLayer.isChecked())&&await page.locator('#byLayer-relief').isChecked());
- await waterLayer.check();
- if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
- const belarusTectonicToggle=page.locator('#belarusTectonicToggle');
- assert(!await belarusTectonicToggle.isChecked());
- await belarusTectonicToggle.check();
+ assert.equal(await page.locator('#legendPanel input[type=checkbox]').count(),0);
+ assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-relief'),'true');
+ assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-water'),'false');
+ assert.equal(await page.locator('#belarusTectonicControls').getAttribute('data-active'),'false');
+ await choose('Жлобінская седлавіна');
  await page.locator('#belarusTectonicControls[data-active="true"]').waitFor({timeout:15000});
  for(const [kind,color] of Object.entries({positive:'rgb(223, 57, 59)',negative:'rgb(38, 114, 207)',transition:'rgb(120, 129, 141)'}))
   assert.equal(await page.locator('#belarusTectonicControls [data-tectonic-kind="'+kind+'"] .tectonic-dot').evaluate(el=>getComputedStyle(el).backgroundColor),color);
 
- await choose('Жлобінская седлавіна');
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
  await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({timeout:15000});
@@ -529,8 +526,7 @@ try{
  assert.match(await page.locator('#factExtra a').getAttribute('href'),/commons[.]wikimedia[.]org/);
 
  await page.locator('#factClose').click();
- await belarusTectonicToggle.uncheck();
- await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
+ await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000,state:'attached'});
  await page.locator('#stage[data-belarus-tectonic-outlines="0"]').waitFor({timeout:15000});
  await choose('Прыпяцкі');
  assert.equal(await page.locator('#groups button.place.active.natural-contour').count(),1);
@@ -542,13 +538,10 @@ try{
  emit('pripyatsky_atlas_grade9_be',parkImage);
  await page.locator('#factClose').click();
  // Mineral legend is independent of tectonics and reuses the four offline SVGs.
- const depositsToggle=page.locator('#belarusDepositsToggle');
- await depositsToggle.check();
- await page.locator('#belarusDepositsFilter').selectOption('potash');
- await page.locator('#belarusDepositAreasToggle').check();
+ assert.equal(await page.locator('#belarusDepositsControls input').count(),0);
+ await choose('Старобінскае');
  await page.locator('#stage[data-belarus-deposit-areas="1"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#belarusDepositsControls .deposit-key img').count(),4);
- await choose('Старобінскае');
  const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
  assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
  assert(minerals.every(row=>row[1]==='potash'),'Non-potash markers must not appear through the filter');
@@ -557,7 +550,6 @@ try{
  assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/42[\s ]720,9/);
  assert.match(await page.locator('[data-deposit-fact="reserves"]').innerText(),/не апублікаваны/);
  await page.locator('#factClose').click();
- await depositsToggle.uncheck();
  await page.locator('#stage[data-belarus-deposit-areas="0"]').waitFor({timeout:15000});
  // Verified named river routes should highlight their full source courses.
  for(const raw of ['Днепр','Березина','Неман','Западный Буг']){

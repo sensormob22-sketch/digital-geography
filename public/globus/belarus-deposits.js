@@ -49,40 +49,29 @@ function decodeAreas(payload,geo){
  return rows;
 }
 function controls(root,getState,redraw,localName){
- let enabled=false,kind=kinds[0],langKey='',areaEnabled=false,requested=false,areaData=new Map();
+ let langKey='',requested=false,areaData=new Map();
  const geo=window.GlobeGeodesy;
  const svg={};
  const el=(name,cls)=>{const a=document.createElement(name);if(cls)a.className=cls;return a;};
- const toggle=el('input');toggle.type='checkbox';toggle.id='belarusDepositsToggle';
- const title=el('strong'),check=el('label','legend-row');check.append(toggle,title);
- const options=el('div','deposit-options'),filterLabel=el('label','deposit-filter'),filterName=el('span'),filter=el('select');
- filter.id='belarusDepositsFilter';filterLabel.append(filterName,filter);
- const key=el('div','deposit-key');
- const areaCheck=el('input');areaCheck.type='checkbox';areaCheck.id='belarusDepositAreasToggle';
- const areaLabel=el('label','legend-row'),areaTitle=el('span');
- areaLabel.append(areaCheck,areaTitle);options.append(filterLabel,key,areaLabel);
+ const title=el('strong'),key=el('div','deposit-key');
  const selection=()=>focus(getState().depositName);
- const active=()=>{const {grade,mode}=getState();return inView(grade,mode)&&(enabled||Boolean(selection()));};
- const shownKind=()=>selection()?.kind||kind;
+ const active=()=>{const {grade,mode}=getState();return inView(grade,mode)&&Boolean(selection());};
+ const shownKind=()=>selection()?.kind||null;
  function sync(){
   const {grade,mode,lang}=getState();const d=text(lang);
-  root.hidden=!inView(grade,mode);
+  root.hidden=!active();root.dataset.active=String(active());
   if(root.hidden){root.replaceChildren();return;}
-  if(!root.childNodes.length)root.append(check,options);
+  if(!root.childNodes.length)root.append(title,key);
   if(langKey!==lang){
-   langKey=lang;title.textContent=d.title;filterName.textContent=d.filter;
-   const a=areaText[lang]||areaText.ru;areaTitle.textContent=a.toggle;
-   filter.replaceChildren(...kinds.map(k=>{const option=el('option');option.value=k;option.textContent=d[k];return option;}));
+   langKey=lang;title.textContent=d.title;
    key.replaceChildren(...kinds.map(k=>{
     const row=el('div','legend-row'),image=el('img'),label=el('span');row.dataset.mineralKey=k;
     image.src=files[k];image.alt='';image.width=image.height=23;label.textContent=d[k];
     row.append(image,label);return row;
    }));
   }
-   const current=selection(),show=active();
-  toggle.checked=show;toggle.disabled=Boolean(current);
-  filter.value=shownKind();filter.disabled=Boolean(current);options.hidden=!show;
-  areaCheck.checked=areaEnabled;
+  const show=active();
+  for(const row of key.children)row.hidden=row.dataset.mineralKey!==shownKind();
   if(show&&geo&&!requested){
    requested=true;
    fetch('./belarus-deposit-areas.json').then(r=>{if(!r.ok)throw Error('Mineral register '+r.status);return r.json();})
@@ -93,11 +82,8 @@ function controls(root,getState,redraw,localName){
    const img=new Image();img.onload=redraw;img.src=files[k];svg[k]=img;
   }
  }
- toggle.addEventListener('change',()=>{enabled=toggle.checked;sync();redraw();});
- filter.addEventListener('change',()=>{kind=filter.value;sync();redraw();});
- areaCheck.addEventListener('change',()=>{areaEnabled=areaCheck.checked;sync();redraw();});
  function areas(ctx,w,h,zoom,lon,lat){
-  if(!active()||!areaEnabled||!areaData.size||!geo)return 0;
+  if(!active()||!areaData.size||!geo)return 0;
   const p=geo.geoOrthographic().translate([w/2,h/2]).scale(Math.min(w,h)*.445*zoom)
    .rotate([-lon*180/Math.PI,-lat*180/Math.PI]).clipAngle(90).precision(.5);
   const path=geo.geoPath(p,ctx);
@@ -126,6 +112,7 @@ function controls(root,getState,redraw,localName){
    ctx.drawImage(svg[o.kind],p.x-size/2,p.y-size/2,size,size);
   }
   for(const [name,o,p] of candidates){
+   if(name!==selected){placed.push([name,o.kind,false]);continue;}
    const label=localName(name,lang),width=Math.min(w-16,ctx.measureText(label).width+14);
    let shown=false;
    for(const [dx,dy] of [[0,-37],[0,17],[12,-37],[-20,17],[38,-37],[-38,-37],[0,-58],[0,38]]){

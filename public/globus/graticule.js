@@ -143,12 +143,15 @@
     language=lang;title.textContent=locale(lang).title;
     list.replaceChildren(...entries.map(entry=>{
      const li=document.createElement('li'),button=document.createElement('button');
-     button.type='button';button.dataset.graticuleId=entry.id;button.textContent=label(entry,lang);
+     button.type='button';button.dataset.graticuleId=entry.id;button.className='place';
+     const dot=document.createElement('span'),text=document.createElement('span'),name=document.createElement('strong'),kind=document.createElement('small');
+     dot.className='dot';name.textContent=label(entry,lang);kind.textContent=type(entry,lang);
+     text.append(name,kind);button.append(dot,text);
      li.append(button);return li;
     }));
    }
    for(const button of list.querySelectorAll('button')){
-    button.setAttribute('aria-pressed',String(selected===button.dataset.graticuleId));
+    const active=selected===button.dataset.graticuleId;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
    }
   }
   list.addEventListener('click',event=>{

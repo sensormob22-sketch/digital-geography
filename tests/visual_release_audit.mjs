@@ -106,8 +106,8 @@ export async function auditRelease(browser,base,dir){
    await close();
    await ready(9);
    await page.locator('html[data-protected-contours="7"]').waitFor({state:'attached'});
-   for(const [name,id] of [['Беловежская пуща',4096466],['Браславские озёра (нацпарк)',4520555]]){
-    await pick(name);
+   for(const [name,id] of [['Беловежская пуща',4096466],['Браславские озёра',4520555]]){
+    await pick(name,6);
     assert.equal(await section('factExtra').locator('a').getAttribute('href'),'https://www.openstreetmap.org/relation/'+id);
     assert(!await section('factFootnote').isVisible());
     assert(await page.locator('#groups .place.active.has-contour').count());
@@ -120,11 +120,10 @@ export async function auditRelease(browser,base,dir){
    if(captures.has(label)){
     const controls=section('legendPanel');
     if(await controls.getAttribute('open')===null)await controls.locator('summary').click();
-    await section('belarusTectonicToggle').check();
+    assert.equal(await controls.locator('input[type=checkbox]').count(),0);
+    await pick('Жлобинская седловина');
     await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({state:'attached'});
-    await section('belarusTectonicToggle').uncheck();
-    await section('belarusDepositsToggle').check();
-    await section('belarusDepositsFilter').selectOption('potash');
+    await close();
     await pick('Старобинское');
     assert(await section('belarusDepositsControls').locator('.deposit-key img').count()===4);
     assert.match(await page.locator('[data-deposit-fact="output"]').textContent(),/42[\s,\u00a0\u202f]?720[,.]9/);
@@ -140,7 +139,7 @@ export async function auditRelease(browser,base,dir){
     await context.setOffline(true);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('html[data-protected-contours="7"]').waitFor({state:'attached'});
-    await pick('Браславские озёра (нацпарк)');
+    await pick('Браславские озёра',6);
     await close();
     await pick('Минск');
     await page.waitForFunction(()=>document.querySelector('#factIcon img')?.naturalWidth>0);

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
 const inventory = [
- ['Гавайские острова',8],['Новая Зеландия',3],['Большие Зондские острова',4],
- ['Японские острова',5],['Канадский Арктический архипелаг',15]
+ ['Гавайские острова',3],['Новая Зеландия',3],['Большие Зондские острова',3],
+ ['Японские острова',3],['Канадский Арктический архипелаг',3]
 ];
 const overlap=(a,b)=>a[1]<b[1]+b[3]&&a[1]+a[3]>b[1]&&a[2]<b[2]+b[4]&&a[2]+a[4]>b[2];
 
@@ -64,7 +64,7 @@ export async function auditArchipelagoLabels(browser,base,{language=null,pacific
      });
      return {records:JSON.parse(el.dataset.archipelagoLabels),paint:win.pointLabelPaint,
       rect:{w:root.width,h:root.height},ui,data:win.GLOBE_ARCHIPELAGO_ISLANDS[name][0]?
-       win.GLOBE_ARCHIPELAGO_ISLANDS[name].map(i=>i[el.ownerDocument.documentElement.lang]):[],
+       win.GLOBE_ARCHIPELAGO_ISLANDS[name].slice().sort((a,b)=>(b.areaKm2||0)-(a.areaKm2||0)).slice(0,3).map(i=>i[el.ownerDocument.documentElement.lang]):[],
       screenReader:Array.from(el.querySelectorAll('#archipelagoIslandNames li'),x=>x.textContent)};
     },name);
     assert.equal(records.length,count,`${lang}/${width}: ${name} must paint all ${count} islands`);

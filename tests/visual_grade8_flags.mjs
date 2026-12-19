@@ -95,11 +95,11 @@ async function audit(context,base,mobile,offline,lang,grade,expected){
    return {size:[a.width,a.height],inside:geo.geoContains(cleaned,p),coords:p,
     stage:a.left>hood.left&&a.right<hood.right&&a.top>hood.top&&a.bottom<hood.bottom,
     hud:a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,
-    labels:JSON.parse(document.querySelector('#stage').dataset.grade8Labels)};
+    labels:JSON.parse(document.querySelector('#stage').dataset.grade8Labels),active:document.querySelector('#stage').dataset.markerLabel};
   },lands[id]);
   assert.deepEqual(marker.size,[28,21],name);
   assert(marker.inside&&marker.stage&&!marker.hud,name+' '+JSON.stringify(marker));
-  if(capital)assert(marker.labels.includes(catalogue.labels[name])&&marker.labels.includes(catalogue.labels[capital]),marker.labels.join(', '));
+  if(capital){assert.deepEqual(marker.labels,[]);assert(marker.active.startsWith(catalogue.labels[name]),marker.active);}
  }
  await hit(page.locator('#factClose'));
  assert(!await flag.isVisible());

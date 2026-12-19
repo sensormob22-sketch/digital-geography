@@ -45,41 +45,26 @@ try{
      const d=document.getElementById('stage').dataset;
      const markers=JSON.parse(d.belarusDeposits||'[]');
      const tectonic=JSON.parse(d.belarusTectonicLabels||'[]');
-     return d.flight==='done'&&tectonic.length===1&&tectonic[0]===host&&
-      markers.some(r=>r[0]===raw)&&markers.every(r=>r[1]===kind);
+     return d.flight==='done'&&tectonic.length===0&&
+      markers.some(r=>r[0]===raw&&r[2])&&markers.every(r=>r[1]===kind&&(!r[2]||r[0]===raw));
     },[raw,kind,host]);
     assert.equal(await page.locator('#factName').textContent(),name);
-    assert.equal(await page.locator('#belarusDepositsFilter').inputValue(),kind);
-    assert(await page.locator('#belarusDepositsFilter').isDisabled());
+    assert.equal(await page.locator('#belarusDepositsControls').getAttribute('data-filter'),kind);
+    assert.equal(await page.locator('#belarusDepositsControls input,#belarusDepositsControls select').count(),0);
    }
-   const filter=page.locator('#belarusDepositsFilter'),legend=page.locator('#legendPanel');
-   // Automatic focus does not change manual settings.
-   await choose(...cases[0]);
-   assert.equal(await page.locator('#stage').getAttribute('data-belarus-tectonic-outlines'),'0');
-   await hit(page.locator('#factClose'));
-   assert(!await page.locator('#belarusDepositsToggle').isChecked());
-   await page.locator('#belarusDepositsToggle').check();
-   assert.equal(await filter.inputValue(),'oil');
-   await filter.selectOption('rock-salt');
-   await page.locator('#belarusDepositAreasToggle').check();
-   if(await legend.getAttribute('open')===null)await hit(legend.locator(':scope > summary'));
-   await page.locator('#belarusTectonicToggle').check();
+   const legend=page.locator('#legendPanel');
+   assert.equal(await legend.locator('input[type=checkbox]').count(),0);
    for(const [raw,kind,host,areas] of cases){
     await choose(raw,kind,host);
     // The enabled contour layer remains independent; only its caption is scoped.
     await page.waitForFunction(areas=>{
      const d=document.getElementById('stage').dataset;
-     return +d.belarusTectonicOutlines>=8&&+d.belarusDepositAreas===areas;
+     return +d.belarusTectonicOutlines===0&&+d.belarusDepositAreas===areas;
     },areas);
    }
    await hit(page.locator('#factClose'));
-   assert.equal(await filter.inputValue(),'rock-salt');
-   assert(await filter.isEnabled());
-   assert(await page.locator('#belarusDepositsToggle').isChecked());
-   assert(await page.locator('#belarusTectonicToggle').isChecked());
-   await page.locator('#search').fill('');
-   await hit(page.locator('#reset'));
-   await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').length>1);
+   await page.locator('#stage[data-belarus-deposit-areas="0"][data-belarus-tectonic-outlines="0"]').waitFor();
+   assert.equal(await page.locator('#belarusDepositsControls').getAttribute('data-active'),'false');
    assert.deepEqual(errors,[]);
    console.log('DEPOSIT_FOCUS_OK',lang,width,offline?'offline':'online');
   }finally{await context.close();}

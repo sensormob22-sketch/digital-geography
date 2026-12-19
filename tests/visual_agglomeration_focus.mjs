@@ -70,14 +70,14 @@ export async function auditAgglomerationFocus(browser, base, filter = null) {
       async function expectOutline(name) {
         await globe.locator('#stage[data-agglomeration-outline="' + name + '"]').waitFor();
         const { count, occupy, inset } = await measuredUrbanOutline();
-        assert(count > 200 && inset && occupy > .60 && occupy < .88, name + ' outline must be drawn and fit within the viewport: ' + JSON.stringify({ count, occupy, inset }));
+        assert(count > 200 && inset && occupy > .49 && occupy < .88, name + ' outline must be drawn and fit within the viewport: ' + JSON.stringify({ count, occupy, inset }));
       }
 
       await enter(9);
       const legend = globe.locator('#legendPanel');
       if (await legend.getAttribute('open') === null) await legend.locator('summary').click();
-      const toggle = globe.locator('#byLayer-agglomeration');
-      await toggle.uncheck();
+      const layers = globe.locator('#belarusLayersControls');
+      assert.equal(await layers.getAttribute('data-agglomeration'),'false');
       const hasMinskContour = await stage.evaluate(el => {
         const win = el.ownerDocument.defaultView;
         return Boolean(win.GLOBE_GRADE9_AREAS?.['Минская агломерация'] || win.GLOBE_AREAS.get('Минская агломерация'));
@@ -89,10 +89,10 @@ export async function auditAgglomerationFocus(browser, base, filter = null) {
         assert.equal(await stage.getAttribute('data-agglomeration-outline'), '', 'Do not invent a Minsk contour');
         assert.equal((await measuredUrbanOutline()).count, 0);
       }
-      assert.equal(await toggle.isChecked(), false, 'Selection must not enable the agglomeration filter');
+      assert.equal(await layers.getAttribute('data-agglomeration'),'true','Selection activates agglomeration automatically');
       await globe.locator('#factClose').click();
       await globe.locator('#stage[data-agglomeration-outline=""]').waitFor();
-      assert.equal(await toggle.isChecked(), false, 'Closing a selected object must preserve the filter');
+      assert.equal(await layers.getAttribute('data-agglomeration'),'false','Closing deactivates the agglomeration');
       if (!suppliedMinskGeometry) {
         await enter(10);
         await pick(delhi, 'География расселения — крупнейшие агломерации по программе');

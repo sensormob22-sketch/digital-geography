@@ -44,6 +44,9 @@ try{
     await page.locator('#stage[data-flight="done"]').waitFor({timeout:20000});
     assert.equal(await page.locator('#factKind').textContent(),names[lang][2]);
     assert.equal(await page.locator('#selectedKind').textContent(),names[lang][2]);
+    const height=await page.locator('#factMeta dd').last().textContent();
+    assert.equal(height.replace(/[^0-9]/g,''),grade===7?'5895':'345');
+    assert.equal(await page.locator('#selectedName').textContent(),name+' ('+height+')');
     if(grade===7){
      await page.locator('#stage:not([data-volcano-markers="0"])').waitFor();
      await page.evaluate(()=>window.volcanoDraws.length=0);
@@ -55,7 +58,7 @@ try{
      assert((await page.evaluate(()=>window.volcanoDraws)).every(([,w,h])=>w===24&&h===24));
     }else{
      assert.match(await page.locator('#factDescription').textContent(),/345/);
-     assert(await page.locator('#byLayer-relief').isChecked());
+     assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-relief'),'true');
     }
    }
    assert.deepEqual(errors,[]);

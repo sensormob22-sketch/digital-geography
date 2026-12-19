@@ -49,12 +49,8 @@ export async function auditBelarusProvinces(browser,base,only=null){
    await globe.locator('#stage[data-province-outlines="0"]').waitFor();
    const legend=globe.locator('#legendPanel');
    if(await legend.getAttribute('open')===null)await legend.locator(':scope > summary').click();
-   const toggle=globe.getByRole('checkbox',{name:group,exact:true});
-   assert.equal(await toggle.isChecked(),false);
-   await toggle.check();
-   await globe.locator('#stage[data-province-outlines="5"]').waitFor();
-   assert.equal(await globe.locator('#belarusTectonicToggle').isChecked(),false,'Do not enable the separate tectonic layer');
-   assert.equal(await globe.locator('#belarusProvincesControls a').count(),0);
+   assert.equal(await legend.locator('input[type=checkbox]').count(),0);
+   assert.equal(await globe.locator('#belarusTectonicControls').getAttribute('data-active'),'false');
    await legend.locator(':scope > summary').click();
 
    const section=globe.locator('#groups details').filter({has:globe.getByText(group,{exact:true})});
@@ -80,7 +76,13 @@ export async function auditBelarusProvinces(browser,base,only=null){
     assert(fields[2].length>55);
     assert.equal(await globe.locator('#selectedName').textContent(),provinceName);
     assert(await globe.locator('#selectedCoords').evaluate(node=>node.hidden),'A polygon is not presented as a fixed coordinate');
-    assert.equal(await globe.locator('#selected').evaluate(node=>getComputedStyle(node).zIndex),'8');
+    const stack=await globe.locator('#selected').evaluate(node=>{
+     const stage=node.closest('#stage');
+     return [node,stage.querySelector('.caption'),stage.querySelector('#mapMode')]
+      .map(layer=>Number(getComputedStyle(layer).zIndex));
+    });
+    assert.equal(stack[0],10,'Selected province card has the shared foreground z-index');
+    assert(stack.slice(1).every(z=>z>0&&stack[0]>z),'Selected province card stays above both map captions');
     await stage.evaluate(el=>new Promise(resolve=>el.ownerDocument.defaultView.requestAnimationFrame(resolve)));
 
     // Capture the actual physical province and open card, not the oblast map.
@@ -118,11 +120,18 @@ export async function auditBelarusProvinces(browser,base,only=null){
      return null;
     },code);
     assert(candidate&&candidate.fit<.004,'Atlas outline was not fitted or has no clickable visible interior');
-    await globe.locator('#factClose').click();
-    await globe.locator('#stage[data-selected-province=""]').waitFor();
+    // Province overlays are selection-scoped. Check a real tap while preview
+    // is active and require a fresh selection flight, not the existing card.
+    await stage.evaluate(el=>{
+     const v=el.ownerDocument.defaultView;v.__freshProvinceFlight=false;
+     const o=new v.MutationObserver(records=>{
+      if(records.some(r=>r.oldValue==='idle'||r.oldValue==='out')){v.__freshProvinceFlight=true;o.disconnect();}
+     });o.observe(el,{attributes:true,attributeOldValue:true,attributeFilter:['data-flight']});
+    });
     const gesture=globe.locator('#gesture'),pos={position:{x:candidate.x,y:candidate.y}};
     if(mobile)await gesture.tap(pos);else await gesture.click(pos);
     try{
+     await stage.evaluate(el=>new Promise((resolve,reject)=>{const v=el.ownerDocument.defaultView,t=v.performance.now()+7000;const wait=()=>v.__freshProvinceFlight?resolve():v.performance.now()>t?reject(Error('Tap did not start a fresh focus')):v.requestAnimationFrame(wait);wait();}));
      await globe.locator('#stage[data-selected-province="'+code+'"]').waitFor();
     }catch(error){
      const hit=await stage.evaluate((el,p)=>{
@@ -141,8 +150,7 @@ export async function auditBelarusProvinces(browser,base,only=null){
     console.log('BELARUS_PROVINCE_SELECTION_OK',code,lang,width,offline?'offline':'online');
    }
 
-   if(await legend.getAttribute('open')===null)await legend.locator(':scope > summary').click();
-   await toggle.uncheck();
+   await globe.locator('#factClose').click();
    await globe.locator('#stage[data-province-outlines="0"][data-selected-province=""]').waitFor();
    if(lang==='ru'){
     await page.goto(base+'/#nomenclature/8');

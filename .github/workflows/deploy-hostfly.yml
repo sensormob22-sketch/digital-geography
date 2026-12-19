@@ -18,7 +18,8 @@ permissions:
 
 concurrency:
   group: geodigital-hostfly-${{ github.ref }}
-  cancel-in-progress: false
+  # Superseded PR validation may stop; production and manual runs never do.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
@@ -53,6 +54,13 @@ jobs:
           done
           npx playwright install --with-deps chromium
           node tests/visual_globe.mjs
+          node tests/visual_remarks19.mjs
+          node tests/visual_remarks19_part2.mjs
+          REMARKS19_WIDTH=390 node tests/visual_remarks19_part2.mjs
+          node tests/visual_belarus_highlands.mjs
+          node tests/visual_neman_route.mjs
+          node tests/visual_active_name_only.mjs
+          node tests/visual_ocean_currents.mjs
       - name: Сохранить изображения визуального теста
         if: always()
         uses: actions/upload-artifact@v4

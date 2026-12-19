@@ -19,13 +19,30 @@ try{
    await p.goto(a.base+'/globus/index.html?grade=7&lang='+lang);
    assert.equal(await p.locator('#globeSidebar > :last-child').getAttribute('id'),'legendPanel');
    assert(!await p.locator('#disclaimer').isVisible());
-   const payload=await p.evaluate(()=>Array.from(document.querySelectorAll('#groups .group')).filter(g=>g.querySelector('.regional-section')).map(g=>({
-    id:Number(g.dataset.id),subs:Array.from(g.querySelectorAll('.regional-section > summary'),s=>s.textContent),
-    actual:Array.from(g.querySelectorAll('[data-obj]'),s=>s.dataset.obj).sort(),
-    expected:window.GLOBE_CATALOG[7][Number(g.dataset.id)][1].split(';').map((_,i)=>g.dataset.id+'-'+i).sort()
-   })));
-   assert.deepEqual(payload.map(r=>r.id).sort(),[1,3,4,5,6,7]);
-   for(const g of payload){assert.deepEqual(g.actual,g.expected);assert.deepEqual(g.subs,labels[lang].slice(0,g.id===7?4:3));}
+   const payload=await p.evaluate(()=>{
+    const moves={'Остров Гренландия':5,'Остров Великобритания':6,'Остров Исландия':6,'Большие Зондские острова':6,'Японские острова':6};
+    const expected=window.GLOBE_CATALOG[7].map(()=>[]);
+    for(const [id,[,rows]] of window.GLOBE_CATALOG[7].entries())for(const [i,row] of rows.split(';').entries()){
+     const [name,,,type]=row.split('|');
+     expected[id===2&&Object.hasOwn(moves,name)?moves[name]:id].push([id+'-'+i,type]);
+    }
+    return Array.from(document.querySelectorAll('#groups .group[data-id]')).map(g=>{
+     const id=Number(g.dataset.id);
+     return {id,subs:Array.from(g.querySelectorAll('.regional-section > summary'),s=>s.textContent),
+       actual:Array.from(g.querySelectorAll('[data-obj]'),s=>s.dataset.obj).sort(),
+       expected:expected[id]?.map(x=>x[0]).sort()||null,
+       expectedPositions:expected[id]?.filter(x=>/^(Остров|Полуостров|Архипелаг)$/.test(x[1])).map(x=>x[0]).sort()||[],
+       positionItems:Array.from(g.querySelectorAll('[data-region-section="0"] [data-obj]'),s=>s.dataset.obj).sort()};
+    });
+   });
+   assert.deepEqual(payload.filter(r=>r.subs.length).map(r=>r.id).sort(),[1,3,4,5,6,7]);
+   for(const g of payload){
+    if(g.expected)assert.deepEqual(g.actual,g.expected);
+    if(g.subs.length){
+     assert.deepEqual(g.subs,labels[lang].slice(0,g.id===7?4:3));
+     assert(g.expectedPositions.every(id=>g.positionItems.includes(id)),'Island, archipelago or peninsula in wrong subsection');
+    }
+   }
    // Query a cape and a station across closed sections; results are reachable.
    for(const [id,kind] of [['1',0],['7',3]]){
     const target=p.locator('#groups .group[data-id="'+id+'"] [data-region-section="'+kind+'"] [data-obj]').first();

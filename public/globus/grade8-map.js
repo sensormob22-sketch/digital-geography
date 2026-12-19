@@ -164,7 +164,7 @@ for(const distance of [38,52,68,88,112,140,175,215,260]){
  }
 }
 const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-function drawLinks(ctx,state,cityPoints,project,w,h,obstacles=[]){
+function drawLinks(ctx,state,cityPoints,project,w,h,obstacles=[],showLabels=true){
  const list=[{...state,role:'country'},...cityPoints].sort((a,b)=>
   ['country','capital','economic'].indexOf(a.role)-['country','capital','economic'].indexOf(b.role));
  const points=list.map(o=>({o,p:project(o.lat*rad,o.lon*rad)})).filter(({p})=>p.vis>.04&&p.x>=5&&p.x<=w-5&&p.y>=5&&p.y<=h-5);
@@ -175,6 +175,7 @@ function drawLinks(ctx,state,cityPoints,project,w,h,obstacles=[]){
   ctx.fillStyle=colors(o.role);ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#112941';ctx.stroke();
   if(o.role==='capital'){ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,2*Math.PI);ctx.fillStyle='#9e4f0e';ctx.fill();}
  }
+ if(!showLabels){ctx.restore();return [];}
  const placed=[];
  for(const {o,p} of points){
   let label=o.name,limit=Math.min(w-20,230);

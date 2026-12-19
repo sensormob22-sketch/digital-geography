@@ -3,6 +3,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
   "Гавайские острова": [
     {
       "ru": "Гавайи",
+      "areaKm2": 10432,
       "be": "Гаваі",
       "en": "Hawaiʻi",
       "lat": 19.61,
@@ -10,6 +11,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Мауи",
+      "areaKm2": 1883,
       "be": "Маўі",
       "en": "Maui",
       "lat": 20.79,
@@ -38,6 +40,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Оаху",
+      "areaKm2": 1545,
       "be": "Ааху",
       "en": "Oʻahu",
       "lat": 21.48,
@@ -61,6 +64,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
   "Новая Зеландия": [
     {
       "ru": "Северный остров",
+      "areaKm2": 113729,
       "be": "Паўночны востраў",
       "en": "North Island / Te Ika-a-Māui",
       "lat": -39.18,
@@ -68,6 +72,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Южный остров",
+      "areaKm2": 150437,
       "be": "Паўднёвы востраў",
       "en": "South Island / Te Waipounamu",
       "lat": -43.66,
@@ -75,6 +80,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Стюарт",
+      "areaKm2": 1746,
       "be": "Сцюарт",
       "en": "Stewart Island / Rakiura",
       "lat": -46.94,
@@ -84,6 +90,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
   "Большие Зондские острова": [
     {
       "ru": "Калимантан (Борнео)",
+      "areaKm2": 748168,
       "be": "Калімантан (Барнэа)",
       "en": "Borneo",
       "lat": 0.9,
@@ -91,6 +98,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Суматра",
+      "areaKm2": 443066,
       "be": "Суматра",
       "en": "Sumatra",
       "lat": -0.6,
@@ -98,6 +106,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Сулавеси",
+      "areaKm2": 180681,
       "be": "Сулавесі",
       "en": "Sulawesi",
       "lat": -2.1,
@@ -105,6 +114,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Ява",
+      "areaKm2": 138794,
       "be": "Ява",
       "en": "Java",
       "lat": -7.5,
@@ -114,6 +124,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
   "Японские острова": [
     {
       "ru": "Хонсю",
+      "areaKm2": 227943,
       "be": "Хансю",
       "en": "Honshu",
       "lat": 36.4,
@@ -121,6 +132,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Хоккайдо",
+      "areaKm2": 83424,
       "be": "Хакайда",
       "en": "Hokkaido",
       "lat": 43.5,
@@ -128,6 +140,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Кюсю",
+      "areaKm2": 36782,
       "be": "Кюсю",
       "en": "Kyushu",
       "lat": 32.6,
@@ -151,6 +164,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
   "Канадский Арктический архипелаг": [
     {
       "ru": "Баффинова Земля",
+      "areaKm2": 507451,
       "be": "Бафінава Зямля",
       "en": "Baffin Island",
       "lat": 69.0,
@@ -158,6 +172,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Виктория",
+      "areaKm2": 217291,
       "be": "Вікторыя",
       "en": "Victoria Island",
       "lat": 70.5,
@@ -165,6 +180,7 @@ window.GLOBE_ARCHIPELAGO_ISLANDS={
     },
     {
       "ru": "Элсмир",
+      "areaKm2": 196236,
       "be": "Элсмір",
       "en": "Ellesmere Island",
       "lat": 80.4,

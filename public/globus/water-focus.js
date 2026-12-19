@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const aliases={
- 'Нил':'Nile','Амазонка':'Amazonas','Миссисипи':'Mississippi','Волга':'Volga',
+ 'Река Ганг':'Ganges','Нил':'Nile','Амазонка':'Amazonas','Миссисипи':'Mississippi','Волга':'Volga',
  'Енисей':'Yenisey','Река Замбези':'Zambezi','Река Муррей':'Murray',
  'Река Парана':'Parana','Река Маккензи':'Mackenzie','Янцзы':'Yangtze',
  'Хуанхэ':'Huang He','Обь':'Ob','Днепр':'Dnipro|Dnieper|Dnepr','Днестр':'Dniester',
@@ -59,9 +59,19 @@ function lakeContains(feature,lon,lat){
 }
 function matching(o,global,regional){
  if(!o)return null;
+ if(o.rawType==='Канал'){
+  const f=regional?.canals?.find(feature=>feature.name===o.rawName);
+  return f?{f,kind:'canals',source:'OpenStreetMap',distance:0}:null;
+ }
  const kind=/Озеро|Группа озёр|Море-озеро|Водохранилище/.test(o.rawType||'')?'lakes':
   /Река|Приток/.test(o.rawType||'')?'rivers':null;
  if(!kind)return null;
+ // Prefer a complete curated main channel to fragments matched by Natural
+ // Earth name. Its optional regional camera endpoint does not clip the paint.
+ if(kind==='rivers'){
+  const f=regional?.sourcedRivers?.find(feature=>feature.rawName===o.rawName&&feature.paths?.[0]?.length>1);
+  if(f)return {f,kind,source:'OpenStreetMap',distance:0};
+ }
  const ref={lat:o.lat,lon:o.lon};
  const names=[o.rawName,...String(aliases[o.rawName]||'').split('|')].map(fold).filter(Boolean);
  const pools=[{source:'regional',data:regional},{source:'global',data:global}].filter(x=>x.data);
@@ -117,7 +127,11 @@ function focusFor(o,areas,global,regional,width,height,maxZoom=650){
  const area=areas?.get?.(o.rawName,o)||null;
  // The source hydrology geometry has priority over the old schematic ellipse.
  let paths=null;
- if(hydro)paths=hydro.f.paths;
+ if(hydro){
+  const cut=hydro.f.focusToIndex, length=hydro.f.paths[0]?.length||0;
+  paths=Number.isInteger(cut)&&cut>0&&cut<length-1
+   ?[hydro.f.paths[0].slice(0,cut+1)]:hydro.f.paths;
+ }
  else if(area)paths=area.rings.map(r=>r.map(([lat,lon])=>[lon,lat]));
  if(!paths)return null;
  const box=boundsFromPaths(paths,ref);

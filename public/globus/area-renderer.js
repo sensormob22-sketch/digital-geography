@@ -22,10 +22,12 @@ function horizon(a,b,project,t0,t1){
  }
  return projected(geoInterpolate(a,b,(t0+t1)*.5),project);
 }
-function ringPath(ctx,ring,project,zoom){
+const artificialMeridian=(a,b)=>Math.abs(Math.abs(a[1])-180)<1e-4&&Math.abs(Math.abs(b[1])-180)<1e-4;
+function ringPath(ctx,ring,project,zoom,antimeridianCut=false,open=false){
  let drawing=false,complete=true,valid=false;const visible=(p)=>p.vis>1e-6;
- for(let i=0;i<ring.length;i++){
+ for(let i=0;i<ring.length-(open?1:0);i++){
   const a=ring[i],b=ring[(i+1)%ring.length];
+  if(antimeridianCut&&artificialMeridian(a,b)){drawing=false;complete=false;continue;}
   const dl=wrappedDiff(a[1],b[1]),diff=Math.hypot((b[0]-a[0]),dl*Math.cos((a[0]+b[0])*.5*DEG));
   const sampleStep=Math.max(.25,Math.min(2,60/Math.max(1,zoom)));
   const steps=Math.max(1,Math.min(250,Math.ceil(diff/sampleStep)));
@@ -48,13 +50,13 @@ function ringPath(ctx,ring,project,zoom){
    prev=next;prevA=nextA;
   }
  }
- if(complete&&drawing)ctx.closePath();
+ if(!open&&complete&&drawing)ctx.closePath();
  return {valid,complete};
 }
 function buildPath(ctx,shape,project,zoom){
  let valid=false,complete=true;ctx.beginPath();
  for(const ring of shape.rings){
-  const r=ringPath(ctx,ring,project,zoom);valid=valid||r.valid;complete=complete&&r.complete;
+  const r=ringPath(ctx,ring,project,zoom,shape.antimeridianCut,shape.open);valid=valid||r.valid;complete=complete&&r.complete;
  }
  return {valid,complete};
 }
@@ -81,8 +83,8 @@ function draw(ctx,items,selected,areas,project,zoom,mode='physical'){
  const done=buildPath(ctx,shape,project,zoom);
  if(done.valid){
   ctx.globalAlpha=1;ctx.setLineDash([]);
-  const color=shape.kind==='urban'?palette.activeUrban:palette.activeNatural;
-  if(done.complete){
+  const color=shape.color||(shape.kind==='urban'?palette.activeUrban:palette.activeNatural);
+  if(done.complete&&!shape.open&&shape.fill!==false){
    ctx.fillStyle=shape.kind==='urban'?'rgba(255,61,158,.12)':'rgba(41,209,221,.12)';
    ctx.fill('evenodd');
   }
@@ -103,8 +105,9 @@ function nearContour(x,y,items,areas,project,zoom,mode='physical',selected=null)
  if(!shape)return null;
  let distance=13;
  for(const ring of shape.rings){
-  for(let i=0;i<ring.length;i++){
+  for(let i=0;i<ring.length-(shape.open?1:0);i++){
    const a=ring[i],b=ring[(i+1)%ring.length],dl=wrappedDiff(a[1],b[1]);
+   if(shape.antimeridianCut&&artificialMeridian(a,b))continue;
    const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],dl)/Math.max(.2,Math.min(2,70/zoom))));
    let prev=projected(a,project);
    for(let k=1;k<=n;k++){

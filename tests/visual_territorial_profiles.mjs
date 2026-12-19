@@ -46,17 +46,17 @@ export async function auditTerritorialProfiles(browser,base){
     await row.click();
     assert((await g.locator('#factName').textContent()).startsWith(name));
     await stage.scrollIntoViewIfNeeded();
-    await stage.evaluate((el,center)=>new Promise((resolve,reject)=>{
+    await stage.evaluate((el,{center,name})=>new Promise((resolve,reject)=>{
      const timeout=setTimeout(()=>reject(new Error('Administrative centre not rendered: '+center+' ('+el.dataset.flight+', '+el.dataset.administrativeCenter+', zoom '+el.dataset.zoom+')')),42000);
      function check(){
       const canvas=el.ownerDocument.defaultView.territorialCanvasText;
-      if(el.dataset.flight==='done'&&el.dataset.administrativeCenter===center&&canvas.includes(center)){
+      if(el.dataset.flight==='done'&&el.dataset.administrativeCenterMarker==='1'&&!el.dataset.administrativeCenter&&(center===name||!canvas.includes(center))){
        clearTimeout(timeout);resolve();return;
       }
       el.ownerDocument.defaultView.requestAnimationFrame(check);
      }
      check();
-    }),center);
+    }),{center,name});
     const rows=await g.locator('#factMeta dd').allTextContents();
     assert.equal(rows.length,6);
     assert.equal(rows[1],center);

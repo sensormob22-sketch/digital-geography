@@ -33,7 +33,7 @@ export async function auditSovereignProfiles(browser,base,resultDir,{lang='en',w
    await page.waitForFunction(([expected,iso])=>{
     const f=document.querySelector('#grade8MapFlag');
     const text=JSON.parse(document.querySelector('#stage').dataset.countryCapitalLabels||'[]');
-    return !f.hidden&&f.dataset.iso===iso&&f.naturalWidth>0&&text.includes(expected);
+    return !f.hidden&&f.dataset.iso===iso&&f.naturalWidth>0&&text.length===0&&Number(document.querySelector('#stage').dataset.countryCapitalMarkers)>0;
    },[expected.cap,iso]).catch(e=>{throw new Error(rawName+' missing visible flag or capital on '+width+' '+lang+' '+offline,{cause:e});});
    assert.equal(await page.locator('#factMeta dt').count(),6);
    assert((await page.locator('#factMeta dd').first().textContent()).includes(expected.cap));

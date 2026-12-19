@@ -14,27 +14,21 @@ const types={
  agglomeration:/^Агломерация$/
 };
 const group=o=>Object.keys(types).find(k=>types[k].test(o?.rawType||''))||null;
-function controls(root,getState,redraw,updateMap){
- const values=Object.fromEntries(Object.keys(types).map(key=>[key,true]));
- const h=document.createElement('strong'),choices=document.createElement('div'),fields=new Map();
- for(const kind of Object.keys(types)){
-  const row=document.createElement('label'),input=document.createElement('input'),caption=document.createElement('span');
-  input.type='checkbox';input.id='byLayer-'+kind;input.checked=true;
-  row.className='legend-row';row.append(input,caption);choices.append(row);fields.set(kind,{input,caption});
-  input.addEventListener('change',()=>{values[kind]=input.checked;sync();updateMap();redraw();});
+function controls(root,getState){
+ function active(kind){
+  const {grade,mode,chosen}=getState();
+  if(grade!==9||!kind)return true;
+  if(kind==='relief')return mode==='physical';
+  return group(chosen)===kind;
  }
  function sync(){
-  const {grade,lang}=getState();root.hidden=grade!==9;
-  if(root.hidden){root.replaceChildren();return;}
-  if(!root.childNodes.length)root.append(h,choices);
-  const words=labels[lang]||labels.ru;
-  h.textContent=words.title;
-  for(const [kind,{input,caption}] of fields){input.checked=values[kind];caption.textContent=words[kind];}
+  root.hidden=true;
+  const {grade}=getState();
+  if(grade!==9)return;
+  for(const kind of Object.keys(types))root.dataset[kind]=String(active(kind));
  }
- const active=kind=>getState().grade!==9||values[kind]!==false;
- function select(o){const k=group(o);if(k&&!active(k)){values[k]=true;sync();updateMap();}}
- function mixed(o){const k=group(o);return getState().grade===9&&['cities','agglomeration'].includes(k);}
- return {sync,active,select,mixed,includes:o=>active(group(o))};
+ function mixed(o){return getState().grade===9&&['cities','agglomeration'].includes(group(o));}
+ return {sync,active,mixed,includes:o=>active(group(o))};
 }
 window.GLOBE_BELARUS_LAYERS={group,controls};
 })();
