@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const window={}, ctx=vm.createContext({window});
-for(const f of ['objects.js','program-nomenclature.js','peak-elevations.js','grade6-lake-records.js','area-renderer.js','grade6-ocean-areas.js','grade11-geoeco-areas.js','grade11-geoeco-quarry.js','grade11-geoeco.js'])vm.runInContext(fs.readFileSync('public/globus/'+f,'utf8'),ctx);
+for(const f of ['objects.js','program-nomenclature.js','peak-elevations.js','grade6-lake-records.js','area-renderer.js','grade6-ocean-areas.js','grade11-geoeco-areas.js','grade11-geoeco-quarry.js','grade11-geoeco.js','translations.js'])vm.runInContext(fs.readFileSync('public/globus/'+f,'utf8'),ctx);
 const p=window.GLOBE_PEAK_ELEVATIONS,l=window.GLOBE_GRADE6_LAKE_RECORDS;
 const found=[];
 for(let grade=6;grade<=11;grade++)for(const [group,rows] of (window.GLOBE_PROGRAM_NOMENCLATURE[grade]||window.GLOBE_CATALOG[grade])){
@@ -40,13 +40,23 @@ for(const [n,area] of Object.entries(ocean)){
 const pac=ocean['Тихий океан'].rings.flat();
 assert(pac.some(([lat,lon])=>lat>10&&lon===180)&&pac.some(([lat,lon])=>lat>10&&lon===-180));
 const eco=window.GLOBE_GRADE11_GEOECO,ecoAreas=window.GLOBE_GRADE11_GEOECO_AREAS;
+const tr=window.GLOBE_TRANSLATIONS;
 let ecologicalEntries=0;
 for(const [group,rows] of window.GLOBE_PROGRAM_NOMENCLATURE[11]){
  const rawGroup=group.split('|')[0];
  if(!/^Геоэкологические изменения (литосферы|гидросферы|биосферы)$/.test(rawGroup))continue;
+ const rawBelarusian=group.split('|')[1];
+ assert(/^(Geoecological changes in the )/.test(tr.group(rawGroup,rawBelarusian,'en')));
+ assert.match(tr.group(rawGroup,rawBelarusian,'be'),/^Геаэкалагічныя змены /);
  for(const row of rows.split(';')){
   const [rawName,,,rawType]=row.split('|');
-  if(rawName){assert(eco.marker({rawGroup,rawName,rawType}),rawName);ecologicalEntries++;}
+  if(!rawName)continue;
+  assert(eco.marker({rawGroup,rawName,rawType}),rawName);
+  assert(!/[А-Яа-яЁё]/.test(tr.name(rawName,'en')),rawName);
+  assert.notEqual(tr.name(rawName,'be'),rawName);
+  assert.equal(tr.type(rawType,'en'),'Geoecological feature');
+  assert.equal(tr.type(rawType,'be'),'Геаэкалагічны аб’ект');
+  ecologicalEntries++;
  }
 }
 assert.equal(ecologicalEntries,19);
