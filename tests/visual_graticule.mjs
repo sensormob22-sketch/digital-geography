@@ -34,7 +34,9 @@ export async function auditGraticule(browser,base,out){
    assert.equal(await panel.locator('input,details,.map-legend').count(),0);
    assert.equal(await frame.locator('#grade6MapModeToggle').count(),0);
    assert.equal(await frame.locator('#globeSidebar > :last-child').getAttribute('id'),'legendPanel');
-   assert.deepEqual(await panel.locator('#graticuleGroups > li > button').allTextContents(),g.entries.map(e=>g.label(e,lang)));
+   assert.equal(await frame.locator('#groups #graticulePanel').count(),1,'Degree grid belongs inside the object list');
+   assert.deepEqual(await panel.locator('#graticuleGroups > li > button.place strong').allTextContents(),g.entries.map(e=>g.label(e,lang)));
+   assert.deepEqual(await panel.locator('#graticuleGroups > li > button.place small').allTextContents(),g.entries.map(e=>g.type(e,lang)));
    await idle(false);
    await select('parallel-0').focus();await select('parallel-0').press('Enter');await active('parallel-0');
    let n=0;
