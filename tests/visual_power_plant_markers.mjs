@@ -47,26 +47,29 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
    const globe=page.frameLocator('iframe#geographyGlobe');
    const legend=globe.locator('#legendPanel'),stage=globe.locator('#stage');
    await stage.waitFor();
-   if(await legend.getAttribute('open')===null)await legend.locator(':scope > summary').click();
    const entries=legend.locator('[data-power-plant-kind]');
-   assert.deepEqual(await entries.evaluateAll(rows=>rows.map(el=>el.dataset.powerPlantKind)),types);
-   assert.deepEqual(await entries.locator('span').allTextContents(),labels);
-   assert.equal(await entries.locator('a').count(),0);
-   for(let i=0;i<types.length;i++){
-    const canvas=entries.nth(i).locator('canvas');
-    const icon=await canvas.evaluate((el,target)=>{
-     const data=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
-     let bolt=0,white=0;
-     for(let j=0;j<data.length;j+=4){
-      if(data[j+3]!==255)continue;
-      if(data[j]===target[0]&&data[j+1]===target[1]&&data[j+2]===target[2])bolt++;
-      if(data[j]===255&&data[j+1]===255&&data[j+2]===255)white++;
-     }
-     return {bolt,white,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};
-    },rgb[i]);
-    assert(icon.bolt>24&&icon.white>250&&icon.width===22&&icon.height===22,JSON.stringify(icon));
+   assert.equal(await entries.count(),0,'Unselected globe must not show the power-plant legend');
+   async function checkActiveLegend(){
+    if(await legend.getAttribute('open')===null)await legend.locator(':scope > summary').click();
+    assert.deepEqual(await entries.evaluateAll(rows=>rows.map(el=>el.dataset.powerPlantKind)),types);
+    assert.deepEqual(await entries.locator('span').allTextContents(),labels);
+    assert.equal(await entries.locator('a').count(),0);
+    for(let i=0;i<types.length;i++){
+     const canvas=entries.nth(i).locator('canvas');
+     const icon=await canvas.evaluate((el,target)=>{
+      const data=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+      let bolt=0,white=0;
+      for(let j=0;j<data.length;j+=4){
+       if(data[j+3]!==255)continue;
+       if(data[j]===target[0]&&data[j+1]===target[1]&&data[j+2]===target[2])bolt++;
+       if(data[j]===255&&data[j+1]===255&&data[j+2]===255)white++;
+      }
+      return {bolt,white,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};
+     },rgb[i]);
+     assert(icon.bolt>24&&icon.white>250&&icon.width===22&&icon.height===22,JSON.stringify(icon));
+    }
+    await legend.locator(':scope > summary').click();
    }
-   await legend.locator(':scope > summary').click();
    async function pick(name,groupPrefix=null){
     const text=await stage.evaluate((el,raw)=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(raw,el.ownerDocument.documentElement.lang),name);
     await globe.locator('#search').fill(text);
@@ -111,6 +114,7 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
     assert(sample.bolt>=6&&sample.white>=100,'Station symbol not rendered at its geographic marker: '+JSON.stringify(sample));
    }
    const first=await pick(hydro);await checkMapIcon(rgb[0]);
+   await checkActiveLegend();
    if(lang==='ru'){
     await globe.locator('#factClose').click();
     const gesture=globe.locator('#gesture');
@@ -123,6 +127,7 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
    if(lang==='ru'||mobile){await pick(itaipu);await checkMapIcon(rgb[0]);}
    if(lang==='ru'){
     await pick('Китай','солнечная электроэнергетика');
+    assert.equal(await entries.count(),0,'A country ranking must not show the power-plant legend');
     const sample=await measureMarker(rgb[3]);
     assert.equal(sample.bolt,0,'A country ranking is not a power station');
    }
