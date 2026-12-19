@@ -68,9 +68,9 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
      assert.equal(await allWithName.count(),2,'Preserve both the national park and the separate lake group');
      assert.equal(await allWithName.locator('small').evaluateAll(nodes=>new Set(nodes.map(n=>n.textContent)).size),2,'The two objects retain different types');
     }
-    const button=globe.locator('#groups details.group[data-id="6"] button.place.natural-contour').filter({has:globe.getByText(name,{exact:true})});
-    assert.equal(await button.count(),1,'Missing or duplicate catalogue object: '+raw);
-    const group=globe.locator('#groups details').filter({has:button});
+    const group=globe.locator('#groups details.group[data-id="6"]');
+    const button=group.locator('button.place.natural-contour').filter({has:globe.getByText(name,{exact:true})});
+    assert.equal(await button.count(),1,'Missing or duplicate protected-area object: '+raw);
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
     await stage.evaluate(el=>delete el.dataset.qaProtectedPaint);
     if(mobile)await button.tap();else await button.click();
