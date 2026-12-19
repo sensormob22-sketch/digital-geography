@@ -10,3 +10,5 @@ The assets are served locally from this website and precached by its service wor
 so country flags remain available when the learning globe is used offline.
 
 Belarus (by.svg) uses the same pinned upstream 4:3 source.
+
+The sovereign-state profile expansion adds the previously missing local 4:3 SVGs from the same upstream source and retains the Grade 8 assets unchanged.

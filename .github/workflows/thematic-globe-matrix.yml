@@ -72,6 +72,10 @@ jobs:
           node tests/visual_grade7_regional_lists.mjs
           node tests/visual_grade8_population.mjs
           node tests/visual_grade8_coal.mjs
+          node tests/visual_migration_corridor.mjs
+          node tests/visual_wup_agglomerations.mjs
+          node tests/visual_mountain_peaks.mjs dist
+          node tests/visual_deposit_focus.mjs dist
       - name: Флаги столиц, государств и экономических центров
         env:
           GLOBE_QA_CASE: ${{ matrix.locale }}-${{ matrix.width }}-${{ matrix.network }}

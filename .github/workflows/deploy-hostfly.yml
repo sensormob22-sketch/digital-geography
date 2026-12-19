@@ -81,13 +81,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # Require the same trusted host key after moving to the new SSH port.
   ssh-check:
     name: Проверка SSH из GitHub без изменения файлов
     needs: validate
     if: >-
-      ${{ github.event_name == 'push' &&
-          github.ref == 'refs/heads/deploy/hostfly' &&
-          vars.HOSTFLY_DEPLOY_ENABLED != 'true' }}
+      ${{ github.ref == 'refs/heads/deploy/hostfly' &&
+          ((github.event_name == 'push' && vars.HOSTFLY_DEPLOY_ENABLED != 'true') ||
+           (github.event_name == 'workflow_dispatch' && inputs.publish == false)) }}
     runs-on: ubuntu-24.04
     environment: hostfly-production
     steps:
@@ -114,10 +115,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$HOST" = "178.172.217.166"
-          test "$PORT" = "1288"
+          test "$PORT" = "45667"
           test "$USERNAME" = "geodigit"
           test "$REMOTE_DIR" = "/home/geodigit/public_html"
           ssh -F /dev/null -p "$PORT" -i "$HOME/.ssh/id_hostfly" \
+            -o "HostKeyAlias=[$HOST]:1288" \
             -o BatchMode=yes -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
             "$USERNAME@$HOST" \
@@ -160,10 +162,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$HOST" = "178.172.217.166"
-          test "$PORT" = "1288"
+          test "$PORT" = "45667"
           test "$USERNAME" = "geodigit"
           test "$REMOTE_DIR" = "/home/geodigit/public_html"
           ssh -p "$PORT" -i "$HOME/.ssh/id_hostfly" \
+            -o "HostKeyAlias=[$HOST]:1288" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o ConnectTimeout=15 "$USERNAME@$HOST" \
             "test -d '$REMOTE_DIR' && test -w '$REMOTE_DIR' && command -v rsync && echo HOSTFLY_TARGET_OK"
@@ -176,6 +179,7 @@ jobs:
         run: |
           set -euo pipefail
           ssh -p "$PORT" -i "$HOME/.ssh/id_hostfly" \
+            -o "HostKeyAlias=[$HOST]:1288" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             "$USERNAME@$HOST" \
             'set -e; mkdir -p "$HOME/hostfly-deploy-backups"; for f in index.html sw.js .htaccess; do if test -f "$HOME/public_html/$f"; then cp -p "$HOME/public_html/$f" "$HOME/hostfly-deploy-backups/$f.$(date +%Y%m%dT%H%M%S)"; fi; done'
@@ -188,7 +192,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SSH_CMD="ssh -p $PORT -i $HOME/.ssh/id_hostfly -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          SSH_CMD="ssh -p $PORT -i $HOME/.ssh/id_hostfly -o HostKeyAlias=[$HOST]:1288 -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
           DEST="$USERNAME@$HOST:$REMOTE_DIR/"
           # No --delete: preserve files not owned by this deployment.
           rsync -az --delay-updates --exclude=/.htaccess --exclude=/index.html --exclude=/sw.js \

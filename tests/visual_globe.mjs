@@ -1,3 +1,9 @@
+import { auditMineralFacts } from './visual_mineral_facts.mjs';
+import { auditTerritorialProfiles } from './visual_territorial_profiles.mjs';
+import { auditDependentTerritories } from './visual_dependent_territories.mjs';
+import { auditArchipelagoLabels } from './visual_archipelago_labels.mjs';
+import { auditCountryMetricLabels } from './visual_country_metric_labels.mjs';
+import { auditSovereignProfiles } from './visual_sovereign_profiles.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditClimateBelts } from './visual_climate_belts.mjs';
 // Browser-level visual regression for the actual built Astro site.
@@ -12,6 +18,7 @@ import { chromium } from 'playwright';
 import { auditRelease } from './visual_release_audit.mjs';
 import { auditBelarusProvinces } from './visual_belarus_provinces.mjs';
 import { auditBelarusProtected } from './visual_belarus_protected.mjs';
+import { auditPowerPlantMarkers } from './visual_power_plant_markers.mjs';
 const PORT=4175,BASE='http://127.0.0.1:'+PORT;
 const dir=path.resolve('visual-output');fs.mkdirSync(dir,{recursive:true});
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -371,8 +378,8 @@ try{
 // Grade 10: BosWash is a required megalopolis in the settlement section.
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
- assert.equal(await page.locator('#groups button.place').count(),221,'Grade 10 must expose all 221 catalogue records');
- assert.equal(await page.locator('#groups details').count(),63,'Grade 10 must expose 63 thematic groups');
+ assert.equal(await page.locator('#groups button.place').count(),218,'Grade 10 must expose all 218 catalogue records');
+ assert.equal(await page.locator('#groups details').count(),62,'Grade 10 must expose 62 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
@@ -408,7 +415,9 @@ try{
  assert.equal(await page.locator('html').getAttribute('lang'),'ru','Grade 10 test must use Russian labels');
  await choose('Джакарта');
  assert.match(await page.locator('#factMeta').innerText(),/41[.,]914/);
- assert.match(await page.locator('#factFootnote').innerText(),/World Urbanization Prospects 2025/);
+ assert(!await page.locator('#factFootnote').isVisible());
+ assert.equal(await page.locator('#factExtra a').textContent(),'Источник');
+ assert.equal(await page.locator('#factExtra a').getAttribute('href'),'https://doi.org/10.2905/1ea967e5-bedc-4cf3-a0b0-3851742ee7e2','The compact source link must cite the JRC urban contour');
  await choose('Токио');
  assert.match(await page.locator('#factMeta').innerText(),/33[.,]413/);
  await choose('Дели');
@@ -452,7 +461,7 @@ try{
   const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
    stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
   assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
-  assert.equal(metrics.groups,grade===10?221:66,'Grade '+grade+' mobile catalogue count');
+  assert.equal(metrics.groups,grade===10?218:66,'Grade '+grade+' mobile catalogue count');
   await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
   const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
   await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});
@@ -494,7 +503,7 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
- assert.equal(await page.locator('#groups button.place').count(),76,'Preserve 71 current Grade 9 records and add five provinces');
+ assert.equal(await page.locator('#groups button.place').count(),77,'Grade 9 must retain 71 base objects, add the Podlasie–Brest Depression, and show five provinces');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
  const waterLayer=page.locator('#byLayer-water');
@@ -506,12 +515,19 @@ try{
  assert(!await belarusTectonicToggle.isChecked());
  await belarusTectonicToggle.check();
  await page.locator('#belarusTectonicControls[data-active="true"]').waitFor({timeout:15000});
+ for(const [kind,color] of Object.entries({positive:'rgb(223, 57, 59)',negative:'rgb(38, 114, 207)',transition:'rgb(120, 129, 141)'}))
+  assert.equal(await page.locator('#belarusTectonicControls [data-tectonic-kind="'+kind+'"] .tectonic-dot').evaluate(el=>getComputedStyle(el).backgroundColor),color);
+
  await choose('Жлобінская седлавіна');
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
- await page.locator('#stage[data-belarus-tectonic-outlines="8"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#factFootnote').isVisible(),false);
  assert.match(await page.locator('#factExtra a').getAttribute('href'),/arcgis/);
+ await choose('Падляска-Брэсцкая ўпадзіна');
+ await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Подлясско-Брестская впадина'));
+ assert.match(await page.locator('#factExtra a').getAttribute('href'),/commons[.]wikimedia[.]org/);
+
  await page.locator('#factClose').click();
  await belarusTectonicToggle.uncheck();
  await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
@@ -554,12 +570,12 @@ try{
  await choose('Мінск');
  // The animation is marked done before its final frame is painted.
  await page.waitForFunction(()=>{
-  const {flightZoom,zoom}=document.getElementById('stage').dataset;
-  return Math.abs(Number(zoom)-Number(flightZoom))<.001;
+  const {flight,flightZoom,zoom}=document.getElementById('stage').dataset;
+  return flight==='done'&&Math.abs(Number(zoom)-Number(flightZoom))<.001;
  },null,{timeout:12000});
  const belarusCityZoom=Number(await page.locator('#stage').getAttribute('data-zoom'));
- assert(Math.abs(belarusCityZoom/initialBelarus.home-1.08)<.025,
-  'Grade 9 city zoom must be gentle (~8%): '+JSON.stringify({belarusCityZoom,initialBelarus}));
+ assert(Math.abs(belarusCityZoom/initialBelarus.home-3)<.001,
+  'Grade 9 city zoom must be 3× its initial atlas view: '+JSON.stringify({belarusCityZoom,initialBelarus}));
  assert.equal((await page.locator('#factName').innerText()).trim(),'Мінск');
  assert.match(await page.locator('#legendTitle').innerText(),/Умоўныя абазначэнні/);
  assert.match(await page.locator('#mapMode').innerText(),/Палітычны/);
@@ -625,8 +641,8 @@ try{
  const indiaName=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Индия','be'));
  await choose(indiaName);
  assert.deepEqual(await page.locator('#factMeta dt').allInnerTexts(),
-  ['Плошча тэрыторыі','Сталіца','Насельніцтва','Форма кіравання','Тып дзяржаўнага ўладкавання']);
- assert.equal(await page.locator('#factMeta dd').count(),5,'State reference must show precisely five facts');
+  ['Сталіца','Агульная плошча','Насельніцтва','Форма кіравання','Адміністрацыйна-тэрытарыяльны лад','Валюта']);
+ assert.equal(await page.locator('#factMeta dd').count(),6,'State reference must show all six verified facts');
  assert.match(await page.locator('#factMeta').innerText(),/2025/,'Country population needs a dated estimate');
  assert.match(await page.locator('#factMeta').innerText(),/Нью-Дэлі/,'Country capital must be correct');
  assert(!/Кропка-арыенцір|Тэматычная група/.test(await page.locator('#factPanel').innerText()),
@@ -657,7 +673,15 @@ try{
  await auditNaturalZones(browser,BASE,dir);
  await auditBelarusProvinces(browser,BASE);
  await auditBelarusProtected(browser,BASE,dir);
+ await auditSovereignProfiles(browser,BASE,dir,{lang:'ru',width:1365});
+ await auditSovereignProfiles(browser,BASE,dir,{lang:'be',width:390,offline:true});
  await auditRelease(browser,BASE,dir);
+ await auditCountryMetricLabels(browser,BASE,dir);
+ await auditPowerPlantMarkers(browser,BASE);
+ await auditArchipelagoLabels(browser,BASE);
+ await auditMineralFacts(browser,BASE);
+ await auditDependentTerritories(browser,BASE);
+ await auditTerritorialProfiles(browser,BASE);
  console.log('VISUAL_BROWSER_TESTS_PASSED — actual built globe screenshots in visual-output/');
 }catch(e){
  console.error('VISUAL_BROWSER_TEST_FAILED',e?.stack||String(e));

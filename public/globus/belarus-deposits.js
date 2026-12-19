@@ -2,16 +2,25 @@
 (function(){
 'use strict';
 const kinds=['oil','potash','rock-salt','dolomite'];
-const symbolSource='https://profiminer.ru/article/mineral-icons/';
 const files=Object.fromEntries(kinds.map(kind=>[kind,'./mineral-symbols/'+kind+'.svg']));
 const locale={
- ru:{title:'Месторождения полезных ископаемых',filter:'Вид полезного ископаемого',all:'Все месторождения',oil:'Нефть',potash:'Калийные соли','rock-salt':'Каменная соль',dolomite:'Доломит',region:'Регион',reference:'Точка месторождения',source:'Источник местоположения',symbols:'Источник условных знаков: ProfiMiner'},
- be:{title:'Радовішчы карысных выкапняў',filter:'Від карыснага выкапню',all:'Усе радовішчы',oil:'Нафта',potash:'Калійныя солі','rock-salt':'Каменная соль',dolomite:'Даламіт',region:'Рэгіён',reference:'Кропка радовішча',source:'Крыніца месцазнаходжання',symbols:'Крыніца ўмоўных знакаў: ProfiMiner'},
- en:{title:'Mineral deposits',filter:'Mineral type',all:'All deposits',oil:'Oil',potash:'Potash','rock-salt':'Rock salt',dolomite:'Dolomite',region:'Region',reference:'Deposit reference point',source:'Location source',symbols:'Map-symbol reference: ProfiMiner'}
+ ru:{title:'Месторождения полезных ископаемых',filter:'Вид полезного ископаемого',all:'Все месторождения',oil:'Нефть',potash:'Калийные соли','rock-salt':'Каменная соль',dolomite:'Доломит',region:'Регион',reference:'Точка месторождения',source:'Источник местоположения'},
+ be:{title:'Радовішчы карысных выкапняў',filter:'Від карыснага выкапню',all:'Усе радовішчы',oil:'Нафта',potash:'Калійныя солі','rock-salt':'Каменная соль',dolomite:'Даламіт',region:'Рэгіён',reference:'Кропка радовішча',source:'Крыніца месцазнаходжання'},
+ en:{title:'Mineral deposits',filter:'Mineral type',all:'All deposits',oil:'Oil',potash:'Potash','rock-salt':'Rock salt',dolomite:'Dolomite',region:'Region',reference:'Deposit reference point',source:'Location source'}
 };
 const text=lang=>locale[lang]||locale.ru;
 const entries=window.GLOBE_BELARUS_DEPOSIT_DATA||{};
 const get=name=>Object.hasOwn(entries,name)?entries[name]:null;
+// Host structures follow the reviewed Grade 9 assignment in docs/GRADE9_DEPOSITS.md.
+const hosts=Object.freeze({
+ 'Речицкое':'Припятский прогиб','Осташковичское':'Припятский прогиб',
+ 'Старобинское':'Припятский прогиб','Петриковское':'Припятский прогиб',
+ 'Мозырское':'Припятский прогиб','Руба':'Оршанская впадина'
+});
+function focus(name){
+ const row=get(name);
+ return row?{name,kind:row.kind,host:Object.hasOwn(hosts,name)?hosts[name]:null,lat:row.lat,lon:row.lon}:null;
+}
 const inView=(grade,mode)=>grade===9&&mode==='physical';
 const filtered=kind=>Object.entries(entries).filter(([,r])=>kind==='all'||r.kind===kind);
 function mapPoint(o,project,w,h){
@@ -40,7 +49,7 @@ function decodeAreas(payload,geo){
  return rows;
 }
 function controls(root,getState,redraw,localName){
- let enabled=false,kind='all',langKey='',areaEnabled=false,requested=false,areaData=new Map();
+ let enabled=false,kind=kinds[0],langKey='',areaEnabled=false,requested=false,areaData=new Map();
  const geo=window.GlobeGeodesy;
  const svg={};
  const el=(name,cls)=>{const a=document.createElement(name);if(cls)a.className=cls;return a;};
@@ -48,36 +57,39 @@ function controls(root,getState,redraw,localName){
  const title=el('strong'),check=el('label','legend-row');check.append(toggle,title);
  const options=el('div','deposit-options'),filterLabel=el('label','deposit-filter'),filterName=el('span'),filter=el('select');
  filter.id='belarusDepositsFilter';filterLabel.append(filterName,filter);
- const key=el('div','deposit-key'),credit=el('a','map-legend-note');
- credit.href=symbolSource;credit.target='_blank';credit.rel='noopener';
+ const key=el('div','deposit-key');
  const areaCheck=el('input');areaCheck.type='checkbox';areaCheck.id='belarusDepositAreasToggle';
- const areaLabel=el('label','legend-row'),areaTitle=el('span'),areaNote=el('p','map-legend-note');
- areaLabel.append(areaCheck,areaTitle);options.append(filterLabel,key,areaLabel,areaNote,credit);
- const active=()=>{const {grade,mode}=getState();return enabled&&inView(grade,mode);};
+ const areaLabel=el('label','legend-row'),areaTitle=el('span');
+ areaLabel.append(areaCheck,areaTitle);options.append(filterLabel,key,areaLabel);
+ const selection=()=>focus(getState().depositName);
+ const active=()=>{const {grade,mode}=getState();return inView(grade,mode)&&(enabled||Boolean(selection()));};
+ const shownKind=()=>selection()?.kind||kind;
  function sync(){
   const {grade,mode,lang}=getState();const d=text(lang);
   root.hidden=!inView(grade,mode);
   if(root.hidden){root.replaceChildren();return;}
   if(!root.childNodes.length)root.append(check,options);
   if(langKey!==lang){
-   langKey=lang;title.textContent=d.title;filterName.textContent=d.filter;credit.textContent=d.symbols;
-   const a=areaText[lang]||areaText.ru;areaTitle.textContent=a.toggle;areaNote.textContent=a.note;
-   filter.replaceChildren(...['all',...kinds].map(k=>{const option=el('option');option.value=k;option.textContent=d[k];return option;}));
+   langKey=lang;title.textContent=d.title;filterName.textContent=d.filter;
+   const a=areaText[lang]||areaText.ru;areaTitle.textContent=a.toggle;
+   filter.replaceChildren(...kinds.map(k=>{const option=el('option');option.value=k;option.textContent=d[k];return option;}));
    key.replaceChildren(...kinds.map(k=>{
     const row=el('div','legend-row'),image=el('img'),label=el('span');row.dataset.mineralKey=k;
     image.src=files[k];image.alt='';image.width=image.height=23;label.textContent=d[k];
     row.append(image,label);return row;
    }));
   }
-  toggle.checked=enabled;filter.value=kind;options.hidden=!enabled;
-  areaCheck.checked=areaEnabled;areaNote.hidden=!areaEnabled;
-  if(enabled&&geo&&!requested){
+   const current=selection(),show=active();
+  toggle.checked=show;toggle.disabled=Boolean(current);
+  filter.value=shownKind();filter.disabled=Boolean(current);options.hidden=!show;
+  areaCheck.checked=areaEnabled;
+  if(show&&geo&&!requested){
    requested=true;
    fetch('./belarus-deposit-areas.json').then(r=>{if(!r.ok)throw Error('Mineral register '+r.status);return r.json();})
     .then(x=>{areaData=decodeAreas(x,geo);redraw();}).catch(error=>console.info(error));
   }
-  root.dataset.active=String(enabled);root.dataset.filter=kind;
-  if(enabled)for(const k of kinds)if(!svg[k]){
+  root.dataset.active=String(show);root.dataset.filter=shownKind();
+  if(show)for(const k of kinds)if(!svg[k]){
    const img=new Image();img.onload=redraw;img.src=files[k];svg[k]=img;
   }
  }
@@ -91,20 +103,19 @@ function controls(root,getState,redraw,localName){
   const path=geo.geoPath(p,ctx);
   let count=0;ctx.save();
   ctx.strokeStyle='#ffeca9';ctx.fillStyle='#ffdd73';ctx.lineWidth=1.35;
-  for(const [name] of filtered(kind))for(const geom of areaData.get(name)||[]){
+  for(const [name] of filtered(shownKind()))for(const geom of areaData.get(name)||[]){
    ctx.beginPath();path(geom);ctx.globalAlpha=.13;ctx.fill('evenodd');ctx.globalAlpha=.83;ctx.stroke();count++;
   }
   ctx.restore();return count;
  }
- function select(name){const row=get(name);if(!row)return;enabled=true;if(kind!=='all'&&kind!==row.kind)kind=row.kind;sync();redraw();}
  function markerBoxes(project,w,h){
   if(!active())return [];
-  return filtered(kind).map(([,o])=>mapPoint(o,project,w,h)).filter(Boolean).map(p=>[p.x-13,p.y-13,26,26]);
+  return filtered(shownKind()).map(([,o])=>mapPoint(o,project,w,h)).filter(Boolean).map(p=>[p.x-13,p.y-13,26,26]);
  }
  function draw(ctx,project,w,h,selected,otherLabels=[]){
   if(!active())return [];
   const lang=getState().lang, placed=[];
-  const candidates=filtered(kind).sort(([a],[b])=>Number(b===selected)-Number(a===selected))
+  const candidates=filtered(shownKind()).sort(([a],[b])=>Number(b===selected)-Number(a===selected))
    .map(([name,o])=>[name,o,mapPoint(o,project,w,h)]).filter(([,o,p])=>p&&svg[o.kind]?.naturalWidth);
   const markerBoxes=candidates.map(([,o,p])=>[p.x-10,p.y-10,20,20]);
   const boxes=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...otherLabels];
@@ -131,13 +142,13 @@ function controls(root,getState,redraw,localName){
  function hit(x,y,w,h,project){
   if(!active())return null;
   let found=null,distance=14;
-  for(const [name,o] of filtered(kind)){
+  for(const [name,o] of filtered(shownKind())){
    const p=mapPoint(o,project,w,h);if(!p)continue;
    const d=Math.hypot(p.x-x,p.y-y);if(d<distance){found=name;distance=d;}
   }
   return found;
  }
- return {sync,active,select,draw,hit,areas,markerBoxes};
+ return {sync,active,draw,hit,areas,markerBoxes};
 }
-window.GLOBE_BELARUS_DEPOSITS={entries,get,kinds,files,text,filtered,controls,inView,mapPoint,decodeAreas};
+window.GLOBE_BELARUS_DEPOSITS={entries,get,kinds,files,text,filtered,focus,controls,inView,mapPoint,decodeAreas};
 })();

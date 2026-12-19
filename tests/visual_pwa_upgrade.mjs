@@ -4,14 +4,19 @@ import {runUpgrade} from './pwa_upgrade_support.mjs';
 const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
 assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
-const schoolUpgrade=newCore.includes('school-platforms');
+const issue29=newCore.includes('issue29-v1');
+const coalUpgrade=issue29||newCore.includes('coal-basins-v2');
+const schoolUpgrade=coalUpgrade||newCore.includes('school-platforms');
 const gridUpgrade=schoolUpgrade||newCore.includes('grade6-graticule');
 const selectedOnly=schoolUpgrade||newCore.includes('graticule-v3');
-const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js','natural-zones.js']:[]),...(schoolUpgrade?['tectonic-platforms.json']:[])];
+const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js','natural-zones.js']:[]),...(schoolUpgrade?['tectonic-platforms.json']:[]),...(coalUpgrade?['grade8-coal-areas.js','grade8-coal-supplement.js']:[])];
 try{
  await runUpgrade(browser,{
   oldDir,newDir,oldCore,newCore,
-  candidateAssets:names.map(n=>'/globus/'+n)
+  candidateAssets:[...names.map(n=>'/globus/'+n),...(issue29?[
+   '/globus/belarus-podlasie-brest.json','/globus/grade10-urban-outlines.js','/globus/mineral-markers.js',
+   '/globus/power-plant-markers.js','/globus/archipelago-labels.js','/globus/country-profiles.js',
+   '/globus/territorial-profiles.js','/assets/flags/ls.svg']:[])]
  },async(page,base)=>{
   const globe=page.frameLocator('#geographyGlobe');
   await globe.locator('#stage[data-natural-zones-status="ready"]').waitFor();
@@ -45,6 +50,19 @@ try{
    await globe.locator('#stage[data-flight="done"][data-tectonic-selected="Индостанская платформа"][data-tectonic-platform-outline-labels="1"]').waitFor();
    assert.equal(await globe.locator('#factDescription a').textContent(),'Источник');
   }
+  if(coalUpgrade){
+   await page.goto(base+'/#nomenclature/8');
+   await globe.locator('#stage[data-resource-outline=""]').waitFor();
+   for(const name of ['Канско-Ачинский буроугольный бассейн','Печорский угольный бассейн',
+       'Тунгусский угольный бассейн','Аппалачский угольный бассейн']){
+    const row=globe.locator('#groups button[data-obj]').filter({hasText:name});
+    const group=row.locator('xpath=ancestor::details').first();
+    if(await group.getAttribute('open')===null)await group.locator('summary').click();
+    await row.click();
+    await globe.locator('#stage[data-flight="done"][data-resource-outline="'+name+'"]').waitFor();
+    assert.equal(await globe.locator('#factDescription a').textContent(),'Источник');
+   }
+  }
   await page.goto(base+'/#nomenclature/9');
   await globe.locator('#belarusProvincesControls[data-province-status="ready"]').waitFor({state:'attached'});
   const l=globe.locator('#legendPanel');if(await l.getAttribute('open')===null)await l.locator('summary').click();
@@ -63,5 +81,5 @@ try{
    assert.equal(await globe.locator('#graticuleMapLabel').textContent(),'Северный тропик · 23°26′ с. ш.');
   }
  });
- console.log('PWA actual previous build -> accepted update -> cold offline: '+(schoolUpgrade?6:newCore.includes('graticule-v2')||selectedOnly?5:gridUpgrade?4:3)+' thematic layers and saved Meteolab passed');
+ console.log('PWA actual previous build -> accepted update -> cold offline: '+(coalUpgrade?7:schoolUpgrade?6:newCore.includes('graticule-v2')||selectedOnly?5:gridUpgrade?4:3)+' thematic layers and saved Meteolab passed');
 }finally{await browser.close();}

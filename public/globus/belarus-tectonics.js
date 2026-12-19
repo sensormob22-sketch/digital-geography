@@ -2,11 +2,14 @@
 (function(){
 'use strict';
 const source='https://www.arcgis.com/home/item.html?id=91a4c886df2b4f5b9b692a1c03e3da44';
-const palette={positive:'#ffc484',negative:'#a9c5ff',transition:'#e3b1fa'};
+const podlasie='Подлясско-Брестская впадина';
+const podlasieSource='https://commons.wikimedia.org/wiki/File:Belarus_tectonic_map.svg';
+const sourceFor=name=>name===podlasie?podlasieSource:source;
+const palette=Object.freeze({positive:'#df393b',negative:'#2672cf',transition:'#78818d'});
 const language={
- ru:{title:'Тектоническое строение Беларуси',positive:'Положительные структуры',negative:'Отрицательные структуры',transition:'Переходные структуры',level:'Геологический уровень',basement:'Кристаллический фундамент',point:'Точка привязки',note:'Границы структур недоступны.',source:'Источник: электронный атлас'},
- be:{title:'Тэктанічная будова Беларусі',positive:'Дадатныя структуры',negative:'Адмоўныя структуры',transition:'Пераходныя структуры',level:'Геалагічны ўзровень',basement:'Крышталічны фундамент',point:'Кропка прывязкі',note:'Межы структур недаступныя.',source:'Крыніца: электронны атлас'},
- en:{title:'Tectonic structure of Belarus',positive:'Uplifted structures',negative:'Depressed structures',transition:'Transitional structures',level:'Geological level',basement:'Crystalline basement',point:'Reference point',note:'Structure boundaries are unavailable.',source:'Source: electronic atlas'}
+ ru:{title:'Тектоническое строение Беларуси',positive:'Положительные структуры',negative:'Отрицательные структуры',transition:'Переходные структуры (седловины)',level:'Геологический уровень',basement:'Кристаллический фундамент',point:'Точка привязки',note:'Границы структур недоступны.',source:'Источник: электронный атлас'},
+ be:{title:'Тэктанічная будова Беларусі',positive:'Дадатныя структуры',negative:'Адмоўныя структуры',transition:'Пераходныя структуры (седлавіны)',level:'Геалагічны ўзровень',basement:'Крышталічны фундамент',point:'Кропка прывязкі',note:'Межы структур недаступныя.',source:'Крыніца: электронны атлас'},
+ en:{title:'Tectonic structure of Belarus',positive:'Uplifted structures',negative:'Depressed structures',transition:'Transitional structures (saddles)',level:'Geological level',basement:'Crystalline basement',point:'Reference point',note:'Structure boundaries are unavailable.',source:'Source: electronic atlas'}
 };
 const text=lang=>language[lang]||language.ru;
 const entries=[
@@ -26,6 +29,10 @@ const entries=[
   'На северо-востоке страны кристаллический фундамент погружён под осадочный чехол.',
   'На паўночным усходзе краіны крышталічны фундамент апушчаны пад асадкавы чахол.',
   'In northeastern Belarus the crystalline basement lies deeper beneath the sedimentary cover.'],
+ [podlasie,'Падляска-Брэсцкая ўпадзіна','Podlasie–Brest Depression','negative',52.31,24.24,
+  'Отрицательная структура на юго-западе Беларуси, продолжающаяся в Польшу. На карте показана белорусская часть.',
+  'Адмоўная структура на паўднёвым захадзе Беларусі, якая працягваецца ў Польшчу. На карце паказана беларуская частка.',
+  'A depressed tectonic structure in southwestern Belarus continuing into Poland. The map shows its Belarusian section.'],
  ['Припятский прогиб','Прыпяцкі прагін','Pripyat Trough','negative',52.32,29.90,
   'Разломами ограничена глубокая структура юга Беларуси. Она развивалась в девоне; прогиб не совпадает с долиной реки Припять.',
   'Разломамі абмежавана глыбокая структура поўдня Беларусі. Яна развівалася ў дэвоне; прагін не супадае з далінай ракі Прыпяць.',
@@ -100,7 +107,7 @@ function controls(root,getState,redraw,onGeometry){
    wording=lang;const d=text(lang);title.textContent=d.title;note.textContent=d.note;link.textContent=d.source;
    key.replaceChildren(...Object.entries(palette).map(([kind,color])=>{
     const row=document.createElement('div'),dot=document.createElement('i'),caption=document.createElement('span');
-    row.className='legend-row';dot.className='legend-mark tectonic-dot';dot.style.background=color;
+    row.className='legend-row';row.dataset.tectonicKind=kind;dot.className='legend-mark tectonic-dot';dot.style.background=color;
     dot.setAttribute('aria-hidden','true');caption.textContent=d[kind];row.append(dot,caption);return row;
    }));
   }
@@ -108,8 +115,11 @@ function controls(root,getState,redraw,onGeometry){
   note.hidden=!enabled||shapes.size===records.size;
   if(geo&&!requested){
    requested=true;
-   fetch('./belarus-tectonic-geometry.json').then(r=>{if(!r.ok)throw Error('Regional tectonic layer: '+r.status);return r.json();})
-    .then(p=>{shapes=decode(p,geo);sync();onGeometry?.();redraw();}).catch(error=>console.info(error));
+   // The independently licensed new contour is isolated from the previous atlas.
+   for(const file of ['belarus-tectonic-geometry.json','belarus-podlasie-brest.json'])
+    fetch('./'+file).then(r=>{if(!r.ok)throw Error('Regional tectonic layer: '+r.status);return r.json();})
+     .then(p=>{for(const [name,shape] of decode(p,geo))shapes.set(name,shape);sync();onGeometry?.();redraw();})
+     .catch(error=>console.info(error));
   }
   root.dataset.active=String(enabled);
  }
@@ -140,20 +150,24 @@ function controls(root,getState,redraw,onGeometry){
   }
   ctx.restore();return items.length;
  }
- function draw(ctx,project,w,h,selected,nearby=[],labelBoxes=[]){
-  if(!active())return [];
-  const {lang}=getState(),names=[];
-  const data=[...records.entries()].sort(([a],[b])=>Number(b===selected)-Number(a===selected));
+ function draw(ctx,project,w,h,selected,nearby=[],labelBoxes=[],deposit=null){
+  const {grade,mode,lang}=getState(),names=[];
+  const host=deposit?.host&&get(deposit.host);
+  if(!visible(grade,mode)||(!deposit&&!active())||(deposit&&!host))return [];
+  const data=deposit?[[deposit.host,host]]:[...records.entries()].sort(([a],[b])=>Number(b===selected)-Number(a===selected));
   const rects=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...nearby];
   ctx.save();ctx.font='700 11px system-ui, sans-serif';ctx.textBaseline='middle';
   for(const [name,rec] of data){
-   const p=marker(rec,project,w,h);if(!p)continue;
+   const p=marker(deposit||rec,project,w,h);if(!p)continue;
    const color=palette[rec.kind];
-   ctx.beginPath();ctx.arc(p.x,p.y,name===selected?7:4.7,0,Math.PI*2);
-   ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
-   if(name===selected){ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();}
+   if(!deposit){
+    ctx.beginPath();ctx.arc(p.x,p.y,name===selected?7:4.7,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
+    if(name===selected){ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();}
+   }
    const caption=localized(rec.names,lang),width=Math.min(w-20,ctx.measureText(caption).width+14);
-   for(const [dx,dy] of [[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]]){
+   const offsets=deposit?[[0,28],[0,50],[0,-57],[65,28],[-65,28],[82,-31],[-82,-31],[0,72],[0,-79]]:[[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]];
+   for(const [dx,dy] of offsets){
     const x=Math.min(w-width-6,Math.max(6,p.x-width/2+dx)),y=p.y+dy;
     if(y<4||y+20>h-4||rects.some(([a,b,c,d])=>x<a+c+2&&x+width>a-2&&y<b+d+2&&y+20>b-2))continue;
     ctx.beginPath();ctx.roundRect(x,y,width,20,4);ctx.fillStyle='#132742ed';ctx.fill();
@@ -166,7 +180,7 @@ function controls(root,getState,redraw,onGeometry){
  function hit(x,y,w,h,project,camera){
   if(!active())return null;
   let result=null,dist=16;
-  for(const [name,r] of records){const p=marker(r,project,w,h);if(!p)continue;
+  for(const [name,r] of (getState().depositName?[]:records)){const p=marker(r,project,w,h);if(!p)continue;
    const d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;result=name;}}
   if(result||!camera||!shapes.size||!geo)return result;
   const {zoom,lon,lat}=camera,r=Math.min(w,h)*.445*zoom;
@@ -178,5 +192,5 @@ function controls(root,getState,redraw,onGeometry){
  }
  return {sync,active,select,draw,hit,areas,focus,hasOutline:name=>shapes.has(name)};
 }
-window.GLOBE_BELARUS_TECTONICS={get,entries,text,localized,source,visible,marker,decode,note,controls};
+window.GLOBE_BELARUS_TECTONICS={get,entries,text,localized,source,sourceFor,palette,visible,marker,decode,note,controls};
 })();

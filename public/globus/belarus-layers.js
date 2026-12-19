@@ -7,7 +7,7 @@ const labels={
  en:{title:'Belarus map layers',relief:'Relief of Belarus',water:'Inland waters',protected:'Protected natural areas',cities:'Largest cities',agglomeration:'Minsk agglomeration'}
 };
 const types={
- relief:/^(Гряда|Гряды|Возвышенность|Низменность|Равнина|Высшая точка Беларуси)$/,
+ relief:/^(Гряда|Гряды|Возвышенность|Низменность|Равнина|Горная вершина)$/,
  water:/^(Река|Приток|Озеро|Группа озёр|Водохранилище|Канал)/,
  protected:/^(Биосферный заповедник|Национальный парк|Заказник)$/,
  cities:/^(Город|Столица|Областной центр)$/,

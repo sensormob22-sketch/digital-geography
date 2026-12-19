@@ -114,7 +114,7 @@ function boundsFromPaths(paths,ref){
 function focusFor(o,areas,global,regional,width,height,maxZoom=650){
  const ref={lat:o.lat,lon:o.lon};
  const hydro=matching(o,global,regional);
- const area=areas?.get?.(o.rawName)||null;
+ const area=areas?.get?.(o.rawName,o)||null;
  // The source hydrology geometry has priority over the old schematic ellipse.
  let paths=null;
  if(hydro)paths=hydro.f.paths;

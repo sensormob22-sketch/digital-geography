@@ -42,10 +42,10 @@ try{
    const atlas=p.locator('#groups [data-obj]').filter({hasText:lang==='be'?'Атлас':lang==='en'?'Atlas':'Атлас'}).first();
    const section=atlas.locator('xpath=ancestor::details').first();if(await section.getAttribute('open')===null)await section.locator('summary').click();
    await atlas.click();
-   await p.locator('#stage[data-flight="done"]').waitFor();await p.locator('#disclaimer').waitFor();
+   await p.locator('#stage[data-flight="done"]').waitFor();assert(!await p.locator('#disclaimer').isVisible());
    await p.locator('#factClose').click();await p.locator('#disclaimer').waitFor({state:'hidden'});
    assert.deepEqual(errors,[]);
-   console.log('GRADE7_REGION_LISTS',lang,width,offline?'offline':'online','six sections, stable inventory/search, contextual legend notice');
+   console.log('GRADE7_REGION_LISTS',lang,width,offline?'offline':'online','six sections, stable inventory/search, no generic legend notes');
   }finally{await c.close();}
  }
 }finally{await b.close();await a.close();}
