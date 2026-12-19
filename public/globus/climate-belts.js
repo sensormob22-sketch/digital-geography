@@ -145,37 +145,33 @@ const labels={
  be:['Паказваць на глобусе','Межы абагульнены для вучэбнай карты (крок сеткі 1°).','Крыніца: Т. Самсонаў, практыкаванне 3 (CC0)','Не ўдалося загрузіць кліматычны слой.','Экватарыяльны','Субэкватарыяльны','Трапічны','Субтрапічны','Умераны','Субарктычны / субантарктычны','Арктычны / антарктычны'],
  en:['Show on globe','Boundaries are generalized for the classroom (1° grid).','Source: T. Samsonov, exercise 3 (CC0)','Could not load the climate layer.','Equatorial','Subequatorial','Tropical','Subtropical','Temperate','Subarctic / subantarctic','Arctic / Antarctic']
 };
-function controls(root,state,redraw,onSelect,onClear){
+function controls(root,state,redraw,onSelect){
  const section=root.closest('#climateBeltsPanel');
  const el=(name,cls)=>Object.assign(document.createElement(name),cls?{className:cls}:{});
- const box=el('input');box.type='checkbox';box.id='climateBeltsToggle';
- const title=el('span'),label=el('label','legend-row');label.append(box,title);
  const key=el('div','legend-key'),note=el('p','map-legend-note'),link=el('a'),credit=el('small');
  link.href=source;link.target='_blank';link.rel='noopener';credit.append(link);
  const status=el('p','map-legend-note');status.setAttribute('role','status');
  const info=el('div');info.id='climateBeltsKey';info.append(key,note,credit);
- box.setAttribute('aria-controls',info.id);
 
- let data=null,pending=false,failed=false,lang='';
+ let data=null,failed=false,lang='',requestSerial=0;
  const buttons=new Map();
  const visible=()=>{const {grade,mode}=state();return grade===7&&mode==='physical';};
  function sync(){
   const activeHere=visible();
   if(section)section.hidden=!activeHere;
   root.hidden=!activeHere;
-  if(activeHere&&!label.isConnected)root.append(info,label,status);
+  if(activeHere&&!info.isConnected)root.append(info,status);
   else if(!activeHere&&root.childNodes.length)root.replaceChildren();
-  if(!activeHere)box.checked=false;
   info.hidden=false;
   const selection=state().selected;
   for(const [id,b] of buttons){b.classList.toggle('active',id===selection);b.setAttribute('aria-pressed',String(id===selection));}
-  root.dataset.active=visible()&&box.checked&&data?'true':'false';
+  root.dataset.active=active()?'true':'false';
   const next=state().lang||'ru',messages=labels[next]||labels.ru;
   status.textContent=failed?messages[3]:'';
   if(lang===next)return;
   lang=next;
   section.querySelector('summary').textContent=({ru:'Климатические пояса мира',be:'Кліматычныя паясы свету',en:'World climate belts'})[next];
-  title.textContent=messages[0];note.textContent=messages[1];link.textContent=messages[2];
+  note.textContent=messages[1];link.textContent=messages[2];
   key.replaceChildren();
   buttons.clear();
   for(let code=1;code<=7;code++){
@@ -187,7 +183,11 @@ function controls(root,state,redraw,onSelect,onClear){
    b.setAttribute('aria-pressed',String(id===selection));
    swatch.style.backgroundColor=colors[Number(id[0])];swatch.setAttribute('aria-hidden','true');
    b.append(swatch,beltName(id,next));
-   b.addEventListener('click',async()=>{if(!box.checked)box.checked=true;await ensureLoaded();if(active())onSelect(id);});
+   b.addEventListener('click',async()=>{
+    const version=++requestSerial,revision=state().revision;
+    await ensureLoaded();
+    if(data&&visible()&&version===requestSerial&&revision===state().revision)onSelect(id);
+   });
    row.append(b);buttons.set(id,b);
    }
   }
@@ -196,24 +196,19 @@ function controls(root,state,redraw,onSelect,onClear){
  function ensureLoaded(){
   if(data)return Promise.resolve();
   if(task)return task;
-  pending=true;failed=false;sync();
+  failed=false;sync();
   task=(async()=>{
    try{
     const res=await fetch('./climate-belts.json');
     if(!res.ok)throw Error('Climate layer '+res.status);
     data=decode(await res.json());
-   }catch(e){failed=true;box.checked=false;console.warn(e);}
-   finally{task=null;pending=false;sync();redraw();}
+   }catch(e){failed=true;console.warn(e);}
+   finally{task=null;sync();redraw();}
   })();
   return task;
  }
- box.addEventListener('change',()=>{
-  if(!box.checked)onClear();
-  sync();redraw();
-  if(box.checked)ensureLoaded();
- });
- const active=()=>Boolean(visible()&&box.checked&&data);
- return {sync,latitudeRow(id,language){return latitudeRow(data,id,language);},anchor(id){return active()?anchorFor(data,id):null;},
+ const active=()=>Boolean(visible()&&state().selected&&data);
+ return {sync,latitudeRow(id,language){return latitudeRow(data,id,language);},anchor(id){return data?anchorFor(data,id):null;},
  hit(x,y,w,h,zoom,lon,lat){
   if(!active()||w<=0||h<=0)return '';
   const r=Math.min(w,h)*.445*zoom;

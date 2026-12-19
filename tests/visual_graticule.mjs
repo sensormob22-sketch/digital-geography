@@ -34,7 +34,9 @@ export async function auditGraticule(browser,base,out){
    assert.equal(await panel.locator('input,details,.map-legend').count(),0);
    assert.equal(await frame.locator('#grade6MapModeToggle').count(),0);
    assert.equal(await frame.locator('#globeSidebar > :last-child').getAttribute('id'),'legendPanel');
-   assert.deepEqual(await panel.locator('#graticuleGroups > li > button').allTextContents(),g.entries.map(e=>g.label(e,lang)));
+   assert.equal(await frame.locator('#groups #graticulePanel').count(),1,'Degree grid belongs inside the object list');
+   assert.deepEqual(await panel.locator('#graticuleGroups > li > button.place strong').allTextContents(),g.entries.map(e=>g.label(e,lang)));
+   assert.deepEqual(await panel.locator('#graticuleGroups > li > button.place small').allTextContents(),g.entries.map(e=>g.type(e,lang)));
    await idle(false);
    await select('parallel-0').focus();await select('parallel-0').press('Enter');await active('parallel-0');
    let n=0;
@@ -81,6 +83,8 @@ export async function auditGraticule(browser,base,out){
    await hit(frame.locator('#factClose'));await idle(false);assert(!await mapLabel.isVisible());
    await hit(select('date-line'));await active('date-line');
    await hit(frame.locator('#reset'));await idle(false);assert(!await mapLabel.isVisible());
+   assert.equal(await panel.getAttribute('open'),null,'Reset folds the graticule list');
+   await hit(panel.locator(':scope > summary'));
    await hit(select('parallel-0'));await active('parallel-0');
    await gesture.scrollIntoViewIfNeeded();
    const linePoint=await gesture.evaluate(el=>({x:el.clientWidth/2+el.clientWidth*.106,y:el.clientHeight/2}));

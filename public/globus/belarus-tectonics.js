@@ -91,29 +91,30 @@ function decode(payload,geo){
  return map;
 }
 function controls(root,getState,redraw,onGeometry){
- let enabled=false,wording,shapes=new Map(),requested=false;
+ let wording,shapes=new Map(),requested=false;
  const geo=window.GlobeGeodesy;
- const label=document.createElement('label'),input=document.createElement('input'),title=document.createElement('strong');
- input.type='checkbox';input.id='belarusTectonicToggle';label.className='legend-row';label.append(input,title);
+ const title=document.createElement('strong');
  const key=document.createElement('div'),note=document.createElement('p'),link=document.createElement('a');
  note.className='map-legend-note';link.href=source;link.target='_blank';link.rel='noopener';
- const active=()=>{const {grade,mode}=getState();return enabled&&visible(grade,mode);};
+ const active=()=>{const {grade,mode,selected}=getState();return Boolean(selected)&&visible(grade,mode);};
  function sync(){
   const {grade,mode,lang}=getState();
-  root.hidden=!visible(grade,mode);
-  if(root.hidden){root.replaceChildren();return;}
-  if(!root.childNodes.length)root.append(label,key,note,link);
+  root.hidden=!active();
+  if(root.hidden)root.replaceChildren();
+  else{
+  if(!root.childNodes.length)root.append(title,key,note,link);
   if(wording!==lang){
    wording=lang;const d=text(lang);title.textContent=d.title;note.textContent=d.note;link.textContent=d.source;
    key.replaceChildren(...Object.entries(palette).map(([kind,color])=>{
     const row=document.createElement('div'),dot=document.createElement('i'),caption=document.createElement('span');
-    row.className='legend-row';row.dataset.tectonicKind=kind;dot.className='legend-mark tectonic-dot';dot.style.background=color;
+    row.className='legend-row';row.dataset.tectonicKind=kind;dot.className='legend-mark tectonic-dot'+(kind==='transition'?' saddle':'');dot.style.backgroundColor=color;
     dot.setAttribute('aria-hidden','true');caption.textContent=d[kind];row.append(dot,caption);return row;
    }));
   }
-  input.checked=enabled;key.hidden=note.hidden=link.hidden=!enabled;
-  note.hidden=!enabled||shapes.size===records.size;
-  if(geo&&!requested){
+  key.hidden=link.hidden=false;
+  note.hidden=shapes.size===records.size;
+  }
+  if(grade===9&&geo&&!requested){
    requested=true;
    // The independently licensed new contour is isolated from the previous atlas.
    for(const file of ['belarus-tectonic-geometry.json','belarus-podlasie-brest.json'])
@@ -121,10 +122,9 @@ function controls(root,getState,redraw,onGeometry){
      .then(p=>{for(const [name,shape] of decode(p,geo))shapes.set(name,shape);sync();onGeometry?.();redraw();})
      .catch(error=>console.info(error));
   }
-  root.dataset.active=String(enabled);
+  root.dataset.active=String(active());
  }
- input.addEventListener('change',()=>{enabled=input.checked;sync();redraw();});
- function select(){enabled=true;sync();redraw();}
+ function select(){sync();redraw();}
  function focus(name,w,h){
   const bounds=shapes.get(name)?.bounds;
   if(!bounds||!w||!h)return null;
@@ -145,8 +145,21 @@ function controls(root,getState,redraw,onGeometry){
   ctx.save();
   for(const [name,r] of items){
    const current=name===selected,color=palette[get(name).kind];
-   ctx.beginPath();path(r.geometry);ctx.fillStyle=color;ctx.globalAlpha=current ? .42 : .23;ctx.fill('evenodd');
-   ctx.globalAlpha=current?1:.86;ctx.strokeStyle=color;ctx.lineWidth=current?3:1.55;ctx.stroke();
+   const saddle=get(name).kind==='transition';
+   ctx.beginPath();path(r.geometry);ctx.fillStyle=color;
+   ctx.globalAlpha=saddle?(current ? .74 : .53):(current ? .42 : .23);ctx.fill('evenodd');
+   if(saddle){
+    ctx.save();ctx.clip('evenodd');
+    ctx.beginPath();
+    for(let i=-h;i<w;i+=8){ctx.moveTo(i,h);ctx.lineTo(i+h,0);}
+    ctx.globalAlpha=current ? .95 : .76;ctx.strokeStyle='#f0f3f8';ctx.lineWidth=1.45;ctx.stroke();
+    ctx.restore();
+    ctx.beginPath();path(r.geometry);
+    ctx.globalAlpha=1;ctx.strokeStyle='#172331';ctx.lineWidth=current?5.1:3.3;ctx.stroke();
+    ctx.setLineDash([6,3]);ctx.strokeStyle='#edf2f8';ctx.lineWidth=current?2.45:1.6;ctx.stroke();ctx.setLineDash([]);
+   }else{
+    ctx.globalAlpha=current?1:.86;ctx.strokeStyle=color;ctx.lineWidth=current?3:1.55;ctx.stroke();
+   }
   }
   ctx.restore();return items.length;
  }

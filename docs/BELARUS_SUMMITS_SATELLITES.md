@@ -1,0 +1,7 @@
+# Высшие точки и спутники Минска
+Факты и координаты вершин: Пасанен В.Э., Дикусар Е.А., Подлисских В.Е.,
+[«Вертикальная Беларусь»](https://rtss.by/index.php/knigi-na-nashem-sajte/370-pasanen-v-e-dikusar-e-a-podlisskikh-v-e-vertikalnaya-belarus).
+Высоты: [Дзержинская 345 м](https://www.rosstat.gov.ru/storage/mediabank/Belarus-Russia_2024.pdf#page=13), [Замковая 324,1 м](https://www.belpohod.info/publ/vozvyshennosti_gory/nazvannye/gora_zamkovaja/50-1-0-418) у Пуцевичей (не замковая гора в Новогрудке), [Милидовская 320,1 м](https://www.belpohod.info/publ/vozvyshennosti_gory/nazvannye/gora_milidovskaja/50-1-0-417), [Горшева 295,8 м](https://www.belpohod.info/publ/vozvyshennosti_gory/nazvannye/gora_gorsheva/50-1-0-414),
+[Волчья 210,9 м](https://www.belpohod.info/publ/otchety_o_pokhodakh/peshie_pokhody/otchet_po_peshekhodnomu_pokhodu_na_volchi_gory_raspolozhennye_v_miorskiom_i_braslavskom_rajonakh_vitebskoj_oblasti/13-1-0-552) (по названию из отчёта, не соседняя отметка 206 м) и [безымянная высота 220,7 м у Булавок](https://www.belpohod.info/publ/vozvyshennosti_gory/bezymjannye/vysshaja_tochka_gomelskoj_oblasti/51-1-0-287). Дзержинская общая для Минской возвышенности и Белорусской гряды. Использованы отдельные фактические данные; карты и тексты не копировались. Точки обзорные.
+
+Шесть официальных спутников Минска по [Указу №214](https://pravo.by/document/?guid=3871&p0=P31400214). Координаты центров населённых пунктов: [GeoNames](https://www.geonames.org/), CC BY 4.0. Руденск — городской посёлок. Точки спутников не объявляют границы агломерации.

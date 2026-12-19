@@ -319,14 +319,15 @@ assert(html.includes("grade===9?7:1"),'Grade 9 should keep Europe zoom rather th
 assert(html.includes('belarus-relief-9.png')&&html.includes('belarusOn')&&html.includes('belarusTexture'),'Separate Belarus physical DEM texture missing');
 for(const term of ['relief-nasa-8192.jpg','hydrology-50m.json','HYDRO_RENDER.draw','ResizeObserver','function cancelTravel()','dataset.flight=','drawMarkerLabel','id="fullscreen"','globeLayout','geo-disclosure'])assert(html.includes(term),'Missing requested globe feature: '+term);
 assert(!html.includes('thumb.wikimedia.org'),'Old blurred third-party live relief must be removed');
-assert(html.includes("mapMode==='political'&&isWater(o)"),'Water markers must be visible on political globe');
+assert(html.includes('o=>markerCategory(o)===category'),'Only markers from the selected category are shown');
+assert(html.includes("const desiredMode=mapFor(o);"),'An object selects its own required basemap');
 assert(html.includes('new ResizeObserver(resize)'),'Globe canvas must resize with its parent');
 const disclosure=fs.readFileSync(path.resolve(root,'../assets/disclosures.js'),'utf8');
 assert(disclosure.includes('geo-disclosure-change'),'Shared disclosure control required');
 assert(!html.includes('id="count"')&&!html.includes('class="counter"'),'Object and topic counters must be absent');
 assert(!html.includes("$('count')")&&!html.includes('g.objects.length+'), 'No hidden count rendering');
 assert(html.includes('const rows=profile?profile.metrics:country8')&&html.includes('[d.territory,country.area]')&&html.includes('[d.structure,country.structure]'),'Country profiles must prefer the six-field common reference');
-assert(html.includes(':[[d.type,chosen.type],[d.topic,group],[d.coordinate,coords]]'),'Non-country objects should keep their three metadata fields');
+assert(html.includes(':[[d.type,chosen.type],[d.topic,group],')&&html.includes(':[d.coordinate,coords])'),'Non-country objects should keep their three metadata fields');
 const expectedCountries=new Set();
 for(const grade of [10,11])for(const [,rows] of catalog[grade])
  for(const item of rows.split(';')){
@@ -378,7 +379,7 @@ for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
   const [name,,,type]=row.split('|');
   mapContext.grade=grade;
   const actual=mapFor({rawName:name,rawType:type});
-  const expected=grade===6||physicallyTyped.test(type)?'physical':'political';
+  const expected=grade===6||grade===9&&type==='Агломерация'||physicallyTyped.test(type)?'physical':'political';
   assert.equal(actual,expected,'Wrong globe mode for '+name+' ('+type+')');
   if(actual==='physical')physicalCount++;else politicalCount++;
  }
@@ -584,7 +585,7 @@ for(const [name,kind] of Object.entries(expectedDeposits)){
  assert.equal(deposits.mapPoint(item,()=>({x:150,y:150,vis:-1}),300,300),null);
 }
 
-// Grade 9 selection is an overlay over manual choices, not a mutation of them.
+// Grade 9 layers are activated exclusively by the selected object.
 const fakeDocument={createElement(tag){return {tag,style:{},dataset:{},children:[],events:{},
  get childNodes(){return this.children;},setAttribute(){},append(...nodes){this.children.push(...nodes);},
  replaceChildren(...nodes){this.children=nodes;},addEventListener(key,fn){this.events[key]=fn;}};}};
@@ -597,30 +598,26 @@ const center=()=>({x:400,y:310,vis:1});
 const dr=fakeDocument.createElement('div'),tr=fakeDocument.createElement('div');
 const dc=depositModule.controls(dr,state9,()=>{},n=>n),tc=tectonicModule.controls(tr,state9,()=>{});
 dc.sync();tc.sync();
-const [manualToggle]=dr.children[0].children,[filter]=dr.children[1].children[0].children.slice(-1);
-assert.deepEqual(filter.children.map(o=>o.value),['oil','potash','rock-salt','dolomite']);
 assert.equal(dc.active(),false);
-manualToggle.checked=true;manualToggle.events.change();
-assert.equal(filter.value,'oil','Manual activation starts with one resource type');
-filter.value='rock-salt';filter.events.change();
+assert.equal(dr.children.length,0);
 for(const [name,kind] of Object.entries(expectedDeposits)){
  mode9.depositName=name;dc.sync();tc.sync();
  const opts=depositModule.focus(name),host=name==='Руба'?'Оршанская впадина':'Припятский прогиб';
  assert.equal(opts.host,host);
  assert.deepEqual([...regionalPolygons].filter(([,p])=>geo.geoContains(p.geometry,[opts.lon,opts.lat])).map(([k])=>k),[host]);
- assert.equal(filter.value,kind);
- assert(filter.disabled&&manualToggle.disabled);
+ assert.equal(dr.dataset.filter,kind);
+ assert(dr.children.every(n=>n.tag!=='input'));
+ assert.deepEqual(dr.children[1].children.filter(row=>!row.hidden).map(row=>row.dataset.mineralKey),[kind]);
  const markers=dc.draw(draw9,center,800,600,name);
  assert(markers.some(r=>r[0]===name)&&markers.every(r=>r[1]===kind));
  assert(!tc.active(),'Deposit label should not enable the regional tectonic polygons');
  assert.deepEqual([...tc.draw(draw9,center,800,600,name,dc.markerBoxes(center,800,600),[],opts)],[host]);
 }
 mode9.depositName=null;dc.sync();tc.sync();
-assert(!filter.disabled&&!manualToggle.disabled);
-assert.equal(filter.value,'rock-salt');
-assert.deepEqual([...new Set(dc.draw(draw9,center,800,600,null).map(r=>r[0]))],['Мозырское']);
+assert.equal(dc.active(),false);
+assert.equal(dc.draw(draw9,center,800,600,null).length,0);
 assert.equal(tc.draw(draw9,center,800,600,null).length,0);
-tc.select();
+mode9.selected='Припятский прогиб';tc.select();
 const independentProject=(lat,lon)=>({x:400+(lon-.46)*1500,y:310-(lat-.92)*1200,vis:1});
 assert(tc.draw(draw9,independentProject,800,600,null).length>1);
 assert.equal(depositModule.focus('Неизвестное'),null);

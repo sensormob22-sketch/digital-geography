@@ -4,19 +4,21 @@ import {runUpgrade} from './pwa_upgrade_support.mjs';
 const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
 assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
-const issue29=newCore.includes('issue29-v1');
+const remarks19=/remarks19-(part1|parts12)/.test(newCore);
+const part2=newCore.includes('remarks19-parts12');
+const issue29=remarks19||newCore.includes('issue29-v1');
 const coalUpgrade=issue29||newCore.includes('coal-basins-v2');
 const schoolUpgrade=coalUpgrade||newCore.includes('school-platforms');
 const gridUpgrade=schoolUpgrade||newCore.includes('grade6-graticule');
 const selectedOnly=schoolUpgrade||newCore.includes('graticule-v3');
-const names=['climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js','natural-zones.js']:[]),...(schoolUpgrade?['tectonic-platforms.json']:[]),...(coalUpgrade?['grade8-coal-areas.js','grade8-coal-supplement.js']:[])];
+const names=[...(part2?['grade6-ocean-areas.js','grade6-lake-records.js','peak-elevations.js','grade11-geoeco.js','grade11-geoeco-areas.js','grade11-geoeco-quarry.js']:[]),'climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js','natural-zones.js']:[]),...(schoolUpgrade?['tectonic-platforms.json']:[]),...(coalUpgrade?['grade8-coal-areas.js','grade8-coal-supplement.js']:[])];
 try{
  await runUpgrade(browser,{
   oldDir,newDir,oldCore,newCore,
   candidateAssets:[...names.map(n=>'/globus/'+n),...(issue29?[
    '/globus/belarus-podlasie-brest.json','/globus/grade10-urban-outlines.js','/globus/mineral-markers.js',
    '/globus/power-plant-markers.js','/globus/archipelago-labels.js','/globus/country-profiles.js',
-   '/globus/territorial-profiles.js','/assets/flags/ls.svg']:[])]
+   '/globus/territorial-profiles.js','/assets/flags/ls.svg']:[]),...(remarks19?['/globus/pacific-areas.js','/globus/belarus-canals-osm.json','/globus/belarus-summits-satellites.js','/assets/tnc/toyota.svg','/assets/tnc/volkswagen-group.svg','/assets/tnc/daimler.svg']:[])]
  },async(page,base)=>{
   const globe=page.frameLocator('#geographyGlobe');
   await globe.locator('#stage[data-natural-zones-status="ready"]').waitFor();
@@ -66,7 +68,8 @@ try{
   await page.goto(base+'/#nomenclature/9');
   await globe.locator('#belarusProvincesControls[data-province-status="ready"]').waitFor({state:'attached'});
   const l=globe.locator('#legendPanel');if(await l.getAttribute('open')===null)await l.locator('summary').click();
-  await globe.getByRole('checkbox',{name:'Физико-географические провинции Беларуси'}).check();
+  if(remarks19)assert.equal(await l.locator('input[type=checkbox]').count(),0);
+  else await globe.getByRole('checkbox',{name:'Физико-географические провинции Беларуси'}).check();
   const g=globe.locator('#groups details').filter({has:globe.getByText('Белорусская Поозерская',{exact:true})});
   if(await g.getAttribute('open')===null)await g.locator('summary').click();
   await g.getByRole('button',{name:/Белорусская Поозерская/}).click();
@@ -79,6 +82,23 @@ try{
    await globe.locator('[data-graticule-id="north-tropic"]').click();
    await globe.locator('#stage[data-flight="done"][data-selected-graticule="north-tropic"]').waitFor();
    assert.equal(await globe.locator('#graticuleMapLabel').textContent(),'Северный тропик · 23°26′ с. ш.');
+   if(remarks19){
+    assert(await globe.locator('#groups #graticulePanel').count()===1);
+    await globe.locator('#search').fill('Марианский желоб');
+    await globe.getByRole('button',{name:/Марианский желоб/}).click();
+    await globe.locator('#stage[data-flight="done"][data-pacific-outline="Марианский желоб"]').waitFor();
+   }
+  }
+  if(part2){
+   await globe.locator('#search').fill('Тихий океан');
+   await globe.getByRole('button',{name:/^Тихий океан/}).click();
+   await globe.locator('#stage[data-flight="done"][data-ocean-outline="Тихий океан"]').waitFor();
+   await page.goto(base+'/#nomenclature/11');
+   await globe.locator('#mapMode').filter({hasText:/^Политический глобус$/}).waitFor();
+   await globe.locator('#stage[data-geoeco-layer=""]').waitFor({state:'attached'});
+   await globe.locator('#search').fill('Бассейн реки Конго');
+   await globe.getByRole('button',{name:/Бассейн реки Конго/}).click();
+   await globe.locator('#stage[data-flight="done"][data-geoeco-outline="Бассейн реки Конго"]').waitFor();
   }
  });
  console.log('PWA actual previous build -> accepted update -> cold offline: '+(coalUpgrade?7:schoolUpgrade?6:newCore.includes('graticule-v2')||selectedOnly?5:gridUpgrade?4:3)+' thematic layers and saved Meteolab passed');

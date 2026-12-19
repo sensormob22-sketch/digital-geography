@@ -9,7 +9,7 @@
     "preview": "astro preview --host 0.0.0.0",
     "check": "astro check",
     "test:sw": "node tests/test_sw.cjs",
-    "test:globe": "node tests/test_globe.cjs && node tests/test_climate_selection.cjs && node tests/test_natural_zones.mjs && node tests/test_graticule.mjs && node tests/test_belarus_deposit_facts.cjs",
+    "test:globe": "node tests/test_globe.cjs && node tests/test_climate_selection.cjs && node tests/test_natural_zones.mjs && node tests/test_graticule.mjs && node tests/test_belarus_deposit_facts.cjs && node tests/test_remarks19_data.cjs && node tests/test_remarks19_part2_data.cjs",
     "test:areas": "node tests/test_country_flags.cjs && node tests/test_areas.cjs && node tests/test_pripyat_atlas.cjs && node tests/test_grade8_petroleum_areas.cjs",
     "postinstall": "node scripts/prepare-geodata.mjs && node scripts/prepare-globe-visuals.mjs && node scripts/prepare-belarus-relief.mjs && node scripts/prepare-belarus-osm.mjs",
     "test:home": "node tests/test_home.cjs",

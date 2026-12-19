@@ -21,10 +21,12 @@ export async function auditClimateBelts(browser,base,out){
    }
    await page.goto(base+'/#nomenclature/7');
    const globe=page.frameLocator('iframe#geographyGlobe'),panel=globe.locator('#climateBeltsPanel');
-   const stage=globe.locator('#stage'),toggle=globe.locator('#climateBeltsToggle'),fact=globe.locator('#factPanel');
-   await panel.waitFor();assert(!await toggle.isChecked());
+   const stage=globe.locator('#stage'),fact=globe.locator('#factPanel');
+   await panel.waitFor();assert.equal(await globe.locator('#climateBeltsControls').getAttribute('data-active'),'false');
    await panel.locator('summary').click();
    assert.equal(await panel.locator('button[data-climate-belt]').count(),13);
+   assert.equal(await globe.locator('#climateBeltsControls').getAttribute('data-active'),'false');
+   assert.equal(await panel.locator('input[type=checkbox]').count(),0);
    assert.equal(await panel.evaluate(el=>el.parentElement.id),'groups');
    await panel.locator('button[data-climate-belt="1"]').click();
    await globe.locator('#stage[data-selected-climate-belt="1"][data-flight="done"]').waitFor();
@@ -47,8 +49,6 @@ export async function auditClimateBelts(browser,base,out){
     assert.equal(await fact.locator('#factExtra a').getAttribute('href'),src);
     assert.match(await fact.locator('#factMeta dd').nth(3).textContent(),/[0-9].*(мм|mm)/i);
     if(id==='5s'&&out)await page.screenshot({path:path.join(out,'grade7_climate_'+lang+'_'+width+(offline?'_offline':'')+'.png')});
-    await fact.locator('#factClose').click();
-    await globe.locator('#stage[data-selected-climate-belt=""]').waitFor();
     const gesture=globe.locator('#gesture');
     // Find a genuinely interior cell not covered by a catalogue pin or HUD.
     // Use known camera focus and an independent projection/cell lookup,
@@ -93,17 +93,28 @@ export async function auditClimateBelts(browser,base,out){
      return null;
     },id);
     assert(point,'No visible interior climate cell away from map markers: '+id);
+    await stage.evaluate(e=>{
+     const v=e.ownerDocument.defaultView;v.__beltFlightStarted=false;
+     const watch=new v.MutationObserver(entries=>{
+      if(entries.some(r=>r.oldValue==='out')){v.__beltFlightStarted=true;watch.disconnect();}
+     });watch.observe(e,{attributes:true,attributeOldValue:true,attributeFilter:['data-flight']});
+    });
     if(mobile)await gesture.tap({position:point});
     else await gesture.click({position:point});
+    await stage.evaluate(e=>new Promise((resolve,reject)=>{
+     const v=e.ownerDocument.defaultView,start=v.performance.now();
+     const tick=()=>v.__beltFlightStarted?resolve():v.performance.now()-start>8000?reject(Error('Climate tap did not start a fresh focus')):v.requestAnimationFrame(tick);
+     tick();
+    }));
     await selected.waitFor();
     assert.equal((await fact.locator('#factName').innerText()).trim(),name);
     assert.equal(await fact.locator('#factMeta').innerText(),card);
     console.log('CLIMATE_BELT_SELECTION_OK',id,lang,width,offline?'offline':'online');
    }
-   await toggle.uncheck();
+   await fact.locator('#factClose').click();
    await globe.locator('#stage[data-selected-climate-belt=""]').waitFor();
    assert(!await fact.isVisible());
-   await toggle.check();await enabled.waitFor();
+   assert.equal(await globe.locator('#climateBeltsControls').getAttribute('data-active'),'false');
    // In the embedded UI the parent route controls the grade; the iframe's
    // own grade buttons are intentionally hidden.
    await page.goto(base+'/#nomenclature/10');

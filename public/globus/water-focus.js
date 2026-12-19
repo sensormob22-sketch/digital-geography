@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const aliases={
- 'Нил':'Nile','Амазонка':'Amazonas','Миссисипи':'Mississippi','Волга':'Volga',
+ 'Река Ганг':'Ganges','Нил':'Nile','Амазонка':'Amazonas','Миссисипи':'Mississippi','Волга':'Volga',
  'Енисей':'Yenisey','Река Замбези':'Zambezi','Река Муррей':'Murray',
  'Река Парана':'Parana','Река Маккензи':'Mackenzie','Янцзы':'Yangtze',
  'Хуанхэ':'Huang He','Обь':'Ob','Днепр':'Dnipro|Dnieper|Dnepr','Днестр':'Dniester',
@@ -59,6 +59,10 @@ function lakeContains(feature,lon,lat){
 }
 function matching(o,global,regional){
  if(!o)return null;
+ if(o.rawType==='Канал'){
+  const f=regional?.canals?.find(feature=>feature.name===o.rawName);
+  return f?{f,kind:'canals',source:'OpenStreetMap',distance:0}:null;
+ }
  const kind=/Озеро|Группа озёр|Море-озеро|Водохранилище/.test(o.rawType||'')?'lakes':
   /Река|Приток/.test(o.rawType||'')?'rivers':null;
  if(!kind)return null;
