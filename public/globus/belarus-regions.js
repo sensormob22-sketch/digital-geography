@@ -72,19 +72,8 @@ function draw(ctx,project,zoom,mode,lang,chosenRegion){
   ctx.lineWidth=chosenRegion===region.key?3.3:1.55;ctx.stroke();
  }
  ctx.restore();
- // Region names are tied to fixed geographic positions and clipped by the
- // globe projection. At small scale hide them to avoid an illegible cluster.
- if(zoom>=5.8){
-  for(const [key,lat,lon] of centers)
-   label(ctx,title(key,lang),project(lat*RAD,lon*RAD),{size:zoom<8?10:12,fill:'rgba(18,45,69,.79)'});
- }
 }
-function drawNeighbors(ctx,project,zoom,lang){
- if(zoom<2.9)return;
- const i=languageIndex(lang);
- for(const neighbor of countryLabels)
-  label(ctx,neighbor.names[i],project(neighbor.lat*RAD,neighbor.lon*RAD),{size:zoom<7?11:13});
-}
+
 function legend(lang){return Object.entries(palette).filter(([key])=>key!=='minsk-city').map(([key,color])=>({key,color,label:title(key,lang)}))}
-window.GLOBE_BELARUS_REGIONS={setData,draw,drawNeighbors,legend,palette,title,countryLabels,get count(){return regions.length}};
+window.GLOBE_BELARUS_REGIONS={setData,draw,legend,palette,title,countryLabels,get count(){return regions.length}};
 })();

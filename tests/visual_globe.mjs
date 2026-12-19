@@ -162,7 +162,8 @@ try{
  assert.equal(await page.locator('#groups button.place').count(),41);
  await choose('Аргентина');
  await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').waitFor({timeout:15000});
- await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.grade8Labels).includes('Буэнос-Айрес'));
+ assert.equal(await page.locator('#stage').getAttribute('data-grade8-labels'),'[]');
+ assert.match(await page.locator('#stage').getAttribute('data-marker-label'),/^Аргентина/);
  await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').click();
  await page.locator('#factName').filter({hasText:'Буэнос-Айрес'}).waitFor({timeout:15000});
  assert.equal(await page.locator('#factMeta').getByText('Население городской зоны',{exact:true}).count(),0);

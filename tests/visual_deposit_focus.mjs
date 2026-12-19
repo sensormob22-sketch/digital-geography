@@ -45,8 +45,8 @@ try{
      const d=document.getElementById('stage').dataset;
      const markers=JSON.parse(d.belarusDeposits||'[]');
      const tectonic=JSON.parse(d.belarusTectonicLabels||'[]');
-     return d.flight==='done'&&tectonic.length===1&&tectonic[0]===host&&
-      markers.some(r=>r[0]===raw)&&markers.every(r=>r[1]===kind);
+     return d.flight==='done'&&tectonic.length===0&&
+      markers.some(r=>r[0]===raw&&r[2])&&markers.every(r=>r[1]===kind&&(!r[2]||r[0]===raw));
     },[raw,kind,host]);
     assert.equal(await page.locator('#factName').textContent(),name);
     assert.equal(await page.locator('#belarusDepositsControls').getAttribute('data-filter'),kind);

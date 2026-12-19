@@ -344,16 +344,7 @@ function controls(root,getState,redraw,nameOf,onReady){
    if(active&&selectedSchool)place('school-platform:'+active.rawName,active.name,selectedSchool.points,contextColors.platform,'platform-outline',active.rawName);
    else if(active)platformLabel(active);
   }
-  if(state.grade!==7&&enabled.plates)for(const record of contextLabels.major){
-   const mapped=schoolPlates[record.name];
-   place(record.id,mapped?nameOf(mapped,langNow):(record.labels[langNow]||record.labels.ru),record.points,
-    mapped?names[mapped].color:contextColors.major,'major',mapped);
-  }
-  if(state.grade!==7)for(const [name] of items)if(names[name].kind==='belts'&&name!==selected)schoolLabel(name);
-  if(state.grade!==7&&enabled.platformLabels)for(const record of platformGeometry)
-   place('platform:'+record.id,record.labels[langNow]||record.labels.ru,record.points,contextColors.platform,'platform-outline');
-  // Keep the microplate borders in the boundary layer; omit their map captions.
-  if(state.grade!==7&&enabled.platformLabels)for(const o of platforms)platformLabel(o);
+  // All unselected features retain geometry but never render a caption.
   ctx.restore();
   return {n:items.length+Number(Boolean(selectedSchool)),level:String(indexFor(zoom)),selected:selectedSchool||items.some(([n])=>n===selected)?selected:'',
    labels:records.map(x=>x.text),records};

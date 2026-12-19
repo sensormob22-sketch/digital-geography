@@ -68,8 +68,9 @@ try{
  const z=Number(await stage.getAttribute('data-zoom'));
  assert(Math.abs(z-expected)<.01,JSON.stringify({z,expected}));
  const names=JSON.parse(await stage.getAttribute('data-minsk-satellites'));
- console.log('CITY LABELS',names);assert.equal(names.length,6);
- log('grade9 Minsk 5x and six satellite labels');
+ assert.deepEqual(names,[]);
+ assert.equal(Number(await stage.getAttribute('data-minsk-satellite-markers')),6);
+ log('grade9 Minsk 5x and six unlabelled satellite markers');
  await panel(/^Каналы Беларуси/).click();
  for(const name of ['Днепровско-Бугский канал','Августовский канал']){
   await pick(new RegExp(name));await fly();

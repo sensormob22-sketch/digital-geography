@@ -56,6 +56,9 @@ jobs:
           node tests/visual_remarks19.mjs
           node tests/visual_remarks19_part2.mjs
           REMARKS19_WIDTH=390 node tests/visual_remarks19_part2.mjs
+          node tests/visual_belarus_highlands.mjs
+          node tests/visual_neman_route.mjs
+          node tests/visual_active_name_only.mjs
       - name: Сохранить изображения визуального теста
         if: always()
         uses: actions/upload-artifact@v4

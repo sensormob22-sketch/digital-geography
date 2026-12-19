@@ -112,6 +112,7 @@ function controls(root,getState,redraw,localName){
    ctx.drawImage(svg[o.kind],p.x-size/2,p.y-size/2,size,size);
   }
   for(const [name,o,p] of candidates){
+   if(name!==selected){placed.push([name,o.kind,false]);continue;}
    const label=localName(name,lang),width=Math.min(w-16,ctx.measureText(label).width+14);
    let shown=false;
    for(const [dx,dy] of [[0,-37],[0,17],[12,-37],[-20,17],[38,-37],[-38,-37],[0,-58],[0,38]]){

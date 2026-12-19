@@ -178,6 +178,7 @@ function controls(root,getState,redraw,onGeometry){
     ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
     if(name===selected){ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();}
    }
+   if(name!==selected)continue;
    const caption=localized(rec.names,lang),width=Math.min(w-20,ctx.measureText(caption).width+14);
    const offsets=deposit?[[0,28],[0,50],[0,-57],[65,28],[-65,28],[82,-31],[-82,-31],[0,72],[0,-79]]:[[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]];
    for(const [dx,dy] of offsets){

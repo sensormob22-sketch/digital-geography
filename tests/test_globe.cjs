@@ -611,7 +611,8 @@ for(const [name,kind] of Object.entries(expectedDeposits)){
  const markers=dc.draw(draw9,center,800,600,name);
  assert(markers.some(r=>r[0]===name)&&markers.every(r=>r[1]===kind));
  assert(!tc.active(),'Deposit label should not enable the regional tectonic polygons');
- assert.deepEqual([...tc.draw(draw9,center,800,600,name,dc.markerBoxes(center,800,600),[],opts)],[host]);
+ assert.deepEqual([...tc.draw(draw9,center,800,600,name,dc.markerBoxes(center,800,600),[],opts)],[]);
+ assert(markers.every(r=>!r[2]||r[0]===name));
 }
 mode9.depositName=null;dc.sync();tc.sync();
 assert.equal(dc.active(),false);
@@ -619,7 +620,7 @@ assert.equal(dc.draw(draw9,center,800,600,null).length,0);
 assert.equal(tc.draw(draw9,center,800,600,null).length,0);
 mode9.selected='Припятский прогиб';tc.select();
 const independentProject=(lat,lon)=>({x:400+(lon-.46)*1500,y:310-(lat-.92)*1200,vis:1});
-assert(tc.draw(draw9,independentProject,800,600,null).length>1);
+assert.deepEqual([...tc.draw(draw9,independentProject,800,600,'Припятский прогиб')],['Припятский прогиб']);
 assert.equal(depositModule.focus('Неизвестное'),null);
 
 for(const [kind,file] of Object.entries(deposits.files)){
@@ -772,7 +773,7 @@ assert.equal(new Set(oblasts.legend('ru').map(x=>x.color)).size,6,'Each oblast n
 for(const region of boundData.regions)assert(region.rings.every(r=>r.length>=4),'Invalid boundary shape '+region.name);
 assert.equal(oblasts.countryLabels.length,5,'Belarus must have five neighbors');
 assert(html.includes('loadBelarusOblasts()'),'Administrative shapes loader must be called');
-assert(html.includes('BELARUS_REGIONS.drawNeighbors'),'Neighbor country names must be painted');
+assert(!html.includes('BELARUS_REGIONS.drawNeighbors'),'Neighbor country names must remain hidden');
 const fitDesktop=view.fit(960,800,boundData,.75),fitPhone=view.fit(370,410,boundData,.75);
 for(const [name,fit] of [['desktop',fitDesktop],['phone',fitPhone]]){
  const max=Math.max(fit.coverageX,fit.coverageY);

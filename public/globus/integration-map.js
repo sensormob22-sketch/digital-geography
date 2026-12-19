@@ -155,15 +155,11 @@ function legendHTML(integration,lang){
  if(!integration)return '';
  const title=integration.name[lang]||integration.name.ru;
  const heading=lang==='be'?'Склад аб’яднання — поўныя ўдзельнікі':lang==='en'?'Full member states':'Состав объединения — полноправные участники';
- const note=lang==='be'?'Нумары на карце выкарыстоўваюцца там, дзе назва краіны не змяшчаецца ў яе контуры. Кандыдаты і асацыяваныя ўдзельнікі не ўключаны.':
-  lang==='en'?'Map numbers are used where a country name does not fit inside its outline. Candidates and associate members are excluded.':
-  'Номера на карте используются там, где название страны не помещается в её контур. Кандидаты и ассоциированные участники не включены.';
  const rows=integration.members.map((m,i)=>'<li><b>'+String(i+1)+'</b> '+safe(m[lang]||m.ru)+'</li>').join('');
  return '<div class="integration-legend" style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(120,150,180,.45)">'+
   '<div style="display:flex;align-items:center;gap:7px;font-weight:700;margin-bottom:6px"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+integration.color+'"></i>'+safe(title)+'</div>'+
   '<div style="font-weight:600;margin-bottom:5px">'+safe(heading)+'</div>'+
-  '<ol style="columns:2;column-gap:18px;margin:0;padding-left:22px;font-size:12px;line-height:1.55">'+rows+'</ol>'+
-  '<small style="display:block;margin-top:7px;line-height:1.35;opacity:.82">'+safe(note)+'</small></div>';
+  '<ol style="columns:2;column-gap:18px;margin:0;padding-left:22px;font-size:12px;line-height:1.55">'+rows+'</ol></div>';
 }
 window.GLOBE_INTEGRATION_MAP={draw,legendHTML,idKey};
 })();
