@@ -83,6 +83,8 @@ export async function auditGraticule(browser,base,out){
    await hit(frame.locator('#factClose'));await idle(false);assert(!await mapLabel.isVisible());
    await hit(select('date-line'));await active('date-line');
    await hit(frame.locator('#reset'));await idle(false);assert(!await mapLabel.isVisible());
+   assert.equal(await panel.getAttribute('open'),null,'Reset folds the graticule list');
+   await hit(panel.locator(':scope > summary'));
    await hit(select('parallel-0'));await active('parallel-0');
    await gesture.scrollIntoViewIfNeeded();
    const linePoint=await gesture.evaluate(el=>({x:el.clientWidth/2+el.clientWidth*.106,y:el.clientHeight/2}));

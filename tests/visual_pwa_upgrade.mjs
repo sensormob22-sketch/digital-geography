@@ -94,6 +94,8 @@ try{
    await globe.getByRole('button',{name:/^Тихий океан/}).click();
    await globe.locator('#stage[data-flight="done"][data-ocean-outline="Тихий океан"]').waitFor();
    await page.goto(base+'/#nomenclature/11');
+   await globe.locator('#mapMode').filter({hasText:/^Политический глобус$/}).waitFor();
+   await globe.locator('#stage[data-geoeco-layer=""]').waitFor({state:'attached'});
    await globe.locator('#search').fill('Бассейн реки Конго');
    await globe.getByRole('button',{name:/Бассейн реки Конго/}).click();
    await globe.locator('#stage[data-flight="done"][data-geoeco-outline="Бассейн реки Конго"]').waitFor();
