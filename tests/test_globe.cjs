@@ -319,7 +319,8 @@ assert(html.includes("grade===9?7:1"),'Grade 9 should keep Europe zoom rather th
 assert(html.includes('belarus-relief-9.png')&&html.includes('belarusOn')&&html.includes('belarusTexture'),'Separate Belarus physical DEM texture missing');
 for(const term of ['relief-nasa-8192.jpg','hydrology-50m.json','HYDRO_RENDER.draw','ResizeObserver','function cancelTravel()','dataset.flight=','drawMarkerLabel','id="fullscreen"','globeLayout','geo-disclosure'])assert(html.includes(term),'Missing requested globe feature: '+term);
 assert(!html.includes('thumb.wikimedia.org'),'Old blurred third-party live relief must be removed');
-assert(html.includes("mapMode==='political'&&isWater(o)"),'Water markers must be visible on political globe');
+assert(html.includes('o=>markerCategory(o)===category'),'Only markers from the selected category are shown');
+assert(html.includes("const desiredMode=mapFor(o);"),'An object selects its own required basemap');
 assert(html.includes('new ResizeObserver(resize)'),'Globe canvas must resize with its parent');
 const disclosure=fs.readFileSync(path.resolve(root,'../assets/disclosures.js'),'utf8');
 assert(disclosure.includes('geo-disclosure-change'),'Shared disclosure control required');

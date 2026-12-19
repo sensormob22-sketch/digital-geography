@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const aliases={
- 'Нил':'Nile','Амазонка':'Amazonas','Миссисипи':'Mississippi','Волга':'Volga',
+ 'Река Ганг':'Ganges','Нил':'Nile','Амазонка':'Amazonas','Миссисипи':'Mississippi','Волга':'Volga',
  'Енисей':'Yenisey','Река Замбези':'Zambezi','Река Муррей':'Murray',
  'Река Парана':'Parana','Река Маккензи':'Mackenzie','Янцзы':'Yangtze',
  'Хуанхэ':'Huang He','Обь':'Ob','Днепр':'Dnipro|Dnieper|Dnepr','Днестр':'Dniester',

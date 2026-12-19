@@ -107,7 +107,7 @@ function controls(root,getState,redraw,onGeometry){
    wording=lang;const d=text(lang);title.textContent=d.title;note.textContent=d.note;link.textContent=d.source;
    key.replaceChildren(...Object.entries(palette).map(([kind,color])=>{
     const row=document.createElement('div'),dot=document.createElement('i'),caption=document.createElement('span');
-    row.className='legend-row';row.dataset.tectonicKind=kind;dot.className='legend-mark tectonic-dot';dot.style.background=color;
+    row.className='legend-row';row.dataset.tectonicKind=kind;dot.className='legend-mark tectonic-dot'+(kind==='transition'?' saddle':'');dot.style.backgroundColor=color;
     dot.setAttribute('aria-hidden','true');caption.textContent=d[kind];row.append(dot,caption);return row;
    }));
   }
@@ -145,8 +145,21 @@ function controls(root,getState,redraw,onGeometry){
   ctx.save();
   for(const [name,r] of items){
    const current=name===selected,color=palette[get(name).kind];
-   ctx.beginPath();path(r.geometry);ctx.fillStyle=color;ctx.globalAlpha=current ? .42 : .23;ctx.fill('evenodd');
-   ctx.globalAlpha=current?1:.86;ctx.strokeStyle=color;ctx.lineWidth=current?3:1.55;ctx.stroke();
+   const saddle=get(name).kind==='transition';
+   ctx.beginPath();path(r.geometry);ctx.fillStyle=color;
+   ctx.globalAlpha=saddle?(current ? .74 : .53):(current ? .42 : .23);ctx.fill('evenodd');
+   if(saddle){
+    ctx.save();ctx.clip('evenodd');
+    ctx.beginPath();
+    for(let i=-h;i<w;i+=8){ctx.moveTo(i,h);ctx.lineTo(i+h,0);}
+    ctx.globalAlpha=current ? .95 : .76;ctx.strokeStyle='#f0f3f8';ctx.lineWidth=1.45;ctx.stroke();
+    ctx.restore();
+    ctx.beginPath();path(r.geometry);
+    ctx.globalAlpha=1;ctx.strokeStyle='#172331';ctx.lineWidth=current?5.1:3.3;ctx.stroke();
+    ctx.setLineDash([6,3]);ctx.strokeStyle='#edf2f8';ctx.lineWidth=current?2.45:1.6;ctx.stroke();ctx.setLineDash([]);
+   }else{
+    ctx.globalAlpha=current?1:.86;ctx.strokeStyle=color;ctx.lineWidth=current?3:1.55;ctx.stroke();
+   }
   }
   ctx.restore();return items.length;
  }
