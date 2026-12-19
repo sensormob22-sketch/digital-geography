@@ -24,10 +24,7 @@ export async function auditMineralFacts(browser,base){
    const stage=frame.locator('#stage');
    await frame.locator('#legendPanel > summary').click();
    const legend=frame.locator('#globalMineralLegend');
-   assert.equal(await legend.locator('img').count(),6);
-   assert.equal(await legend.locator('a').count(),0,'Mineral-symbol source link belongs in documentation');
-   assert(await legend.locator('[data-mineral-key="oil"] img').isVisible());
-   assert(await legend.locator('[data-mineral-key="gas"] img').isVisible());
+   assert.equal(await legend.locator('img').count(),0,'Mineral legend must be absent at default Grade 8 view');
    await frame.locator('#legendPanel > summary').click();
    const marker=async(name,keys)=>{
     await frame.locator('#stage[data-flight="done"][data-global-minerals*="'+name+'"]').waitFor({timeout:20000});
@@ -45,6 +42,12 @@ export async function auditMineralFacts(browser,base){
     assert.equal(await frame.locator('#factName').textContent(),translation);
    };
    await pick('Хамерсли');
+   await frame.locator('#legendPanel > summary').click();
+   assert.equal(await legend.locator('img').count(),6);
+   assert.equal(await legend.locator('a').count(),0,'Mineral-symbol source link belongs in documentation');
+   assert(await legend.locator('[data-mineral-key="oil"] img').isVisible());
+   assert(await legend.locator('[data-mineral-key="gas"] img').isVisible());
+   await frame.locator('#legendPanel > summary').click();
    assert(await frame.locator('#factMeta').getByText(expected.countries,{exact:true}).isVisible());
    assert(await frame.locator('#factMeta').getByText(new RegExp('^'+expected.hamersley)).isVisible());
    await marker('Хамерсли',['iron-ore']);

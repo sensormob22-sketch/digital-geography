@@ -17,7 +17,7 @@ for(const [name,shape] of contours){
  assert(names.has(name),'Area has no corresponding nomenclature object: '+name);
  assert(!existing.has(name),'Duplicate contour '+name);existing.add(name);
  assert(['natural','urban'].includes(shape.kind),'Invalid area kind '+name);
- assert.equal(shape.quality,'schematic','Contours must not claim survey accuracy');
+ assert(['schematic','natural-earth'].includes(shape.quality),'Contours must not claim survey accuracy');
  if(shape.kind==='urban')urban++;else natural++;
  for(const ring of shape.rings){
   assert(ring.length>=3,'Insufficient polygon vertices: '+name);
@@ -83,11 +83,12 @@ assert(!empty,'Natural area outline is not selectable on political globe');
 assert(!render.activeArea(him,data,'political'),'Natural selected object hidden in political mode');
 assert(render.activeArea(him,data,'physical'),'Natural selected object shown in physical mode');
 const statistical10=window.GLOBE_GRADE10_URBAN_OUTLINES;
-assert.deepEqual(Object.keys(statistical10).sort(),['Дели','Джакарта','Токио']);
-const sourceIDs={'Дели':'8364_2025','Джакарта':'5590_2025','Токио':'6030_2025'};
+const sourceIDs={'Дели':8364,'Джакарта':5590,'Токио':6030,'Дакка':6249,'Сан-Паулу':7303,'Мехико':5439,'Каир':4435,'Пекин':9020,
+ 'Мумбаи (Бомбей)':7945,'Осака — Кобе — Киото':4490,'Нью-Йорк':8354,'Карачи':2578,'Чунцин':8833,'Стамбул':2626,'Киншаса':1854,'Москва':2485};
+assert.deepEqual(Object.keys(statistical10).sort(),Object.keys(sourceIDs).sort());
 for(const [name,shape] of Object.entries(statistical10)){
  assert.equal(shape.year,2025);assert.equal(shape.kind,'urban');assert.equal(shape.quality,'statistical');
- assert.equal(shape.sourceID,sourceIDs[name]);assert.match(shape.source,/doi\.org\/10\.2905\//);
+ assert.equal(shape.sourceID,sourceIDs[name]+'_2025');assert.match(shape.source,/doi\.org\/10\.2905\//);
  assert.equal(shape.license,'https://creativecommons.org/licenses/by/4.0/');
  assert(shape.rings.length&&shape.rings.every(r=>r.length>=3&&r.every(([lat,lon])=>Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)));
  const selected={rawName:name,rawType:'Городская агломерация',lat:shape.rings[0][0][0],lon:shape.rings[0][0][1]};
@@ -105,13 +106,16 @@ vector.draw(fake,[country],projection,8,'political',900,700);
 assert(operations.stroke>strokesBefore,'Political country vector lines drawn at screen resolution');
 assert.notEqual(vector.hashHue('12'),vector.hashHue('13'),'Country fills have distinct colors');
 const arch=window.GLOBE_ARCHIPELAGO_LABELS,archData=window.GLOBE_ARCHIPELAGO_ISLANDS;
-const expectedCounts={'Гавайские острова':8,'Новая Зеландия':3,'Большие Зондские острова':4,'Японские острова':5,'Канадский Арктический архипелаг':15};
+const expectedCounts={'Гавайские острова':3,'Новая Зеландия':3,'Большие Зондские острова':3,'Японские острова':3,'Канадский Арктический архипелаг':3};
 const archipelagoes=cat[7].flatMap(([,rows])=>rows.split(';').map(r=>r.split('|'))).filter(row=>row[3]==='Архипелаг');
 assert.deepEqual(Array.from(archipelagoes,r=>r[0]).sort(),Object.keys(expectedCounts).sort());
 assert.deepEqual(Object.keys(archData).sort(),Object.keys(expectedCounts).sort());
 for(const [rawName,lat,lon,rawType] of archipelagoes){
  const selected={rawName,lat:+lat,lon:+lon,rawType},rows=arch.islands(selected);
  assert.equal(rows.length,expectedCounts[rawName]);
+ assert(rows.every((r,i)=>r.areaKm2>0&&(i===0||rows[i-1].areaKm2>=r.areaKm2)));
+ assert(archData[rawName].filter(r=>r.areaKm2).length>=3);
+ if(rawName==='Гавайские острова')assert.deepEqual(Array.from(rows,r=>r.ru),['Гавайи','Мауи','Оаху']);
  assert.equal(arch.islands({...selected,rawType:'Государство'}).length,0,'Homonymous countries do not get island labels');
  assert.equal(new Set(Array.from(rows,r=>r.lat+'|'+r.lon)).size,rows.length);
  for(const l of ['ru','be','en'])assert.equal(new Set(Array.from(rows,r=>r[l])).size,rows.length);

@@ -55,7 +55,7 @@ try{
      assert((await page.evaluate(()=>window.volcanoDraws)).every(([,w,h])=>w===24&&h===24));
     }else{
      assert.match(await page.locator('#factDescription').textContent(),/345/);
-     assert(await page.locator('#byLayer-relief').isChecked());
+     assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-relief'),'true');
     }
    }
    assert.deepEqual(errors,[]);

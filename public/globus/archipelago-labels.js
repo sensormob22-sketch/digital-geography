@@ -4,7 +4,8 @@
 const rad=Math.PI/180,margin=8,gap=3,lineHeight=13,font='700 11px system-ui,"Segoe UI",sans-serif';
 const headings={ru:'Крупные острова архипелага',be:'Буйныя астравы архіпелага',en:'Major islands of the archipelago'};
 const islands=o=>o?.rawType==='Архипелаг'&&Object.hasOwn(window.GLOBE_ARCHIPELAGO_ISLANDS||{},o.rawName)
- ?window.GLOBE_ARCHIPELAGO_ISLANDS[o.rawName]:[];
+ ?window.GLOBE_ARCHIPELAGO_ISLANDS[o.rawName]
+  .slice().sort((a,b)=>(b.areaKm2||0)-(a.areaKm2||0)).slice(0,3):[];
 const delta=(origin,lon)=>((lon-origin+540)%360)-180;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 
@@ -88,8 +89,7 @@ function columnLayout(items,w,h,ui){
  }
  return best;
 }
-function layout(ctx,o,lang,project,w,h,ui={}){
- const rows=islands(o);
+function layout(ctx,o,lang,project,w,h,ui={},rows=islands(o)){
  if(!rows.length)return [];
  ctx.save();ctx.font=font;
  const cap=Math.max(46,Math.min(172,w*.34));

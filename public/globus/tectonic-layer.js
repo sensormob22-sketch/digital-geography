@@ -7,7 +7,7 @@ const rad=Math.PI/180;
 const names={
  'Евразийская литосферная плита':{kind:'plates',color:'#46abff',view:[77,42,1.55],labels:[[66,49],[103,46],[42,48]]},
  'Тихоокеанская литосферная плита':{kind:'plates',color:'#52ceb1',view:[-161,2,1.55],labels:[[-151,3],[-167,24],[165,-18]]},
- 'Тихоокеанский складчатый пояс':{kind:'belts',color:'#ff9d59',view:[-165,13,1.25],labels:[[-75,-17],[-119,43],[142,40],[-146,58],[-69,-60]]},
+ 'Тихоокеанский складчатый пояс':{kind:'belts',color:'#ff9d59',view:[-122,29,1.02],labels:[[-75,-17],[-119,43],[142,40],[-146,58],[-69,-60]]},
  'Альпийско-Гималайский складчатый пояс':{kind:'belts',color:'#e4a0ff',view:[58,27,1.75],labels:[[83,29],[27,39],[50,32],[94,24]]},
  'Урало-Монгольский складчатый пояс':{kind:'belts',color:'#ffe16a',view:[82,45,2.1],labels:[[77,46],[60,54],[95,45]]}
 };
@@ -270,9 +270,11 @@ function controls(root,getState,redraw,nameOf,onReady){
   for(const [name,shape] of items){
    const palette=names[name],current=name===selected;
    ctx.beginPath();path(shape);ctx.fillStyle=palette.color;
-   ctx.globalAlpha=current ? .34 : palette.kind==='plates' ? .14 : .24;ctx.fill('evenodd');ctx.globalAlpha=1;
+   if(current||state.grade!==7){ctx.globalAlpha=current ? .34 : palette.kind==='plates' ? .14 : .24;ctx.fill('evenodd');ctx.globalAlpha=1;}
    let edge=level.selectedBoundaries?.[name]||edgeCache.get(shape);if(!edge){edge=outline(shape);edgeCache.set(shape,edge);}
-   ctx.beginPath();path(edge);ctx.strokeStyle=palette.color;ctx.lineWidth=current?2.7:palette.kind==='plates'?1.25:1.55;
+   ctx.beginPath();path(edge);
+   if(current&&state.grade===7){ctx.strokeStyle='#142139';ctx.lineWidth=5.1;ctx.stroke();}
+   ctx.strokeStyle=palette.color;ctx.lineWidth=current?2.7:palette.kind==='plates'?1.25:1.55;
    ctx.globalAlpha=current?1:.76;ctx.stroke();ctx.globalAlpha=1;
   }
   const selectedSchool=enabled.platformLabels&&(state.platforms||[]).some(o=>o.rawName===selected)?schoolPlatforms.get(selected):null;
@@ -285,7 +287,7 @@ function controls(root,getState,redraw,nameOf,onReady){
   }
   if(enabled.platformLabels)for(const {geometry} of platformGeometry){
    ctx.beginPath();path(geometry);ctx.fillStyle=contextColors.platform;
-   ctx.globalAlpha=.22;ctx.fill('evenodd');ctx.globalAlpha=.88;
+   if(state.grade!==7){ctx.globalAlpha=.22;ctx.fill('evenodd');}ctx.globalAlpha=.88;
    let edge=edgeCache.get(geometry);if(!edge){edge=outline(geometry);edgeCache.set(geometry,edge);}
    ctx.beginPath();path(edge);ctx.strokeStyle=contextColors.platform;ctx.lineWidth=1.6;ctx.stroke();ctx.globalAlpha=1;
   }

@@ -91,18 +91,18 @@ function decode(payload,geo){
  return map;
 }
 function controls(root,getState,redraw,onGeometry){
- let enabled=false,wording,shapes=new Map(),requested=false;
+ let wording,shapes=new Map(),requested=false;
  const geo=window.GlobeGeodesy;
- const label=document.createElement('label'),input=document.createElement('input'),title=document.createElement('strong');
- input.type='checkbox';input.id='belarusTectonicToggle';label.className='legend-row';label.append(input,title);
+ const title=document.createElement('strong');
  const key=document.createElement('div'),note=document.createElement('p'),link=document.createElement('a');
  note.className='map-legend-note';link.href=source;link.target='_blank';link.rel='noopener';
- const active=()=>{const {grade,mode}=getState();return enabled&&visible(grade,mode);};
+ const active=()=>{const {grade,mode,selected}=getState();return Boolean(selected)&&visible(grade,mode);};
  function sync(){
   const {grade,mode,lang}=getState();
-  root.hidden=!visible(grade,mode);
-  if(root.hidden){root.replaceChildren();return;}
-  if(!root.childNodes.length)root.append(label,key,note,link);
+  root.hidden=!active();
+  if(root.hidden)root.replaceChildren();
+  else{
+  if(!root.childNodes.length)root.append(title,key,note,link);
   if(wording!==lang){
    wording=lang;const d=text(lang);title.textContent=d.title;note.textContent=d.note;link.textContent=d.source;
    key.replaceChildren(...Object.entries(palette).map(([kind,color])=>{
@@ -111,9 +111,10 @@ function controls(root,getState,redraw,onGeometry){
     dot.setAttribute('aria-hidden','true');caption.textContent=d[kind];row.append(dot,caption);return row;
    }));
   }
-  input.checked=enabled;key.hidden=note.hidden=link.hidden=!enabled;
-  note.hidden=!enabled||shapes.size===records.size;
-  if(geo&&!requested){
+  key.hidden=link.hidden=false;
+  note.hidden=shapes.size===records.size;
+  }
+  if(grade===9&&geo&&!requested){
    requested=true;
    // The independently licensed new contour is isolated from the previous atlas.
    for(const file of ['belarus-tectonic-geometry.json','belarus-podlasie-brest.json'])
@@ -121,10 +122,9 @@ function controls(root,getState,redraw,onGeometry){
      .then(p=>{for(const [name,shape] of decode(p,geo))shapes.set(name,shape);sync();onGeometry?.();redraw();})
      .catch(error=>console.info(error));
   }
-  root.dataset.active=String(enabled);
+  root.dataset.active=String(active());
  }
- input.addEventListener('change',()=>{enabled=input.checked;sync();redraw();});
- function select(){enabled=true;sync();redraw();}
+ function select(){sync();redraw();}
  function focus(name,w,h){
   const bounds=shapes.get(name)?.bounds;
   if(!bounds||!w||!h)return null;

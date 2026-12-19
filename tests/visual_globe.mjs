@@ -505,20 +505,15 @@ try{
  assert.equal(await page.locator('#tectonicControls input').count(),0);
  assert.equal(await page.locator('#groups button.place').count(),77,'Grade 9 must retain 71 base objects, add the Podlasie–Brest Depression, and show five provinces');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
- for(const kind of ['relief','water','protected','cities','agglomeration'])assert(await page.locator('#byLayer-'+kind).isChecked());
- const waterLayer=page.locator('#byLayer-water');
- await waterLayer.uncheck();
- assert(!(await waterLayer.isChecked())&&await page.locator('#byLayer-relief').isChecked());
- await waterLayer.check();
- if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
- const belarusTectonicToggle=page.locator('#belarusTectonicToggle');
- assert(!await belarusTectonicToggle.isChecked());
- await belarusTectonicToggle.check();
+ assert.equal(await page.locator('#legendPanel input[type=checkbox]').count(),0);
+ assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-relief'),'true');
+ assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-water'),'false');
+ assert.equal(await page.locator('#belarusTectonicControls').getAttribute('data-active'),'false');
+ await choose('Жлобінская седлавіна');
  await page.locator('#belarusTectonicControls[data-active="true"]').waitFor({timeout:15000});
  for(const [kind,color] of Object.entries({positive:'rgb(223, 57, 59)',negative:'rgb(38, 114, 207)',transition:'rgb(120, 129, 141)'}))
   assert.equal(await page.locator('#belarusTectonicControls [data-tectonic-kind="'+kind+'"] .tectonic-dot').evaluate(el=>getComputedStyle(el).backgroundColor),color);
 
- await choose('Жлобінская седлавіна');
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
  await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({timeout:15000});
@@ -529,8 +524,7 @@ try{
  assert.match(await page.locator('#factExtra a').getAttribute('href'),/commons[.]wikimedia[.]org/);
 
  await page.locator('#factClose').click();
- await belarusTectonicToggle.uncheck();
- await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000});
+ await page.locator('#belarusTectonicControls[data-active="false"]').waitFor({timeout:15000,state:'attached'});
  await page.locator('#stage[data-belarus-tectonic-outlines="0"]').waitFor({timeout:15000});
  await choose('Прыпяцкі');
  assert.equal(await page.locator('#groups button.place.active.natural-contour').count(),1);
@@ -542,13 +536,10 @@ try{
  emit('pripyatsky_atlas_grade9_be',parkImage);
  await page.locator('#factClose').click();
  // Mineral legend is independent of tectonics and reuses the four offline SVGs.
- const depositsToggle=page.locator('#belarusDepositsToggle');
- await depositsToggle.check();
- await page.locator('#belarusDepositsFilter').selectOption('potash');
- await page.locator('#belarusDepositAreasToggle').check();
+ assert.equal(await page.locator('#belarusDepositsControls input').count(),0);
+ await choose('Старобінскае');
  await page.locator('#stage[data-belarus-deposit-areas="1"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#belarusDepositsControls .deposit-key img').count(),4);
- await choose('Старобінскае');
  const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
  assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
  assert(minerals.every(row=>row[1]==='potash'),'Non-potash markers must not appear through the filter');
@@ -557,7 +548,6 @@ try{
  assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/42[\s ]720,9/);
  assert.match(await page.locator('[data-deposit-fact="reserves"]').innerText(),/не апублікаваны/);
  await page.locator('#factClose').click();
- await depositsToggle.uncheck();
  await page.locator('#stage[data-belarus-deposit-areas="0"]').waitFor({timeout:15000});
  // Verified named river routes should highlight their full source courses.
  for(const raw of ['Днепр','Березина','Неман','Западный Буг']){

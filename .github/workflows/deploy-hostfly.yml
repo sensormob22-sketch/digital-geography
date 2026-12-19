@@ -53,6 +53,7 @@ jobs:
           done
           npx playwright install --with-deps chromium
           node tests/visual_globe.mjs
+          node tests/visual_remarks19.mjs
       - name: Сохранить изображения визуального теста
         if: always()
         uses: actions/upload-artifact@v4

@@ -61,8 +61,8 @@ export async function auditBelarusProtected(browser,base,evidenceDir=out){
     };
    });
    for(const [raw,quality,source] of areas){
-    const name=await stage.evaluate((el,{raw,lang})=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(raw,lang),{raw,lang});
-    const button=globe.locator('button.place').filter({has:globe.getByText(name,{exact:true})});
+    const name=await stage.evaluate((el,{raw,lang})=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(raw==='Браславские озёра (нацпарк)'?'Браславские озёра':raw,lang),{raw,lang});
+    const button=globe.locator('button.place.natural-contour').filter({has:globe.getByText(name,{exact:true})});
     assert.equal(await button.count(),1,'Missing or duplicate catalogue object: '+raw);
     const group=globe.locator('#groups details').filter({has:button});
     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
