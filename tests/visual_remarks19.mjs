@@ -48,6 +48,12 @@ try{
  await pick(/Тихоокеанский складчатый пояс/);await fly();
  assert.equal(await page.locator('#stage').getAttribute('data-tectonic-selected'),'Тихоокеанский складчатый пояс');
  log('Grade7 trench contours and selected fold-belt render');
+ await panel(/^Северная Америка/).click();
+ const na=page.locator('details.group[data-id="5"] [data-region-section="0"]');
+ await na.locator('summary').click();
+ await na.getByRole('button',{name:/Полуостров Лабрадор/}).click();await fly();
+ assert.equal(await page.locator('#stage').getAttribute('data-peninsula-outline'),'Полуостров Лабрадор');
+ log('Grade7 selected Labrador Peninsula renders the traced outline');
  await goto(9);
  assert.equal(await page.locator('#legendPanel input[type=checkbox]').count(),0);
  await panel(/Рельеф.*гряда и возвышенности/).click().catch(()=>{});

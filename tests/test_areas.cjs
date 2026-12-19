@@ -17,7 +17,7 @@ for(const [name,shape] of contours){
  assert(names.has(name),'Area has no corresponding nomenclature object: '+name);
  assert(!existing.has(name),'Duplicate contour '+name);existing.add(name);
  assert(['natural','urban'].includes(shape.kind),'Invalid area kind '+name);
- assert(['schematic','natural-earth'].includes(shape.quality),'Contours must not claim survey accuracy');
+ assert(['schematic','natural-earth','map-traced'].includes(shape.quality),'Contours must not claim survey accuracy');
  if(shape.kind==='urban')urban++;else natural++;
  for(const ring of shape.rings){
   assert(ring.length>=3,'Insufficient polygon vertices: '+name);

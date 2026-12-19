@@ -1081,6 +1081,7 @@ function drawPoints(){
  stage.dataset.resourceOutline=COAL_QUALITIES.has(selectedOutline?.quality)?selectedOutline.name:'';
  stage.dataset.agglomerationOutline=selectedOutline&&isAgglomeration(chosen)?chosen.rawName:'';
  const gridFrame=graticule?.draw(over,project,w,h);
+ stage.dataset.peninsulaOutline=chosen?.rawType==='Полуостров'&&selectedOutline?chosen.rawName:'';
  stage.dataset.pacificOutline=['documented-trench-area','schematic-volcanic-belt'].includes(selectedOutline?.quality)?selectedOutline.name:'';
  stage.dataset.graticuleVisible=String(Boolean(gridFrame));
  stage.dataset.selectedGraticule=chosen?.graticule?.id||'';
