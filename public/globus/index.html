@@ -223,7 +223,7 @@ body.geo-no-scroll{overflow:hidden}
 </aside>
 </main>
 <script defer src="../assets/disclosures.js"></script><script>try{if(window.self!==window.top)document.documentElement.classList.add('in-platform-frame')}catch(e){document.documentElement.classList.add('in-platform-frame')}</script>
-<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./belarus-summits-satellites.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-profile-data.js"></script><script src="./country-profiles.js"></script><script src="./country-flag-anchors.js"></script><script src="./country-capital-coordinates.js"></script><script src="./country-capitals.js"></script><script src="./country-facts.js"></script><script src="./territorial-profile-data.js"></script><script src="./territorial-profiles.js"></script><script src="./grade8-map.js"></script><script src="./grade8-petroleum-areas.js"></script><script src="./grade8-coal-areas.js"></script><script src="./grade8-coal-supplement.js"></script><script src="./mineral-markers.js"></script><script src="./grade8-mineral-facts.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./grade6-lake-records.js"></script><script src="./peak-elevations.js"></script><script src="./areas.js"></script><script src="./grade6-ocean-areas.js"></script><script src="./pacific-areas.js"></script><script src="./grade10-urban-outlines.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belt-facts.js"></script><script src="./climate-belts.js"></script><script src="./natural-zones.js"></script><script src="./graticule.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-layers.js"></script><script src="./belarus-province-facts.js"></script><script src="./belarus-provinces-layer.js"></script><script src="./belarus-grade9-names.js"></script><script src="./belarus-grade9-areas.js"></script><script src="./belarus-highland-outlines.js"></script><script src="./belarus-yelnia-ramsar.js"></script><script src="./belarus-pripyat-atlas.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./belarus-deposit-facts.js"></script><script src="./area-renderer.js"></script><script src="./archipelago-islands.js"></script><script src="./archipelago-labels.js"></script><script src="./power-plant-markers.js"></script><script src="./vector-map.js"></script><script src="./program-nomenclature.js"></script><script src="./grade11-geoeco.js"></script><script src="./grade11-geoeco-areas.js"></script><script src="./grade11-geoeco-quarry.js"></script><script src="./integration-map.js"></script><script src="./migration-map.js"></script>
+<script src="./hydrology-renderer.js"></script><script src="./water-focus.js"></script><script src="./belarus-regions.js"></script><script src="./belarus-cities.js"></script><script src="./belarus-view.js"></script><script src="./belarus-summits-satellites.js"></script><script src="./objects.js"></script><script src="./grade8-data.js"></script><script src="./country-profile-data.js"></script><script src="./country-profiles.js"></script><script src="./country-flag-anchors.js"></script><script src="./country-capital-coordinates.js"></script><script src="./country-capitals.js"></script><script src="./country-facts.js"></script><script src="./territorial-profile-data.js"></script><script src="./territorial-profiles.js"></script><script src="./grade8-map.js"></script><script src="./grade8-petroleum-areas.js"></script><script src="./grade8-coal-areas.js"></script><script src="./grade8-coal-supplement.js"></script><script src="./mineral-markers.js"></script><script src="./grade8-mineral-facts.js"></script><script src="./urban-facts.js"></script><script src="./translations.js"></script><script src="./facts.js"></script><script src="./grade6-lake-records.js"></script><script src="./peak-elevations.js"></script><script src="./areas.js"></script><script src="./grade6-ocean-areas.js"></script><script src="./ocean-current-data.js"></script><script src="./ocean-currents.js"></script><script src="./pacific-areas.js"></script><script src="./grade10-urban-outlines.js"></script><script src="./grade7-areas.js"></script><script src="./climate-belt-facts.js"></script><script src="./climate-belts.js"></script><script src="./natural-zones.js"></script><script src="./graticule.js"></script><script src="./vendor/globe-geodesy.js"></script><script src="./tectonic-layer.js"></script><script src="./belarus-tectonics.js"></script><script src="./belarus-layers.js"></script><script src="./belarus-province-facts.js"></script><script src="./belarus-provinces-layer.js"></script><script src="./belarus-grade9-names.js"></script><script src="./belarus-grade9-areas.js"></script><script src="./belarus-highland-outlines.js"></script><script src="./belarus-yelnia-ramsar.js"></script><script src="./belarus-pripyat-atlas.js"></script><script src="./belarus-deposit-data.js"></script><script src="./belarus-deposits.js"></script><script src="./belarus-deposit-facts.js"></script><script src="./area-renderer.js"></script><script src="./archipelago-islands.js"></script><script src="./archipelago-labels.js"></script><script src="./power-plant-markers.js"></script><script src="./vector-map.js"></script><script src="./program-nomenclature.js"></script><script src="./grade11-geoeco.js"></script><script src="./grade11-geoeco-areas.js"></script><script src="./grade11-geoeco-quarry.js"></script><script src="./integration-map.js"></script><script src="./migration-map.js"></script>
 <script>
 (function(){'use strict';
 const $=id=>document.getElementById(id),pars=new URLSearchParams(location.search),RAW=window.GLOBE_CATALOG||{},PROGRAM=window.GLOBE_PROGRAM_NOMENCLATURE||{},TR=window.GLOBE_TRANSLATIONS||{},FACTS=window.GLOBE_FACTS||{},COUNTRIES=window.GLOBE_COUNTRIES||{},G8=window.GLOBE_GRADE8_MAP||{},G8_DATA=window.GLOBE_GRADE8_DATA||{},TECTONIC=window.GLOBE_TECTONIC||{},BY_TECTONIC=window.GLOBE_BELARUS_TECTONICS||{},BY_LAYERS=window.GLOBE_BELARUS_LAYERS||{},BY_PROVINCES=window.GLOBE_BELARUS_PROVINCES||{},BY_NAMES=window.GLOBE_GRADE9_NAMES||{},BY_DEPOSITS=window.GLOBE_BELARUS_DEPOSITS||{},BY_DEPOSIT_FACTS=window.GLOBE_BELARUS_DEPOSIT_FACTS||{},URBAN_FACTS=window.GLOBE_URBAN_FACTS||{},BELARUS_VIEW=window.GLOBE_BELARUS_VIEW||{},BELARUS_REGIONS=window.GLOBE_BELARUS_REGIONS||{},BELARUS_CITIES=window.GLOBE_BELARUS_CITIES||{},BASE_AREAS=window.GLOBE_AREAS||{},AREA_RENDER=window.GLOBE_AREA_RENDERER||{},VECTOR_MAP=window.GLOBE_VECTOR_MAP||{},INTEGRATIONS=window.GLOBE_INTEGRATIONS||{},INTEGRATION_MAP=window.GLOBE_INTEGRATION_MAP||{},MIGRATION_MAP=window.GLOBE_MIGRATION_MAP||{},HYDRO_RENDER=window.GLOBE_HYDROLOGY_RENDERER||{},WATER_FOCUS=window.GLOBE_WATER_FOCUS||{},POWER_MARKERS=window.GLOBE_POWER_PLANT_MARKERS||{},RAD=Math.PI/180;
@@ -271,6 +271,7 @@ let belarusOblasts=null,userMoved=false;let mapMode='physical',reliefImage=null,
 
 const grid=window.GLOBE_GRATICULE,ARCHIPELAGO=window.GLOBE_ARCHIPELAGO_LABELS||{};
 const naturalZones=window.GLOBE_NATURAL_ZONES,drawNaturalZones=naturalZones?.renderer(document);
+const currents=window.GLOBE_OCEAN_CURRENTS||{},drawCurrent=currents.renderer?.(document);
 let zoneDataState='idle';
 const RELIEF_URL='./relief-nasa-8192.jpg';
 const modeStrings={ru:['Физический глобус','Политический глобус','Рельеф суши и водная сеть','Государства · условные цвета','Рельеф: NASA Blue Marble; реки и озёра: Natural Earth','Офлайн: упрощённый рельеф'],
@@ -346,7 +347,7 @@ const globalMineralsActive=()=>grade>=6&&grade<=8&&mapMode==='physical'&&Boolean
 const volcanoGroupActive=()=>grade!==6||chosen?.rawGroup==='Литосфера — вулканы';
 function visibleMap(){
  if(!chosen||activeIntegration||chosen.graticule||chosen.naturalZone||chosen.climateBelt)return [];
- if(chosen.rawType==='Миграционный коридор')return [chosen];
+ if(chosen.rawType==='Миграционный коридор'||currents.get?.(chosen))return [chosen];
  const category=markerCategory(chosen);
  const items=category===null?[chosen]:all().filter(o=>markerCategory(o)===category);
  return items.filter(o=>!o.naturalZone&&!tectonicShape(o)&&!regionalTectonic(o)&&!regionalProvince(o)&&!regionalDeposit(o)&&(!belarusLayers||belarusLayers.includes(o)||selectedAgglomeration(o))&&(belarusLayers?.mixed(o)||mapFor(o)===mapMode));
@@ -364,6 +365,8 @@ function belarusHome(){
 }
 const isFineFeature=o=>/Река|Приток|Озеро|Группа озёр|Море-озеро|Водохранилище|Возвышенность|Низменность|Равнина|Гряда|Ледник|Болото/.test(o.rawType||'');
 function focusForObject(o){
+ const current=currents.get?.(o);
+ if(current)return currents.focus(current);
  const waterObject=waterSubject(o);
  const fit=WATER_FOCUS.focusFor?.(waterObject,AREAS,hydroData,grade===9?belarusHydro:null,w,h,MAX_ZOOM)||null;
  const view=fit?.area?.focus;
@@ -417,6 +420,7 @@ function updateLegend(){
  symbols.push(['river',labels.river],['lake',labels.lake],['pin',labels.pin],['active',labels.active]);
  $('mapLegend').innerHTML='<div class="map-legend-title">'+escape(mapMode==='physical'&&grade===9?({ru:'Рельеф Беларуси • высоты',be:'Рэльеф Беларусі • вышыні',en:'Belarus elevation zones'}[lang]):mapMode==='physical'?physicalTitle:politicalTitle)+'</div><div class="map-legend-scale">'+palette.map(c=>'<b style="background:'+c+'"></b>').join('')+'</div><div class="map-legend-axis">'+axis.map(z=>'<span>'+escape(z)+'</span>').join('')+'</div><div class="legend-key">'+symbols.map(([kind,label,color])=>'<div class="legend-row"><i class="legend-mark '+kind+'"'+(color?' style="background:'+color+'"':'')+'></i><span>'+escape(label)+'</span></div>').join('')+'</div>';
  if(globalMineralsActive())window.GLOBE_MINERAL_MARKERS?.legend($('mapLegend'),lang);
+ if(mapMode==='physical'&&currents.get?.(chosen))currents.legend?.($('mapLegend').querySelector('.legend-key'),lang);
  if(grade===11)ECO.legend?.($('mapLegend').querySelector('.legend-key'),chosen,lang);
  if(mapMode==='political'&&POWER_MARKERS.kindFor?.(chosen))
   POWER_MARKERS.appendLegend?.($('mapLegend').querySelector('.legend-key'),lang);
@@ -505,6 +509,9 @@ function renderFact(){
  if(peakHeight)rows.push([peaks.label[lang],peakHeight]);
  const lakeRecord=grade===6?window.GLOBE_GRADE6_LAKE_RECORDS?.get(chosen.rawName,lang):null;
  if(lakeRecord)rows.push(...lakeRecord.rows);
+ const currentRecord=currents.get?.(chosen);
+ const currentFact=currentRecord&&currents.fact(currentRecord,lang);
+ if(currentFact)rows.push(...currentFact.rows);
  const mineral=grade===8?window.GLOBE_GRADE8_MINERAL_FACTS?.get(chosen.rawName,lang):null;
  if(mineral)rows.push(...mineral.meta,...mineral.stats);
  const cityPopulation=city8?.kind==='economic'&&Object.hasOwn(G8_DATA.economicPopulation||{},chosen.rawName)
@@ -567,7 +574,7 @@ function renderFact(){
  const urbanOutline=wupOutline(chosen.rawName,chosen);
  const canalSource=grade===9?(belarusHydro?.canals?.find(f=>f.name===chosen.rawName)||belarusHydro?.sourcedRivers?.find(f=>f.rawName===chosen.rawName))?.source:null;
  const geoecoOutline=ecoArea(chosen.rawName,chosen);
- const sourceHref=administrative?null:reliefArea(chosen.rawName)?.source||geoecoOutline?.source||lakeRecord?.source||canalSource||pacificArea(chosen.rawName)?.source?.url||urbanOutline?.source||urban?.source||(programCard?.info?programCard.url:null);
+ const sourceHref=administrative?null:currentFact?.source||reliefArea(chosen.rawName)?.source||geoecoOutline?.source||lakeRecord?.source||canalSource||pacificArea(chosen.rawName)?.source?.url||urbanOutline?.source||urban?.source||(programCard?.info?programCard.url:null);
  if(/^https:\/\//.test(sourceHref||'')){
   const source=document.createElement('a');source.href=sourceHref;source.target='_blank';source.rel='noopener';
   source.textContent=geoecoOutline?.quality==='osm-open-pit'?'© OpenStreetMap contributors':populationWords.source;
@@ -947,7 +954,7 @@ function choose(o){
  const end=integrationEnd||migrationEnd||depositEnd||regionalEnd||agglomerationEnd||tectonicFocus||islandEnd||territoryEnd||summitEnd||(rail?G8.camera(G8.railwayPoints(),w,h,ordinaryEnd):cityPoints.length?G8.camera([statePoint,...cityPoints],w,h,stateEnd):stateEnd);
  activeWater=province||o.graticule||o.climateBelt||o.naturalZone?null:focus?.hydro||WATER_FOCUS.matching?.(o,hydroData,grade===9?belarusHydro:null)||null;
  startPulse();
- if(o.graticule&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if((o.graticule||currents.get?.(o))&&matchMedia('(prefers-reduced-motion: reduce)').matches){
   longitude=end.lon;latitude=end.lat;zoom=end.zoom;
   $('stage').dataset.flight='settling';$('stage').dataset.flightHistory='done';redraw();return;
  }
@@ -1103,12 +1110,18 @@ function drawPoints(){
  stage.dataset.belarusDepositAreas=String(belarusDeposits?.areas(over,w,h,zoom,longitude,latitude)||0);
 
  if(grade===9)BELARUS_REGIONS.draw?.(over,project,zoom,mapMode,lang,BELARUS_CITIES.get?.(chosen?.rawName,lang)?.regionKey);
- if(chosen&&(isWater(chosen)||grade===11&&chosen.rawGroup==='Геоэкологические изменения гидросферы')&&(!belarusLayers||belarusLayers.active('water'))){
+ if(chosen&&!currents.get?.(chosen)&&(isWater(chosen)||grade===11&&chosen.rawGroup==='Геоэкологические изменения гидросферы')&&(!belarusLayers||belarusLayers.active('water'))){
   HYDRO_RENDER.draw?.(over,hydroData,project,zoom,mapMode,null,camera);
   if(grade===9)HYDRO_RENDER.draw?.(over,belarusHydro,project,zoom,mapMode,12,camera);
  }
  // Prefer confirmed real lake borders to schematic ellipses.
  // Never superimpose a second outline over a matched watercourse/lake.
+ const current=mapMode==='physical'?currents.get?.(chosen):null;
+ const currentFrame=drawCurrent?.(over,current,project,w,h,longitude,latitude,zoom);
+ stage.dataset.oceanCurrent=current?.id||'';
+ stage.dataset.oceanCurrentKind=current?.kind||'';
+ stage.dataset.oceanCurrentPixels=String(currentFrame?.pixels||0);
+ stage.dataset.oceanCurrentArrow=currentFrame?.head?JSON.stringify(currentFrame.head):'';
  const selectedOutline=(!belarusLayers||belarusLayers.includes(chosen)||selectedAgglomeration(chosen))&&!(chosen&&activeWater)
   ?AREA_RENDER.draw?.(over,visibleMap(),chosen,AREAS,project,zoom,mapMode):null;
  stage.dataset.resourceOutline=COAL_QUALITIES.has(selectedOutline?.quality)?selectedOutline.name:'';
