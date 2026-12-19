@@ -116,12 +116,23 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
    const first=await pick(hydro);await checkMapIcon(rgb[0]);
    await checkActiveLegend();
    if(lang==='ru'){
-    await globe.locator('#factClose').click();
     const gesture=globe.locator('#gesture');
     const size=await gesture.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}));
+    await stage.evaluate(el=>{
+     el.dataset.testStationRefocus='false';
+     const watch=new MutationObserver(records=>{
+      if(records.some(r=>r.oldValue==='out')){el.dataset.testStationRefocus='true';watch.disconnect();}
+     });
+     watch.observe(el,{attributes:true,attributeOldValue:true,attributeFilter:['data-flight']});
+    });
     await gesture.click({position:{x:size.width/2,y:size.height/2}});
-    await globe.locator('#factPanel').waitFor({state:'visible'});
-    assert.equal(await globe.locator('#factName').textContent(),first,'Clicking the geometric marker must still reopen the card');
+    await globe.locator('#stage[data-test-station-refocus="true"][data-flight="done"]').waitFor();
+    assert.equal(await globe.locator('#factName').textContent(),first,'Clicking the visible marker must select the station');
+    await globe.locator('#factClose').click();
+    await globe.locator('#factPanel').waitFor({state:'hidden'});
+    assert.equal(await entries.count(),0,'Closing the selection must turn off the thematic legend');
+    const cleared=await measureMarker(rgb[0]);
+    assert(cleared.bolt<6 || cleared.white<100,'The selection-scoped marker must not remain after close');
    }
    await pick(nuclear);await checkMapIcon(rgb[1]);
    if(lang==='ru'||mobile){await pick(itaipu);await checkMapIcon(rgb[0]);}
