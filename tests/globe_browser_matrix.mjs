@@ -10,3 +10,18 @@ export function globeBrowserMatrix(){
  }
  return process.env.GLOBE_QA_MATRIX==='full'?full:quick;
 }
+
+/** Wait for the loaded, localized globe, not the iframe's src or static markup. */
+export async function localizedGlobe(page, grade, lang){
+ const selector='iframe#geographyGlobe';
+ await page.waitForFunction(({selector,grade,lang})=>{
+  const frame=document.querySelector(selector);
+  const doc=frame?.contentDocument;
+  if(!doc||new URL(doc.URL).searchParams.get('grade')!==String(grade)
+   ||doc.documentElement.lang!==lang||doc.readyState==='loading')return false;
+  return doc.querySelector('#gradeButtons button[data-grade="'+grade+'"][aria-pressed="true"]')
+   &&doc.querySelector('#groups button[data-obj]')
+   &&typeof frame.contentWindow.GLOBE_TRANSLATIONS?.name==='function';
+ },{selector,grade,lang});
+ return page.frameLocator(selector);
+}
