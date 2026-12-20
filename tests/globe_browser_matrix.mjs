@@ -17,11 +17,12 @@ export async function localizedGlobe(page, grade, lang){
  await page.waitForFunction(({selector,grade,lang})=>{
   const frame=document.querySelector(selector);
   const doc=frame?.contentDocument;
-  if(!doc||new URL(doc.URL).searchParams.get('grade')!==String(grade)
-   ||doc.documentElement.lang!==lang||doc.readyState==='loading')return false;
+  // An iframe navigation can expose a Document before its root exists.
+  if(!doc||doc.readyState==='loading'||doc.documentElement?.lang!==lang
+   ||new URL(doc.URL).searchParams.get('grade')!==String(grade))return false;
   return doc.querySelector('#gradeButtons button[data-grade="'+grade+'"][aria-pressed="true"]')
    &&doc.querySelector('#groups button[data-obj]')
-   &&typeof frame.contentWindow.GLOBE_TRANSLATIONS?.name==='function';
+   &&typeof frame.contentWindow?.GLOBE_TRANSLATIONS?.name==='function';
  },{selector,grade,lang});
  return page.frameLocator(selector);
 }
