@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
-import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
+import {globeBrowserMatrix,localizedGlobe} from './globe_browser_matrix.mjs';
 import {twoBuildServer} from './pwa_upgrade_support.mjs';
 
 const dir=process.argv[2]||'dist';
@@ -26,10 +26,9 @@ try{
     await ctx.setOffline(true);
    }
    await page.goto(app.base+'/#nomenclature/9',{waitUntil:'domcontentloaded'});
-   const g=page.frameLocator('#geographyGlobe');
+   const g=await localizedGlobe(page,9,lang);
    const stage=g.locator('#stage');
-   await stage.waitFor({state:'attached'});
-   const label=await stage.evaluate(e=>e.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name('Неман',e.ownerDocument.documentElement.lang));
+   const label=await stage.evaluate((e,locale)=>e.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name('Неман',locale),lang);
    await g.locator('#search').fill(label);
    const item=g.locator('#groups button[data-obj]').filter({has:g.getByText(label,{exact:true})});
    if(mobile)await item.tap();else await item.click();
