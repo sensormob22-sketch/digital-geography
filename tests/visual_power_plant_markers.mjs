@@ -1,6 +1,7 @@
 /* Reusable hosted regression and standalone browser test for circular power-plant markers. */
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
+import {localizedGlobe} from './globe_browser_matrix.mjs';
 
 const cases = [
  { lang:'ru', width:1365, labels:['Гидроэлектростанции (ГЭС)','Атомные электростанции (АЭС)','Тепловые электростанции (ТЭС)','Электростанции на альтернативных источниках энергии'] },
@@ -44,9 +45,8 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
     await context.setOffline(true);
    }
    await page.goto(base+'/#nomenclature/10');
-   const globe=page.frameLocator('iframe#geographyGlobe');
+   const globe=await localizedGlobe(page,10,lang);
    const legend=globe.locator('#legendPanel'),stage=globe.locator('#stage');
-   await stage.waitFor();
    const entries=legend.locator('[data-power-plant-kind]');
    assert.equal(await entries.count(),0,'Unselected globe must not show the power-plant legend');
    async function checkActiveLegend(){
@@ -75,7 +75,7 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
     await legend.locator(':scope > summary').click();
    }
    async function pick(name,groupPrefix=null){
-    const text=await stage.evaluate((el,raw)=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(raw,el.ownerDocument.documentElement.lang),name);
+    const text=await stage.evaluate((el,{name,lang})=>el.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(name,lang),{name,lang});
     await globe.locator('#search').fill(text);
     let list=globe.locator('#groups details.group');
     if(groupPrefix)list=list.filter({has:globe.locator('summary').filter({hasText:groupPrefix})});
