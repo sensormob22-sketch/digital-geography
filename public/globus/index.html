@@ -17,18 +17,20 @@
 #grade8MapFlag{position:absolute;z-index:3;pointer-events:none;width:28px;height:21px;transform:translate(-50%,-50%);border-radius:3px;box-shadow:0 0 0 1px #082642,0 1px 5px #082642b0}
 #points,#focusLayer{pointer-events:none}.eco-symbol{background:#15324b;font-weight:800;text-align:center;line-height:12px}
 .gesture{position:absolute;inset:0;touch-action:none;cursor:grab}.gesture:active{cursor:grabbing}
-/* The explanatory HUD must cover map geometry and its DOM/canvas labels.
-   Keep the selected-object panel above it and let map gestures pass through. */
-.caption,.map-mode{z-index:9;pointer-events:none}
-.caption{position:absolute;left:15px;top:12px;padding:4px 6px;border-radius:7px;background:#102d48;color:#e1f4ff}.caption strong{display:block;font-size:13px;font-weight:900;letter-spacing:.06em}.caption span{display:block;color:#b7d4e7;font-size:11px;margin-top:3px}
+/* Keep the explanatory text and selection card in one top-left overlay.
+   A stage-wide paint context keeps map canvases below the HUD in mobile/fullscreen. */
+.stage{isolation:isolate}
+.globe-hud{position:absolute;top:12px;left:15px;right:66px;display:grid;justify-items:start;gap:7px;z-index:9;pointer-events:none}
+.caption,.map-mode,.hint{position:relative;z-index:9;max-width:100%;border-radius:7px;background:#102d48;overflow-wrap:anywhere}
+.caption{padding:4px 6px;color:#e1f4ff}.caption strong{display:block;font-size:13px;font-weight:900;letter-spacing:.06em}.caption span{display:block;color:#b7d4e7;font-size:11px;margin-top:3px}
 .zoom{position:absolute;top:14px;right:14px;display:grid;gap:7px;z-index:6}
-.map-mode{position:absolute;top:67px;left:18px;padding:6px 10px;border-radius:8px;background:#102d48;color:#e0f3ff;font-size:11px;font-weight:800}
+.map-mode{padding:6px 10px;color:#e0f3ff;font-size:11px;font-weight:800}
+.hint{padding:4px 6px;color:#cce4f6;font-size:11px}
 .map-legend{position:absolute;right:14px;top:166px;bottom:auto;max-width:240px;background:#0d2944e6;color:#ecfaff;border:1px solid #82c5d455;border-radius:11px;padding:9px 10px;font-size:10px;line-height:1.35;pointer-events:none}
 .map-legend-title{font-weight:800;margin-bottom:5px}.map-legend-scale{display:flex;height:9px;overflow:hidden;border-radius:6px;margin:3px 0}.map-legend-scale b{flex:1}.map-legend-axis{display:flex;justify-content:space-between;font-size:9px;opacity:.85;gap:8px}.map-legend-note{display:block;opacity:.8;margin-top:4px}
-@media(max-width:570px){.map-mode{top:57px;left:10px;font-size:9px;padding:4px 7px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
-.selected{position:absolute;bottom:16px;left:16px;right:16px;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:450px;z-index:10;pointer-events:none;box-shadow:0 14px 25px #0003}
-.selected[hidden],#selectedCoords[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0;overflow-wrap:anywhere}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}.selected{max-width:540px}.hint.up{bottom:195px}
-.hint{position:absolute;left:17px;bottom:15px;color:#bbd4e8;font-size:10px;pointer-events:none}.hint.up{bottom:129px}
+@media(max-width:570px){.globe-hud{top:8px;left:8px;right:54px;gap:5px}.map-mode{font-size:9px;padding:4px 7px}.hint{font-size:10px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
+.selected{position:relative;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:min(100%,540px);z-index:10;pointer-events:none;box-shadow:0 14px 25px #0003}
+.selected[hidden],#selectedCoords[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0;overflow-wrap:anywhere}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}
 .status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#122f4be8;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center}
 .status[hidden]{display:none}
 .panel{border:1px solid #e5dff4;border-radius:23px;background:white;overflow:hidden;display:flex;flex-direction:column;max-height:670px;box-shadow:0 12px 29px #321e8c12}
@@ -50,7 +52,7 @@
 @media(max-width:970px){.layout{grid-template-columns:1fr}.stage{min-height:500px}.panel{max-height:600px}}
 @media(max-width:570px){.top{padding:12px;gap:10px}.top h1{font-size:21px}.head-right{gap:5px}.go-site{padding:8px 10px}.grades{padding:9px}.grade-buttons{width:100%;gap:4px}.grade{flex:1;padding:9px 7px}.source{width:100%;text-align:center}.layout{padding:9px;gap:9px}
 .stage{height:400px;min-height:0;border-radius:17px}.zoom{top:10px;right:9px}.zoom button{width:37px;height:37px}
-.caption{top:8px;left:8px}.hint{left:12px}.selected{left:9px;right:9px;bottom:9px;padding:10px 12px}.selected strong{font-size:16px}.selected small,.selected span{font-size:10px}
+.selected{padding:7px 10px}.selected strong{font-size:16px}.selected small,.selected span{font-size:10px}
 .panel{border-radius:17px;max-height:525px}}
 
 .sidebar-content{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;height:var(--globe-h);overflow:hidden}
@@ -158,7 +160,6 @@ body.geo-no-scroll{overflow:hidden}
 /* Grade 6: independent disclosure, with room for its keyboard-accessible list. */
 #graticulePanel[hidden],#graticulePanel [hidden],#graticuleMapLabel[hidden]{display:none!important}
 #graticulePanel{flex:none;min-width:0}
-.stage[data-selected-graticule]:not([data-selected-graticule=""]) #hint{visibility:hidden}
 @media(max-width:350px){
  #selected[data-graticule="true"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding:7px 10px}
  #selected[data-graticule="true"] #selectedKind{grid-column:1;grid-row:1;line-height:1.2}
@@ -207,9 +208,9 @@ body.geo-no-scroll{overflow:hidden}
 <main class="layout" id="globeLayout">
 <section class="stage" id="stage" aria-label="Интерактивный глобус">
 <canvas id="canvas"></canvas><canvas id="focusLayer"></canvas><canvas id="points"></canvas><img id="grade8MapFlag" alt="" width="28" height="21" hidden><div id="graticuleMapLabel" hidden></div><div class="gesture" id="gesture" role="application" tabindex="0" aria-label="Глобус: перетаскивание для вращения, стрелки клавиатуры"></div>
-<div class="caption"><strong id="caption">ИССЛЕДУЙ ЗЕМЛЮ</strong><span id="captionSub">Выберите объект в списке</span></div><div class="map-mode" id="mapMode"></div>
+<div class="globe-hud"><div class="caption"><strong id="caption">ИССЛЕДУЙ ЗЕМЛЮ</strong><span id="captionSub">Выберите объект в списке</span></div><div class="map-mode" id="mapMode"></div><div class="hint" id="hint">⇄ Вращение · +/− Масштаб</div><div class="selected" id="selected" hidden><small id="selectedKind"></small><strong id="selectedName"></strong><span id="selectedCoords"></span><span class="selected-detail" id="selectedDetail" hidden></span></div></div>
 <div class="zoom"><button type="button" id="fullscreen" class="fullscreen-btn" aria-label="Развернуть на весь экран" title="Развернуть на весь экран" aria-pressed="false">⛶</button><button id="plus" aria-label="Увеличить">+</button><button id="minus" aria-label="Уменьшить">−</button><button id="reset" aria-label="Начальный вид">⌂</button></div>
-<ul class="sr-island-list" id="archipelagoIslandNames" hidden></ul><div class="selected" id="selected" hidden><small id="selectedKind"></small><strong id="selectedName"></strong><span id="selectedCoords"></span><span class="selected-detail" id="selectedDetail" hidden></span></div><div class="hint" id="hint">⇄ Вращение · +/− Масштаб</div><div class="status" id="status">Загрузка глобуса…</div><a class="canal-credit" id="canalCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><a class="canal-credit" id="highlandCredit" href="https://commons.wikimedia.org/wiki/File:Physiographic_regions_of_Belarus.svg" target="_blank" rel="noopener" title="Askirka · adapted from the 2001 physiographic map · CC BY-SA 3.0" hidden>Askirka · CC BY-SA 3.0</a><a id="transsibCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
+<ul class="sr-island-list" id="archipelagoIslandNames" hidden></ul><div class="status" id="status">Загрузка глобуса…</div><a class="canal-credit" id="canalCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><a class="canal-credit" id="highlandCredit" href="https://commons.wikimedia.org/wiki/File:Physiographic_regions_of_Belarus.svg" target="_blank" rel="noopener" title="Askirka · adapted from the 2001 physiographic map · CC BY-SA 3.0" hidden>Askirka · CC BY-SA 3.0</a><a id="transsibCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
 </section>
 <aside class="sidebar-content" id="globeSidebar"><section class="panel" aria-label="Список географических объектов"><div class="panel-head"><h2 id="objectsTitle">Объекты на карте</h2></div>
 <div class="search-wrap"><input type="search" id="search" placeholder="Поиск географического объекта" aria-label="Поиск географического объекта"></div><select id="grade8Filter" hidden></select><div class="groups" id="groups"></div><p class="disclaimer" id="disclaimer" hidden></p></section>
@@ -850,7 +851,7 @@ function metricMarkerName(o,metric=metricMarker(o)){
  return stationTitle(o)+(elevation?' ('+elevation+')':'')+(metric?' ('+metric+')':'');
 }
 function selectedLabel(){
- $('selected').hidden=!chosen;$('selected').dataset.graticule=String(Boolean(chosen?.graticule));$('hint').classList.toggle('up',!!chosen);
+ $('selected').hidden=!chosen;$('selected').dataset.graticule=String(Boolean(chosen?.graticule));
  if(!chosen)return;
  const detail=/^(SRC|ECO):/.test(chosen.infoCode||'')?'':chosen.info;
  $('selectedDetail').hidden=!detail;$('selectedDetail').textContent=detail||'';
@@ -1040,7 +1041,16 @@ function drawMarkerLabel(ctx,x,y,value,wrapLabel=false,below=false,emblem=null){
  }
  const width=badgeWidth+Math.min(maxText,Math.max(...lines.map(row=>ctx.measureText(row).width))+22);
  const height=Math.max(emblem?31:0,11+17*lines.length);
- const left=clamp(x+17,8,Math.max(8,w-width-8)),top=clamp(below?y+10:y-height-8,8,Math.max(8,h-height-8));
+ const stageRect=$('stage').getBoundingClientRect();
+ const obstacles=[...$('stage').querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{
+  const r=e.getBoundingClientRect();return [r.left-stageRect.left-4,r.top-stageRect.top-4,r.right-stageRect.left+4,r.bottom-stageRect.top+4];
+ });
+ const yTop=y-height-8,yBottom=y+10;
+ const candidates=[[x+17,below?yBottom:yTop],[x-width-17,below?yBottom:yTop],[x+17,below?yTop:yBottom],[x-width-17,below?yTop:yBottom],
+  [x-width/2,yBottom],[x-width/2,yTop],[x+17,Math.max(...obstacles.map(r=>r[3]))]]
+  .map(([l,t])=>[clamp(l,8,Math.max(8,w-width-8)),clamp(t,8,Math.max(8,h-height-8))]);
+ const score=([l,t])=>obstacles.reduce((n,[a,b,c,d])=>n+Math.max(0,Math.min(c,l+width)-Math.max(a,l))*Math.max(0,Math.min(d,t+height)-Math.max(b,t)),0);
+ const [left,top]=candidates.reduce((best,c)=>score(c)<score(best)?c:best,candidates[0]);
  ctx.fillStyle='rgba(8,33,59,.94)';ctx.strokeStyle='#b4e5ff';ctx.lineWidth=1.2;
  ctx.beginPath();ctx.roundRect(left,top,width,height,7);ctx.fill();ctx.stroke();
  ctx.fillStyle='#fff';ctx.textBaseline='middle';
@@ -1145,7 +1155,7 @@ function drawPoints(){
   const value=grid.mapLabel(chosen.graticule,lang);
   if(gridLabel.textContent!==value)gridLabel.textContent=value;
   const {x,y}=gridLabelPoint,bw=gridLabel.offsetWidth,bh=gridLabel.offsetHeight,stageRect=stage.getBoundingClientRect();
-  const obstacles=[...stage.querySelectorAll('.zoom,.caption,#mapMode,#selected:not([hidden])')].map(e=>{
+  const obstacles=[...stage.querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{
    const r=e.getBoundingClientRect();return [r.left-stageRect.left-4,r.top-stageRect.top-4,r.right-stageRect.left+4,r.bottom-stageRect.top+4];
   });
   const candidates=[[x+13,y-bh-9],[x-bw-13,y-bh-9],[x-bw/2,y-bh-14],[x+13,y+12],[x-bw-13,y+12],[x-bw/2,y+14]]
@@ -1271,7 +1281,7 @@ function drawPoints(){
  let flag=null;
  if(flagIso){
   const stageRect=stage.getBoundingClientRect();
-  const obstacles=[...stage.querySelectorAll('.zoom,.caption,#mapMode,#selected:not([hidden])')].map(e=>{
+  const obstacles=[...stage.querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{
    const r=e.getBoundingClientRect();return {x:r.left-stageRect.left-4,y:r.top-stageRect.top-4,w:r.width+8,h:r.height+8};
   });
   const point=project(chosen.lat*RAD,chosen.lon*RAD);
@@ -1312,9 +1322,9 @@ function drawPoints(){
    return r.width&&r.height?{x:r.left-origin.left,y:r.top-origin.top,w:r.width,h:r.height}:null;
   };
   islandLabels=ARCHIPELAGO.layout(over,chosen,lang,project,w,h,{
-   headers:[box($('caption').parentElement),box($('mapMode'))].filter(Boolean),
+   headers:[box($('caption').parentElement),box($('mapMode')),box($('hint')),box($('selected'))].filter(Boolean),
    controls:box($('fullscreen').parentElement),
-   bottom:[box($('selected')),box($('hint')),activeLabel,flag?.box].filter(Boolean)
+   bottom:[activeLabel,flag?.box].filter(Boolean)
   });
  }
  ARCHIPELAGO.draw?.(over,islandLabels);

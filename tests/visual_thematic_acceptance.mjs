@@ -2,19 +2,20 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { twoBuildServer } from './pwa_upgrade_support.mjs';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { auditClimateBelts } from './visual_climate_belts.mjs';
 import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditBelarusProvinces } from './visual_belarus_provinces.mjs';
 import { auditGraticule } from './visual_graticule.mjs';
 import { auditMicroplateCaptions } from './visual_microplate_captions.mjs';
 import { auditSchoolPlatforms } from './visual_school_platforms.mjs';
-import { globeBrowserMatrix } from './globe_browser_matrix.mjs';
+import { globeBrowserMatrix, localizedGlobe } from './globe_browser_matrix.mjs';
 // Verify the real embedded globe's paint order, not just CSS declarations.
 async function auditGlobeCaption(browser,base){
- for(const [lang,width,offline] of globeBrowserMatrix()){
-  const mobile=width===390;
-  const context=await browser.newContext({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+ const cases=process.env.GLOBE_QA_SMALL==='1'?['ru','be','en'].map(lang=>[lang,320,false]):globeBrowserMatrix();
+ for(const [lang,width,offline] of cases){
+  const mobile=width<600;
+  const context=await browser.newContext({viewport:{width,height:width===320?568:mobile?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1});
   try{
    await context.addInitScript(locale=>localStorage.setItem('geo_site_lang',locale),lang);
    const page=await context.newPage();
@@ -25,15 +26,26 @@ async function auditGlobeCaption(browser,base){
    }
    for(const grade of [6,7,8,9,10,11]){
     await page.goto(base+'/#nomenclature/'+grade);
-    const globe=page.frameLocator('iframe#geographyGlobe');
-    await globe.locator('#gradeButtons [data-grade="'+grade+'"][aria-pressed="true"]').waitFor({state:'attached'});
+    const globe=await localizedGlobe(page,grade,lang);
     const caption=globe.locator('#caption'),sub=globe.locator('#captionSub');
     await caption.waitFor();
     await sub.waitFor();
     assert.match(await caption.innerText(),{ru:/исследуй землю/i,be:/даследуй зямлю/i,en:/explore/i}[lang]);
-    const state=await globe.locator('#stage').evaluate(stage=>{
+    assert.match(await globe.locator('#hint').innerText(),{ru:/перетаскивайте/i,be:/перацягвайце/i,en:/drag to rotate/i}[lang]);
+    const control=grade===6
+     ?globe.locator('#groups button.place').filter({hasText:{ru:'Берингов пролив',be:'Берынгаў праліў',en:'Bering Strait'}[lang]}).first()
+     :globe.locator('#groups button.place').first();
+    for(const group of await control.locator('xpath=ancestor::details').all()){
+     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+    }
+    await (mobile?control.tap():control.click());
+    await globe.locator('#selected:not([hidden])').waitFor();
+    await globe.locator('#stage[data-flight="done"]').waitFor();
+    const stageLocator=globe.locator('#stage');
+    await stageLocator.scrollIntoViewIfNeeded();
+    const state=await stageLocator.evaluate(stage=>{
      const doc=stage.ownerDocument,win=doc.defaultView;
-     const hud=['#caption','#captionSub','#mapMode'].map(s=>stage.querySelector(s));
+     const hud=['#caption','#captionSub','#mapMode','#hint','#selected'].map(s=>stage.querySelector(s));
      const canvas=['#canvas','#points','#focusLayer','#gesture'].map(s=>stage.querySelector(s));
      const windows=[...new Set(hud.map(e=>e.closest('.caption')||e)),...canvas];
      const natural=windows.map(e=>e.style.pointerEvents);
@@ -47,12 +59,16 @@ async function auditGlobeCaption(browser,base){
       });
       const z=e=>Number(win.getComputedStyle(e).zIndex);
       const captionBox=hud[0].closest('.caption').getBoundingClientRect();
-      return {passThrough,probes,separate:captionBox.bottom<hud[2].getBoundingClientRect().top,
+      const [mode,hint,card]=hud.slice(2).map(node=>node.getBoundingClientRect());
+      const rect=stage.getBoundingClientRect();
+      return {passThrough,probes,separate:captionBox.bottom<=mode.top&&mode.bottom<=hint.top,
+       adjacent:hint.bottom<=card.top&&card.top-hint.bottom<=9&&Math.abs(hint.left-card.left)<1,
+       upper:captionBox.top-rect.top<20&&hint.top-rect.top<110&&card.top-rect.top<145,
        aboveDOM:hud.every(e=>z(e.closest('.caption')||e)>Math.max(...['#grade8MapFlag','#graticuleMapLabel','.canal-credit'].map(sel=>z(stage.querySelector(sel))))),
-       selectedAbove:z(stage.querySelector('#selected'))>z(hud[2])};
+       selectedAbove:z(hud[4])>z(hud[2])};
      }finally{windows.forEach((e,i)=>e.style.pointerEvents=natural[i]);}
     });
-    assert.deepEqual(state,{passThrough:true,probes:[true,true,true],separate:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
+    assert.deepEqual(state,{passThrough:true,probes:[true,true,true,true,true],separate:true,adjacent:true,upper:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
     console.log('GLOBE_CAPTION_STACK_OK',lang,width,offline?'offline':'online',grade);
    }
   }finally{await context.close();}
@@ -76,7 +92,7 @@ const base=app.base;
 let browser;
 try{
  await mkdir(out,{recursive:true});
- browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
+ browser=process.env.GLOBE_QA_WEBKIT==='1'?await webkit.launch():await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
  for(const [name,fn] of work)if(!selected.length||selected.includes(name))await fn(browser,base,out);
  console.log('THEMATIC_BROWSER_TESTS_PASSED');
 }finally{
