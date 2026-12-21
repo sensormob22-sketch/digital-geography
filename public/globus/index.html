@@ -1161,7 +1161,9 @@ function drawPoints(){
   const obstacles=[...stage.querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{
    const r=e.getBoundingClientRect();return [r.left-stageRect.left-4,r.top-stageRect.top-4,r.right-stageRect.left+4,r.bottom-stageRect.top+4];
   });
-  const candidates=[[x+13,y-bh-9],[x-bw-13,y-bh-9],[x-bw/2,y-bh-14],[x+13,y+12],[x-bw-13,y+12],[x-bw/2,y+14]]
+  const belowHud=Math.max(y+14,...obstacles.map(r=>r[3]));
+  const candidates=[[x+13,y-bh-9],[x-bw-13,y-bh-9],[x-bw/2,y-bh-14],[x+13,y+12],[x-bw-13,y+12],[x-bw/2,y+14],
+   [x-bw/2,belowHud],[x+13,belowHud],[x-bw-13,belowHud]]
    .map(([l,t])=>[clamp(l,8,Math.max(8,w-bw-8)),clamp(t,8,Math.max(8,h-bh-8))]);
   const score=([l,t])=>obstacles.reduce((weight,[a,b,c,d])=>weight+Math.max(0,Math.min(c,l+bw)-Math.max(a,l))*Math.max(0,Math.min(d,t+bh)-Math.max(b,t)),(x>=l-5&&x<=l+bw+5&&y>=t-5&&y<=t+bh+5)?bw*bh:0);
   const [left,top]=candidates.reduce((best,c)=>score(c)<score(best)?c:best,candidates[0]);
