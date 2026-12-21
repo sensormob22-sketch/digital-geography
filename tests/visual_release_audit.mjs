@@ -122,7 +122,7 @@ export async function auditRelease(browser,base,dir){
     if(await controls.getAttribute('open')===null)await controls.locator('summary').click();
     assert.equal(await controls.locator('input[type=checkbox]').count(),0);
     await pick('Жлобинская седловина');
-    await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({state:'attached'});
+    await page.locator('#stage[data-belarus-tectonic-outlines="1"]').waitFor({state:'attached'});
     await close();
     await pick('Старобинское');
     assert(await section('belarusDepositsControls').locator('.deposit-key img').count()===4);

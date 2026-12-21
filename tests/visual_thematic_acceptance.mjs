@@ -28,6 +28,20 @@ async function auditGlobeCaption(browser,base){
    for(const grade of [6,7,8,9,10,11]){
     await page.goto(base+'/#nomenclature/'+grade);
     const globe=await localizedGlobe(page,grade,lang);
+    const stageLocator=globe.locator('#stage');
+    const expectCleanMap=async()=>{
+     await globe.locator('#stage[data-catalog-pins="[]"][data-marker-label=""][data-volcano-markers="0"]').waitFor({state:'attached'});
+     const rendered=await stageLocator.evaluate(stage=>{
+      const win=stage.ownerDocument.defaultView;
+      const hidden=['#points','#focusLayer'].every(selector=>win.getComputedStyle(stage.querySelector(selector)).visibility==='hidden');
+      return {hidden,flagHidden:stage.querySelector('#grade8MapFlag').hidden,labelHidden:stage.querySelector('#graticuleMapLabel').hidden,
+       tectonic:stage.dataset.tectonicFeatures,provinces:stage.dataset.provinceOutlines,deposits:stage.dataset.belarusDepositAreas,
+       water:stage.dataset.waterHighlight,region:stage.dataset.belarusRegion,climate:stage.dataset.selectedClimateBelt};
+     });
+     assert.deepEqual(rendered,{hidden:true,flagHidden:true,labelHidden:true,tectonic:'0',provinces:'0',deposits:'0',water:'none',region:'',climate:''},
+      'No thematic layer, symbols, or contours before selection or after reset: '+lang+'/'+width+'/'+grade);
+    };
+    await expectCleanMap();
     const caption=globe.locator('#caption'),sub=globe.locator('#captionSub');
     await caption.waitFor();
     await sub.waitFor();
@@ -42,7 +56,6 @@ async function auditGlobeCaption(browser,base){
     await (mobile?control.tap():control.click());
     await globe.locator('#selected:not([hidden])').waitFor();
     await globe.locator('#stage[data-flight="done"]').waitFor();
-    const stageLocator=globe.locator('#stage');
     await stageLocator.scrollIntoViewIfNeeded();
     const state=await stageLocator.evaluate(stage=>{
      const doc=stage.ownerDocument,win=doc.defaultView;
@@ -70,6 +83,10 @@ async function auditGlobeCaption(browser,base){
      }finally{windows.forEach((e,i)=>e.style.pointerEvents=natural[i]);}
     });
     assert.deepEqual(state,{passThrough:true,probes:[true,true,true,true,true],separate:true,adjacent:true,upper:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
+    const reset=globe.locator('#reset');
+    await (mobile?reset.tap():reset.click());
+    await globe.locator('#selected[hidden]').waitFor({state:'attached'});
+    await expectCleanMap();
     console.log('GLOBE_CAPTION_STACK_OK',lang,width,offline?'offline':'online',grade);
    }
   }finally{await context.close();}

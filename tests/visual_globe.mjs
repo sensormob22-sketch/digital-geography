@@ -1,3 +1,4 @@
+import { auditHomePlanet } from './visual_home_planet.mjs';
 import { auditMineralFacts } from './visual_mineral_facts.mjs';
 import { auditTerritorialProfiles } from './visual_territorial_profiles.mjs';
 import { auditDependentTerritories } from './visual_dependent_territories.mjs';
@@ -54,6 +55,7 @@ let browser,page;
 try{
  await ready();
  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
+ await auditHomePlanet(browser,BASE);
  page=await browser.newPage({viewport:{width:1365,height:900},deviceScaleFactor:1,locale:'ru-RU'});
  page.on('pageerror',e=>errors.push(String(e)));
  page.on('console',msg=>{if(msg.type()==='error')console.log('BROWSER_CONSOLE_ERROR:',msg.text().slice(0,300))});
@@ -118,7 +120,7 @@ try{
  await expectGrade7TectonicsOff();
  await choose('Тихоокеанская литосферная плита');
  await page.locator('#tectonicControls:not([hidden])[data-tectonic-status="ready"]').waitFor({state:'attached',timeout:15000});
- await page.locator('#stage[data-tectonic-features="5"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-tectonic-features="1"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#tectonicControls input').count(),4);
  await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.tectonicMajorLabels)>0);
  const mapLabels=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.tectonicContextLabels||'[]'));
@@ -130,7 +132,7 @@ try{
  await choose('Пустыня Сахара');
  await expectGrade7TectonicsOff();
  await choose('Аравийская платформа');
- await page.locator('#stage[data-flight="done"][data-tectonic-features="6"][data-tectonic-selected="Аравийская платформа"][data-tectonic-platform-outline-labels="1"]').waitFor();
+ await page.locator('#stage[data-flight="done"][data-tectonic-features="1"][data-tectonic-selected="Аравийская платформа"][data-tectonic-platform-outline-labels="1"]').waitFor();
  assert.equal(await page.locator('#factDescription a').textContent(),'Источник');
  await page.locator('#factClose').click();
  await expectGrade7TectonicsOff();
@@ -518,7 +520,7 @@ try{
 
  await page.waitForFunction(()=>JSON.parse(document.getElementById('stage').dataset.belarusTectonicLabels||'[]').includes('Жлобинская седловина'));
  assert.match(await page.locator('#factDescription').innerText(),/Аршанскай упадзінай/);
- await page.locator('#stage[data-belarus-tectonic-outlines="9"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-belarus-tectonic-outlines="1"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#factFootnote').isVisible(),false);
  assert.match(await page.locator('#factExtra a').getAttribute('href'),/arcgis/);
  await choose('Падляска-Брэсцкая ўпадзіна');
@@ -540,11 +542,11 @@ try{
  // Mineral legend is independent of tectonics and reuses the four offline SVGs.
  assert.equal(await page.locator('#belarusDepositsControls input').count(),0);
  await choose('Старобінскае');
- await page.locator('#stage[data-belarus-deposit-areas="1"]').waitFor({timeout:15000});
+ await page.locator('#stage[data-belarus-deposit-areas="0"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#belarusDepositsControls .deposit-key img').count(),4);
  const minerals=await page.locator('#stage').evaluate(el=>JSON.parse(el.dataset.belarusDeposits||'[]'));
  assert(minerals.some(row=>row[0]==='Старобинское'&&row[1]==='potash'&&row[2]));
- assert(minerals.every(row=>row[1]==='potash'),'Non-potash markers must not appear through the filter');
+ assert.deepEqual(minerals,[['Старобинское','potash',true]],'Only the selected deposit marker is painted');
  assert.match(await page.locator('#factExtra a').first().getAttribute('href'),/belgeocentr/);
  assert.equal(await page.locator('[data-deposit-fact="output"] .deposit-trend > div').count(),5);
  assert.match(await page.locator('[data-deposit-fact="output"]').innerText(),/42[\s ]720,9/);
@@ -578,11 +580,12 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.belarusOblasts),'ready','Belarus six oblasts + Minsk city were not loaded');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  const regionLegend=await page.locator('#legendPanel .legend-row').allTextContents();
- assert(regionLegend.some(s=>s.includes('Брэсцкая вобласць')),'Brest colored legend missing');
- assert(regionLegend.some(s=>s.includes('Гомельская вобласць')),'Gomel colored legend missing');
- const belarusRegionsImage=path.join(dir,'belarus_six_oblasts_grade9_be.jpg');
+ assert(regionLegend.includes('г. Мінск'),'The selected city administrative region is keyed in the legend');
+ assert(!regionLegend.some(s=>s.includes('Брэсцкая вобласць')||s.includes('Гомельская вобласць')),'Unrelated oblasts must not be keyed');
+ assert.equal(await page.locator('#stage').getAttribute('data-belarus-region'),'minsk-city');
+ const belarusRegionsImage=path.join(dir,'belarus_selected_city_region_grade9_be.jpg');
  await page.screenshot({path:belarusRegionsImage,type:'jpeg',quality:76,fullPage:false});
- emit('belarus_six_oblasts_grade9_be',belarusRegionsImage);
+ emit('belarus_selected_city_region_grade9_be',belarusRegionsImage);
  assert.equal(await page.locator('#factMeta dd').count(),3);
  assert.equal(await page.locator('#count,.counter').count(),0);
  assert.match(await page.locator('#hint').innerText(),/Перацягвайце/);

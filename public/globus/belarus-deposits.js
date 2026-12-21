@@ -57,6 +57,7 @@ function controls(root,getState,redraw,localName){
  const selection=()=>focus(getState().depositName);
  const active=()=>{const {grade,mode}=getState();return inView(grade,mode)&&Boolean(selection());};
  const shownKind=()=>selection()?.kind||null;
+ const shownDeposit=()=>{const name=selection()?.name;return name?[[name,get(name)]]:[];};
  function sync(){
   const {grade,mode,lang}=getState();const d=text(lang);
   root.hidden=!active();root.dataset.active=String(active());
@@ -89,19 +90,19 @@ function controls(root,getState,redraw,localName){
   const path=geo.geoPath(p,ctx);
   let count=0;ctx.save();
   ctx.strokeStyle='#ffeca9';ctx.fillStyle='#ffdd73';ctx.lineWidth=1.35;
-  for(const [name] of filtered(shownKind()))for(const geom of areaData.get(name)||[]){
+  for(const [name] of shownDeposit())for(const geom of areaData.get(name)||[]){
    ctx.beginPath();path(geom);ctx.globalAlpha=.13;ctx.fill('evenodd');ctx.globalAlpha=.83;ctx.stroke();count++;
   }
   ctx.restore();return count;
  }
  function markerBoxes(project,w,h){
   if(!active())return [];
-  return filtered(shownKind()).map(([,o])=>mapPoint(o,project,w,h)).filter(Boolean).map(p=>[p.x-13,p.y-13,26,26]);
+  return shownDeposit().map(([,o])=>mapPoint(o,project,w,h)).filter(Boolean).map(p=>[p.x-13,p.y-13,26,26]);
  }
  function draw(ctx,project,w,h,selected,otherLabels=[]){
   if(!active())return [];
   const lang=getState().lang, placed=[];
-  const candidates=filtered(shownKind()).sort(([a],[b])=>Number(b===selected)-Number(a===selected))
+  const candidates=shownDeposit()
    .map(([name,o])=>[name,o,mapPoint(o,project,w,h)]).filter(([,o,p])=>p&&svg[o.kind]?.naturalWidth);
   const markerBoxes=candidates.map(([,o,p])=>[p.x-10,p.y-10,20,20]);
   const boxes=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...otherLabels];
@@ -129,7 +130,7 @@ function controls(root,getState,redraw,localName){
  function hit(x,y,w,h,project){
   if(!active())return null;
   let found=null,distance=14;
-  for(const [name,o] of filtered(shownKind())){
+  for(const [name,o] of shownDeposit()){
    const p=mapPoint(o,project,w,h);if(!p)continue;
    const d=Math.hypot(p.x-x,p.y-y);if(d<distance){found=name;distance=d;}
   }

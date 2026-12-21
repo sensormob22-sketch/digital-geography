@@ -317,9 +317,10 @@ assert(!html.includes('data-lang="ru"'),'Standalone globe language buttons must 
 assert(html.includes("localStorage.getItem('geo_site_lang')"),'Globe must inherit global homepage language');
 assert(html.includes("grade===9?7:1"),'Grade 9 should keep Europe zoom rather than the whole world');
 assert(html.includes('belarus-relief-9.png')&&html.includes('belarusOn')&&html.includes('belarusTexture'),'Separate Belarus physical DEM texture missing');
-for(const term of ['relief-nasa-8192.jpg','hydrology-50m.json','HYDRO_RENDER.draw','ResizeObserver','function cancelTravel()','dataset.flight=','drawMarkerLabel','id="fullscreen"','globeLayout','geo-disclosure'])assert(html.includes(term),'Missing requested globe feature: '+term);
+for(const term of ['relief-nasa-8192.jpg','hydrology-50m.json','WATER_FOCUS.draw','ResizeObserver','function cancelTravel()','dataset.flight=','drawMarkerLabel','id="fullscreen"','globeLayout','geo-disclosure'])assert(html.includes(term),'Missing requested globe feature: '+term);
 assert(!html.includes('thumb.wikimedia.org'),'Old blurred third-party live relief must be removed');
-assert(html.includes('o=>markerCategory(o)===category'),'Only markers from the selected category are shown');
+assert(!html.includes('o=>markerCategory(o)===category')&&html.includes('const selectedPins=visibleMap()'),'Only the chosen marker is shown, not other category members');
+assert(html.includes("const volcanoPoint=o=>o?.rawType==='Вулкан'")&&!html.includes('volcanoGroupActive'),'Volcano art is restricted to the exact Volcano type');
 assert(html.includes("const desiredMode=mapFor(o);"),'An object selects its own required basemap');
 assert(html.includes('new ResizeObserver(resize)'),'Globe canvas must resize with its parent');
 const disclosure=fs.readFileSync(path.resolve(root,'../assets/disclosures.js'),'utf8');
@@ -768,8 +769,8 @@ assert.equal(mapFor({rawName:'Минск',rawType:'Столица'}),'political'
 assert.equal(mapFor({rawName:'Босваш (Приатлантический)',rawType:'Мегалополис · США'}),'political');
 const boundData=JSON.parse(fs.readFileSync(path.join(root,'belarus-oblasts.json'),'utf8'));
 assert.equal(oblasts.setData(boundData),7,'Six oblasts and Minsk city must be in bundled geometry');
-assert.equal(oblasts.legend('ru').length,6,'Oblast key must show six distinct regions');
-assert.equal(new Set(oblasts.legend('ru').map(x=>x.color)).size,6,'Each oblast needs its own color');
+assert.equal(oblasts.legend('ru').length,0,'Oblast key is empty before selection');
+assert.equal(oblasts.legend('ru','minsk-city').length,1,'Only the selected city region belongs to the key');
 for(const region of boundData.regions)assert(region.rings.every(r=>r.length>=4),'Invalid boundary shape '+region.name);
 assert.equal(oblasts.countryLabels.length,5,'Belarus must have five neighbors');
 assert(html.includes('loadBelarusOblasts()'),'Administrative shapes loader must be called');

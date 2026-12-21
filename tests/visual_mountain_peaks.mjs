@@ -48,7 +48,14 @@ try{
     assert.equal(height.replace(/[^0-9]/g,''),grade===7?'5895':'345');
     assert.equal(await page.locator('#selectedName').textContent(),name+' ('+height+')');
     if(grade===7){
-     await page.locator('#stage:not([data-volcano-markers="0"])').waitFor();
+     assert.equal(await page.locator('#stage').getAttribute('data-volcano-markers'),'0','A mountain peak must not get the volcano pictogram');
+     assert.deepEqual(await page.evaluate(()=>window.volcanoDraws),[]);
+     await page.goto(app.base+'/globus/index.html?grade=6&lang='+lang);
+     const volcanoName={ru:'Везувий',be:'Везувій',en:'Mount Vesuvius'}[lang];
+     await page.locator('#search').fill(volcanoName);
+     const item=page.locator('#groups .place').filter({has:page.getByText(volcanoName,{exact:true})});
+     await press(item);
+     await page.locator('#stage[data-flight="done"][data-volcano-markers="1"]').waitFor();
      await page.evaluate(()=>window.volcanoDraws.length=0);
      await press(page.locator('#minus'));
      await page.waitForFunction(()=>window.volcanoDraws.length>0);

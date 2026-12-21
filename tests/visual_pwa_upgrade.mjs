@@ -43,7 +43,7 @@ try{
    const group=plate.locator('xpath=ancestor::details').first();
    if(await group.getAttribute('open')===null)await group.locator('summary').click();
    await plate.click();
-   await globe.locator('#stage[data-flight="done"][data-tectonic-features="5"][data-tectonic-micro-labels="0"]').waitFor();
+   await globe.locator('#stage[data-flight="done"][data-tectonic-features="1"][data-tectonic-micro-labels="0"]').waitFor();
    assert(Number(await globe.locator('#stage').getAttribute('data-tectonic-major-labels'))>0);
    if(selectedOnly)assert.equal(JSON.parse(await globe.locator('#stage').getAttribute('data-tectonic-context-labels')).length,1);
   }

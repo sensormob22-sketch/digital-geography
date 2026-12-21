@@ -112,19 +112,16 @@ function controls(root,getState,redraw,onGeometry){
    .rotate([-lon/rad,-lat/rad]).clipAngle(90).precision(.5);
  }
  function draw(ctx,w,h,zoom,lon,lat,selected){
-  if(!active()||!shapes.size)return {count:0,label:null};
-  const proj=projection(w,h,zoom,lon,lat),path=geo.geoPath(proj,ctx);
-  const ordered=[...shapes.entries()].sort(([a],[b])=>Number(a===selected)-Number(b===selected));
+  const shape=active()&&shapes.get(selected);
+  if(!shape)return {count:0,selected:null};
+  const path=geo.geoPath(projection(w,h,zoom,lon,lat),ctx);
   ctx.save();ctx.lineJoin='round';
-  for(const [id,r] of ordered){
-   const current=id===selected;
-   ctx.beginPath();path(r.sphere);
-   ctx.fillStyle=palette[id];ctx.globalAlpha=current ? .34 : .075;ctx.fill('evenodd');
-   ctx.globalAlpha=current?1:.72;ctx.strokeStyle='#20354b';ctx.lineWidth=current?4:2.5;ctx.stroke();
-   ctx.strokeStyle=palette[id];ctx.lineWidth=current?2.45:1.35;ctx.stroke();
-  }
+  ctx.beginPath();path(shape.sphere);
+  ctx.fillStyle=palette[selected];ctx.globalAlpha=.34;ctx.fill('evenodd');
+  ctx.globalAlpha=1;ctx.strokeStyle='#20354b';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle=palette[selected];ctx.lineWidth=2.45;ctx.stroke();
   ctx.restore();
-  return {count:shapes.size,selected:shapes.has(selected)?selected:null};
+  return {count:1,selected};
  }
  function labelPoint(id,project,w,h){
   if(!active())return null;
@@ -137,8 +134,8 @@ function controls(root,getState,redraw,onGeometry){
   if(!active()||!shapes.size||Math.hypot(x-w/2,y-h/2)>=Math.min(w,h)*.445*zoom)return null;
   const coord=projection(w,h,zoom,lon,lat).invert([x,y]);
   if(!coord?.every(Number.isFinite))return null;
-  const matches=[...shapes.entries()].filter(([,r])=>geo.geoContains(r.sphere,coord)).map(([id])=>id);
-  return matches.includes(current)?current:matches[0]||null;
+  const shape=shapes.get(current);
+  return shape&&geo.geoContains(shape.sphere,coord)?current:null;
  }
  return {sync,select,focus,draw,labelPoint,hit};
 }

@@ -18,6 +18,7 @@ function controls(root,getState){
  function active(kind){
   const {grade,mode,chosen}=getState();
   if(grade!==9||!kind)return true;
+  // The relief texture is the physical basemap, not a selection overlay.
   if(kind==='relief')return mode==='physical';
   return group(chosen)===kind;
  }
@@ -28,7 +29,11 @@ function controls(root,getState){
   for(const kind of Object.keys(types))root.dataset[kind]=String(active(kind));
  }
  function mixed(o){return getState().grade===9&&['cities','agglomeration'].includes(group(o));}
- return {sync,active,mixed,includes:o=>active(group(o))};
+ function includes(o){
+  const {grade,chosen}=getState();
+  return grade!==9||Boolean(o&&chosen&&(o===chosen||o.id!=null&&o.id===chosen.id)&&active(group(o)));
+ }
+ return {sync,active,mixed,includes};
 }
 window.GLOBE_BELARUS_LAYERS={group,controls};
 })();

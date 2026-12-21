@@ -132,7 +132,7 @@ function draw(ctx,data,w,h,zoom,lon,lat,selected){
     if(!pos){a[i+3]=0;continue;}
     const code=at(data,pos[0],pos[1]),v=rgba[code];
     const active=(code===1?'1':code+(pos[0]>=0?'n':'s'))===selected;
-    a[i]=v>>16;a[i+1]=(v>>8)&255;a[i+2]=v&255;a[i+3]=selected?(active?145:26):115;
+    a[i]=v>>16;a[i+1]=(v>>8)&255;a[i+2]=v&255;a[i+3]=active?145:0;
    }
   }
   bctx.putImageData(frame,0,0);previous=key;
@@ -213,7 +213,7 @@ function controls(root,state,redraw,onSelect){
   if(!active()||w<=0||h<=0)return '';
   const r=Math.min(w,h)*.445*zoom;
   const point=unproject((x-w/2)/r,(h/2-y)/r,lon,Math.sin(lat),Math.cos(lat));
-  return point?beltAt(data,...point):'';
+  return point&&beltAt(data,...point)===state().selected?state().selected:'';
  },draw(ctx,w,h,zoom,lon,lat){
   if(active())draw(ctx,data,w,h,zoom,lon,lat,state().selected);
  }};

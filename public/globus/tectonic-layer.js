@@ -238,16 +238,18 @@ function controls(root,getState,redraw,nameOf,onReady){
   about.title=paperURL;
   const hasPlatforms=Boolean(getState().platforms?.length||platformGeometry.length);
   inputs.platformLabels.label.hidden=!hasPlatforms;
+  inputs.boundaries.label.hidden=true;
   note.textContent=error||!geo?d.error:d.note+(hasPlatforms?' '+platformCaveat[next]:'');
   if(next!==lang){
    lang=next;h.textContent=d.title;credit.textContent=d.source;
    labelsCache=Object.keys(names).map(n=>[n,nameOf(n,next)]);
    for(const k of Object.keys(inputs))inputs[k].caption.textContent=k==='platformLabels'?platformSwitchName[next]:d[k];
   }
-  const keyState=next+'|'+Object.values(enabled).join('|');
+  const active=getState().selected;
+  const keyState=next+'|'+active+'|'+Object.values(enabled).join('|');
   if(key.dataset.state!==keyState){
    key.dataset.state=keyState;
-   key.replaceChildren(...labelsCache.filter(([n])=>enabled[names[n].kind]).map(([n,label])=>{
+   key.replaceChildren(...labelsCache.filter(([n])=>n===active&&enabled[names[n].kind]).map(([n,label])=>{
     const row=document.createElement('div'),dot=document.createElement('i'),text=document.createElement('span');
     row.className='legend-row';dot.className='legend-mark tectonic-dot';dot.style.background=names[n].color;
     dot.setAttribute('aria-hidden','true');text.textContent=label;row.append(dot,text);return row;
@@ -264,7 +266,7 @@ function controls(root,getState,redraw,nameOf,onReady){
   if(!visible()||!data)return {n:0,level:'',selected:'',labels:[]};
   const level=levelFor(zoom),p=projection(w,h,zoom,lon,lat),path=geo.geoPath(p,ctx);
   const state=getState(),allowedFeatures=state.structures;
-  const items=Object.entries(level.objects).filter(([n])=>enabled[names[n].kind]&&(!allowedFeatures||allowedFeatures.has(n)));
+  const items=Object.entries(level.objects).filter(([n])=>n===selected&&enabled[names[n].kind]&&(!allowedFeatures||allowedFeatures.has(n)));
   const mappedSchoolNames=new Set(items.map(([n])=>n));
   ctx.save();
   for(const [name,shape] of items){
@@ -284,17 +286,6 @@ function controls(root,getState,redraw,nameOf,onReady){
    ctx.globalAlpha=.30;ctx.fill('evenodd');ctx.globalAlpha=1;
    let edge=edgeCache.get(geometry);if(!edge){edge=outline(geometry);edgeCache.set(geometry,edge);}
    ctx.beginPath();path(edge);ctx.strokeStyle=contextColors.platform;ctx.lineWidth=2.7;ctx.stroke();
-  }
-  if(enabled.platformLabels)for(const {geometry} of platformGeometry){
-   ctx.beginPath();path(geometry);ctx.fillStyle=contextColors.platform;
-   if(state.grade!==7){ctx.globalAlpha=.22;ctx.fill('evenodd');}ctx.globalAlpha=.88;
-   let edge=edgeCache.get(geometry);if(!edge){edge=outline(geometry);edgeCache.set(geometry,edge);}
-   ctx.beginPath();path(edge);ctx.strokeStyle=contextColors.platform;ctx.lineWidth=1.6;ctx.stroke();ctx.globalAlpha=1;
-  }
-  if(enabled.boundaries){
-   ctx.beginPath();path(level.boundaries);
-   ctx.strokeStyle='#11233b';ctx.lineWidth=2.4;ctx.stroke();
-   ctx.strokeStyle='#f9c2a8';ctx.lineWidth=1.1;ctx.stroke();
   }
   ctx.restore();
   function drawLabels(pointBoxes=[]){
@@ -344,20 +335,20 @@ function controls(root,getState,redraw,nameOf,onReady){
    if(active&&selectedSchool)place('school-platform:'+active.rawName,active.name,selectedSchool.points,contextColors.platform,'platform-outline',active.rawName);
    else if(active)platformLabel(active);
   }
-  // All unselected features retain geometry but never render a caption.
+  // Only the active structure has geometry and a caption.
   ctx.restore();
   return {n:items.length+Number(Boolean(selectedSchool)),level:String(indexFor(zoom)),selected:selectedSchool||items.some(([n])=>n===selected)?selected:'',
    labels:records.map(x=>x.text),records};
   }
   return {drawLabels};
  }
- function hit(x,y,w,h,zoom,lon,lat){
-  if(!visible()||!data)return null;
+ function hit(x,y,w,h,zoom,lon,lat,selected){
+  if(!visible()||!data||!selected)return null;
   const point=atPoint(x,y,w,h,zoom,projection(w,h,zoom,lon,lat));if(!point)return null;
-  const {objects}=levelFor(zoom), structures=getState().structures;
-  for(const kind of ['belts','plates'])if(enabled[kind])
-   for(const [name,g] of Object.entries(objects))if(names[name].kind===kind&&(!structures||structures.has(name))&&geo.geoContains(g,point))return name;
-  return null;
+  const state=getState(), school=enabled.platformLabels&&(state.platforms||[]).some(o=>o.rawName===selected)?schoolPlatforms.get(selected):null;
+  const {objects}=levelFor(zoom);
+  const related=names[selected]&&enabled[names[selected].kind]&&(!state.structures||state.structures.has(selected))?objects[selected]:null;
+  return (school?.geometry&&geo.geoContains(school.geometry,point)||related&&geo.geoContains(related,point))?selected:null;
  }
  return {sync,select,draw,hit,schoolPlatform:name=>schoolPlatforms.get(name)};
 }

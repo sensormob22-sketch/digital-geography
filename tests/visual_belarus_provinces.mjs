@@ -63,7 +63,7 @@ export async function auditBelarusProvinces(browser,base,only=null){
     if(code==='842')assert.equal(provinceName,name);
     if(await section.getAttribute('open')===null)await section.locator(':scope > summary').click();
     await section.locator('button.place').nth(index).click();
-    await globe.locator('#stage[data-flight="done"][data-selected-province="'+code+'"]').waitFor({timeout:30000});
+    await globe.locator('#stage[data-flight="done"][data-province-outlines="1"][data-selected-province="'+code+'"]').waitFor({timeout:30000});
     assert.equal(await globe.locator('#factName').textContent(),provinceName);
     assert.equal(await globe.locator('#factKind').textContent(),kind);
     assert.equal(await globe.locator('#factExtra a').getAttribute('href'),'https://nationalatlas.by/');
