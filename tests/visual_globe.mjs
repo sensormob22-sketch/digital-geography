@@ -401,7 +401,8 @@ try{
  assert.equal(await page.locator('#plus').getAttribute('title'),'Zoom in');
  assert.equal(await page.locator('#legendPanel input[type="checkbox"]').count(),0);
  await page.locator('#legendPanel summary').click();
- assert((await page.locator('#legendPanel').innerText()).includes('Rivers')||(await page.locator('#legendPanel').innerText()).includes('Реки'),'Hydrology key missing from political legend');
+ assert.equal(await page.locator('#mapLegend .legend-mark.river,#mapLegend .legend-mark.lake').count(),0,'An urban selection must not bring back unrelated hydrology');
+ assert.equal(await page.locator('#mapLegend .legend-mark.urban-outline').count(),1,'The active urban contour is keyed in the legend');
  await page.locator('#legendPanel summary').click();
  assert.deepEqual(await page.locator('#factMeta dt').allInnerTexts(),['Object type','Population','Principal cities']);
  assert.match(await page.locator('#factMeta dd').nth(1).innerText(),/51.8 million/);
