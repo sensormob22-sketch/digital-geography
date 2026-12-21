@@ -21,10 +21,17 @@
 .home-cta .cta-ghost{color:#fff;border:1px solid #ffffff65;background:#ffffff13}
 .home-art{position:relative;z-index:1;min-height:370px;display:grid;place-items:center;perspective:800px;contain:layout style}
 .home-earth{position:relative;width:min(32vw,320px);min-width:210px;aspect-ratio:1;border-radius:50%;overflow:hidden;
- background:radial-gradient(circle at 36% 29%,#a8eefa45 0%,transparent 35%),url("../globus/relief-nasa-8192.jpg") 5% center / auto 100% repeat-x,#336886;
- box-shadow:inset -34px -15px 38px #05132ec7,inset 20px 15px 37px #c3f9ff66,0 0 0 10px #ffffff0c,0 0 0 28px #ffffff08,0 24px 70px #080c2f9c;
- animation:home-spin 43s linear infinite}
-.home-earth:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 29% 23%,#efffff75,transparent 33%),linear-gradient(110deg,transparent 54%,#050d2688 95%);pointer-events:none}
+ background:#336886;
+ box-shadow:0 0 0 10px #ffffff0c,0 0 0 28px #ffffff08,0 24px 70px #080c2f9c}
+/* At a 2:1 aspect ratio each texture occupies half of this 400%-wide strip.
+    Translating by exactly one tile gives the same seamless rotation at every diameter.
+    Keep the shading on its own stationary layer instead of animating the painted background. */
+.home-earth:before{content:"";position:absolute;inset:0 auto 0 -5%;width:400%;
+ background:url("../globus/relief-nasa-8192.jpg") left center / 50% 100% repeat-x;
+ animation:home-spin 20s linear infinite;pointer-events:none}
+.home-earth:after{content:"";position:absolute;inset:0;border-radius:50%;
+ background:radial-gradient(circle at 29% 23%,#efffff75,transparent 33%),radial-gradient(circle at 36% 29%,#a8eefa45 0%,transparent 35%),linear-gradient(110deg,transparent 54%,#050d2688 95%);
+ box-shadow:inset -34px -15px 38px #05132ec7,inset 20px 15px 37px #c3f9ff66;pointer-events:none}
 .home-orbit{position:absolute;border:1px solid #c2f7ff5c;width:118%;height:70%;border-radius:50%;transform:rotate(-25deg);animation:home-orbit 14s linear infinite;pointer-events:none}
 .home-orbit-b{transform:rotate(36deg);width:115%;height:77%;animation-duration:23s;animation-direction:reverse}
 .home-point{position:absolute;width:10px;height:10px;background:#8cfff3;border-radius:50%;box-shadow:0 0 0 8px #81fff126,0 0 18px #8cfff3}
@@ -44,11 +51,11 @@
 .home-feature p{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.65}
 .home-feature .action{margin-top:auto;color:var(--accent);font-weight:800;font-size:13px}
 .home-bottom{padding:21px 26px;border:1px solid var(--line);border-radius:20px;background:var(--panel-soft);color:var(--muted);font-size:13px;line-height:1.6}
-@keyframes home-spin{to{background-position:calc(5% + 1024px) center}}
+@keyframes home-spin{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes home-orbit{to{transform:rotate(335deg)}}
 @keyframes home-float{50%{translate:0 -10px}}
 @keyframes home-pulse{50%{opacity:.55;scale:.88}}
 @media(max-width:1090px){.home-welcome{grid-template-columns:1fr .8fr}.home-floating{font-size:10px}.home-earth{min-width:195px}}
 @media(max-width:800px){.home-welcome{grid-template-columns:1fr;min-height:0}.home-art{min-height:280px}.home-earth{width:250px}.home-features{grid-template-columns:1fr 1fr}.home-intro{min-height:0}}
 @media(max-width:570px){.home-welcome{padding:26px 21px}.home-art{min-height:260px}.home-earth{min-width:0;width:min(62vw,245px)}.home-floating-a{left:0}.home-floating-b{right:0}.home-features{grid-template-columns:1fr}.home-feature{min-height:0}.home-welcome h1{font-size:38px}.home-cta a{flex:1 1 100%}}
-@media(prefers-reduced-motion:reduce){.home-earth,.home-orbit,.home-point,.home-floating{animation:none!important}.home-feature,.home-cta a{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.home-earth:before,.home-orbit,.home-point,.home-floating{animation:none!important}.home-feature,.home-cta a{transition:none!important}}

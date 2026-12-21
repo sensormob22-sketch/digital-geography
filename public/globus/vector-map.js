@@ -3,6 +3,7 @@
    is self-hosted world-110m.json (public domain). No tile-server dependency.
    Above zoom 1.7 polygons are painted at actual screen pixel resolution,
    so country borders do not blur when the image-based globe is magnified.
+   Selected integration members use this paint layer at any zoom.
    Physical elevation color texture remains a raster relief image. */
 (function(){
 'use strict';
@@ -56,18 +57,21 @@ function inView(poly,camera,zoom){
  });
 }
 function draw(ctx,polys,project,zoom,mode,width,height,camera=null,integration=null){
- if(!Array.isArray(polys)||zoom<1.8)return;
+ const membersOnly=zoom<1.8;
+ if(!Array.isArray(polys)||(membersOnly&&!(mode==='political'&&integration)))return;
  ctx.save();
  ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();
  ctx.lineJoin='round';ctx.lineCap='round';
  const memberIds=new Set((integration?.members||[]).map(m=>String(m.id).padStart(3,'0')));
  for(const poly of polys){
+  const member=memberIds.has(String(poly.id).padStart(3,'0'));
+  if(membersOnly&&!member)continue;
   if(!inView(poly,camera,zoom))continue;
   ctx.beginPath();let any=false;
   for(const ring of poly.rings){any=paintRing(ctx,ring,project,zoom)||any}
   if(!any)continue;
   if(mode==='political'){
-   ctx.globalAlpha=1;const member=memberIds.has(String(poly.id).padStart(3,'0'));ctx.fillStyle=member&&integration?integration.color:hashHue(poly.id);
+   ctx.globalAlpha=1;ctx.fillStyle=member?integration.color:hashHue(poly.id);
    ctx.fill('evenodd');ctx.strokeStyle='rgba(21,39,62,.88)';ctx.lineWidth=1.3;ctx.stroke();
   }else{
    // Relief is kept intact, while coastlines gain vector-sharp definition.

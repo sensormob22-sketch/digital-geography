@@ -107,7 +107,7 @@
  // Points get a close-up; parallels away from the equator are best viewed
  // from their pole so that the complete circle remains in the near hemisphere.
  // Fit the unit-radius projected bounds inside the actual stage, reserving
- // space for the upper-right controls and the lower-left selected-object HUD.
+ // space for the upper-right controls and the selected-object card.
  function focus(entry,w,h,hudInset=0){
   const point=entry.kind===2;
   const lat=(point?entry.lat:entry.kind===0&&entry.lat?Math.sign(entry.lat)*90:0)*RAD;

@@ -25,10 +25,10 @@ export async function auditMicroplateCaptions(browser,base,out){
    const group=plate.locator('xpath=ancestor::details').first();
    if(await group.getAttribute('open')===null)await group.locator('summary').click();
    if(mobile)await plate.tap();else await plate.click();
-   await page.locator('#stage[data-flight="done"][data-tectonic-features="5"][data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor();
+   await page.locator('#stage[data-flight="done"][data-tectonic-features="1"][data-tectonic-selected="Тихоокеанская литосферная плита"]').waitFor();
    const ready=page.locator('#tectonicControls[data-tectonic-status="ready"]');
    await ready.waitFor({state:'attached'});
-   assert(await page.locator('#tectonic-boundaries').isChecked());
+   assert(await page.locator('label:has(#tectonic-boundaries)').isHidden(),'Unselected plate boundaries have no overview switch');
    const stage=page.locator('#stage');
    await page.locator('#stage:not([data-tectonic-major-labels="0"])').waitFor();
    const selectedRecords=JSON.parse(await stage.getAttribute('data-tectonic-context-labels'));
@@ -54,38 +54,36 @@ export async function auditMicroplateCaptions(browser,base,out){
      setTimeout(()=>reject(Error('Renderer fixture timeout')),8000);controls.sync();
     });
     const rad=Math.PI/180;
-    function frame(zoom,lon,lat,noLabels=false){
+    const active='Тихоокеанская литосферная плита';
+    function frame(zoom,lon,lat,selected=''){
      ctx.clearRect(0,0,w,h);
-     const shot=a.draw(ctx,w,h,zoom,lon*rad,lat*rad,'');
-     if(!noLabels)return shot.drawLabels([]);
-     return ctx.getImageData(0,0,w,h).data;
+     const shot=a.draw(ctx,w,h,zoom,lon*rad,lat*rad,selected);
+     const description=shot.drawLabels([]);
+     const rgba=ctx.getImageData(0,0,w,h).data;
+     let pixels=0;for(let i=3;i<rgba.length;i+=4)pixels+=Number(rgba[i]>0);
+     return {description,pixels};
     }
     const seen=[];
     for(const zoom of [1.4,3.8,7.4])
      for(const r of groups.micro.slice(0,14)){
-      const [lon,lat]=r.points[0],v=frame(zoom,lon,lat);
-      seen.push({zoom,lod:v.level,n:v.n,micro:v.records.filter(x=>x.category==='micro'||names.includes(x.text)).map(x=>x.id)});
+      const [lon,lat]=r.points[0],{description:v,pixels}=frame(zoom,lon,lat);
+      seen.push({zoom,lod:v.level,n:v.n,pixels,micro:v.records.filter(x=>x.category==='micro'||names.includes(x.text)).map(x=>x.id)});
      }
-    const colors=(data)=>{let n=0;for(let i=0;i<data.length;i+=4)
-     if(data[i]>=244&&data[i+1]>=190&&data[i+1]<=198&&data[i+2]>=162&&data[i+2]<=174&&data[i+3]>=210)n++;
-     return n;
-    };
-    const [lon,lat]=groups.micro[0].points[0],pixelsOn=colors(frame(3.8,lon,lat,true));
-    const checkbox=root.querySelector('#tectonic-boundaries');
-    checkbox.checked=false;checkbox.dispatchEvent(new Event('change'));
-    const pixelsOff=colors(frame(3.8,lon,lat,true));
-    const major=frame(1,10,5).records.filter(x=>x.category==='major').length;
-    return {seen,pixelsOn,pixelsOff,major,total:names.length,unchangedControl:old.querySelector('#tectonic-boundaries').checked};
+    const {description,pixels}=frame(1.4,-150,10,active);
+    return {seen,total:names.length,selected:{name:description.selected,n:description.n,pixels,micro:description.records.filter(x=>x.category==='micro').length},
+     unchangedControl:old.querySelector('label:has(#tectonic-boundaries)').hidden};
    },{lang,width,mobile});
    assert.equal(checked.total,54);
    assert.equal(checked.seen.length,42);
    assert.deepEqual([...new Set(checked.seen.map(v=>v.lod))],['0','1','2']);
-   assert(checked.seen.every(v=>v.n===5&&v.micro.length===0),JSON.stringify(checked.seen.filter(v=>v.n!==5||v.micro.length)));
-   assert(checked.pixelsOn>checked.pixelsOff+20,JSON.stringify({on:checked.pixelsOn,off:checked.pixelsOff}));
-   assert.equal(checked.major,0,'With no selected object the renderer must not paint background plate names');
-   assert(checked.unchangedControl,'The layer control must remain intact');
+   assert(checked.seen.every(v=>v.n===0&&v.pixels===0&&v.micro.length===0),JSON.stringify(checked.seen.filter(v=>v.n||v.pixels||v.micro.length)));
+   assert.equal(checked.selected.name,'Тихоокеанская литосферная плита');
+   assert.equal(checked.selected.n,1);
+   assert.equal(checked.selected.micro,0);
+   assert(checked.selected.pixels>20,'The active plate must actually paint its contour');
+   assert(checked.unchangedControl,'The all-boundaries control must remain hidden');
    assert.deepEqual(errors,[]);
-   console.log('MICROPLATE_CAPTIONS_BROWSER',lang,width,offline?'offline':'online','42 views; boundaries visible; only the selected plate is labelled');
+   console.log('MICROPLATE_CAPTIONS_BROWSER',lang,width,offline?'offline':'online','42 blank views; only the selected plate is outlined and labelled');
   }finally{await context.close();}
  }
 }

@@ -139,48 +139,42 @@ function controls(root,getState,redraw,onGeometry){
    .rotate([-lon*180/Math.PI,-lat*180/Math.PI]).clipAngle(90).precision(.5);
  }
  function areas(ctx,w,h,zoom,lon,lat,selected){
-  if(!active()||!shapes.size||!geo)return 0;
+  const record=active()&&get(selected),shape=record&&shapes.get(selected);
+  if(!shape||!geo)return 0;
   const path=geo.geoPath(projection(w,h,zoom,lon,lat),ctx);
-  const items=[...shapes.entries()].sort(([a],[b])=>Number(a===selected)-Number(b===selected));
+  const color=palette[record.kind],saddle=record.kind==='transition';
   ctx.save();
-  for(const [name,r] of items){
-   const current=name===selected,color=palette[get(name).kind];
-   const saddle=get(name).kind==='transition';
-   ctx.beginPath();path(r.geometry);ctx.fillStyle=color;
-   ctx.globalAlpha=saddle?(current ? .74 : .53):(current ? .42 : .23);ctx.fill('evenodd');
-   if(saddle){
-    ctx.save();ctx.clip('evenodd');
-    ctx.beginPath();
-    for(let i=-h;i<w;i+=8){ctx.moveTo(i,h);ctx.lineTo(i+h,0);}
-    ctx.globalAlpha=current ? .95 : .76;ctx.strokeStyle='#f0f3f8';ctx.lineWidth=1.45;ctx.stroke();
-    ctx.restore();
-    ctx.beginPath();path(r.geometry);
-    ctx.globalAlpha=1;ctx.strokeStyle='#172331';ctx.lineWidth=current?5.1:3.3;ctx.stroke();
-    ctx.setLineDash([6,3]);ctx.strokeStyle='#edf2f8';ctx.lineWidth=current?2.45:1.6;ctx.stroke();ctx.setLineDash([]);
-   }else{
-    ctx.globalAlpha=current?1:.86;ctx.strokeStyle=color;ctx.lineWidth=current?3:1.55;ctx.stroke();
-   }
+  ctx.beginPath();path(shape.geometry);ctx.fillStyle=color;
+  ctx.globalAlpha=saddle?.74:.42;ctx.fill('evenodd');
+  if(saddle){
+   ctx.save();ctx.clip('evenodd');
+   ctx.beginPath();
+   for(let i=-h;i<w;i+=8){ctx.moveTo(i,h);ctx.lineTo(i+h,0);}
+   ctx.globalAlpha=.95;ctx.strokeStyle='#f0f3f8';ctx.lineWidth=1.45;ctx.stroke();
+   ctx.restore();
+   ctx.beginPath();path(shape.geometry);
+   ctx.globalAlpha=1;ctx.strokeStyle='#172331';ctx.lineWidth=5.1;ctx.stroke();
+   ctx.setLineDash([6,3]);ctx.strokeStyle='#edf2f8';ctx.lineWidth=2.45;ctx.stroke();
+  }else{
+   ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
   }
-  ctx.restore();return items.length;
+  ctx.restore();return 1;
  }
  function draw(ctx,project,w,h,selected,nearby=[],labelBoxes=[],deposit=null){
   const {grade,mode,lang}=getState(),names=[];
-  const host=deposit?.host&&get(deposit.host);
-  if(!visible(grade,mode)||(!deposit&&!active())||(deposit&&!host))return [];
-  const data=deposit?[[deposit.host,host]]:[...records.entries()].sort(([a],[b])=>Number(b===selected)-Number(a===selected));
-  const rects=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...nearby];
+  const record=get(selected);
+  if(!visible(grade,mode)||!active()||!record||deposit)return [];
+  const data=[[selected,record]];
+  const rects=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...nearby,...labelBoxes];
   ctx.save();ctx.font='700 11px system-ui, sans-serif';ctx.textBaseline='middle';
   for(const [name,rec] of data){
-   const p=marker(deposit||rec,project,w,h);if(!p)continue;
+   const p=marker(rec,project,w,h);if(!p)continue;
    const color=palette[rec.kind];
-   if(!deposit){
-    ctx.beginPath();ctx.arc(p.x,p.y,name===selected?7:4.7,0,Math.PI*2);
-    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
-    if(name===selected){ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();}
-   }
-   if(name!==selected)continue;
+   ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);
+   ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
+   ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();
    const caption=localized(rec.names,lang),width=Math.min(w-20,ctx.measureText(caption).width+14);
-   const offsets=deposit?[[0,28],[0,50],[0,-57],[65,28],[-65,28],[82,-31],[-82,-31],[0,72],[0,-79]]:[[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]];
+   const offsets=[[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]];
    for(const [dx,dy] of offsets){
     const x=Math.min(w-width-6,Math.max(6,p.x-width/2+dx)),y=p.y+dy;
     if(y<4||y+20>h-4||rects.some(([a,b,c,d])=>x<a+c+2&&x+width>a-2&&y<b+d+2&&y+20>b-2))continue;
@@ -192,17 +186,16 @@ function controls(root,getState,redraw,onGeometry){
   ctx.restore();return names;
  }
  function hit(x,y,w,h,project,camera){
-  if(!active())return null;
-  let result=null,dist=16;
-  for(const [name,r] of (getState().depositName?[]:records)){const p=marker(r,project,w,h);if(!p)continue;
-   const d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;result=name;}}
-  if(result||!camera||!shapes.size||!geo)return result;
+  const record=getState().selected,name=record?.names?.ru;
+  if(!active()||!name)return null;
+  const p=marker(record,project,w,h);
+  if(p&&Math.hypot(p.x-x,p.y-y)<16)return name;
+  const shape=shapes.get(name);
+  if(!camera||!shape||!geo)return null;
   const {zoom,lon,lat}=camera,r=Math.min(w,h)*.445*zoom;
   if(Math.hypot(x-w/2,y-h/2)>r)return null;
   const point=projection(w,h,zoom,lon,lat).invert([x,y]);
-  const hits=[...shapes.entries()].filter(([,d])=>geo.geoContains(d.geometry,point));
-  hits.sort((a,b)=>geo.geoArea(a[1].geometry)-geo.geoArea(b[1].geometry));
-  return hits[0]?.[0]||null;
+  return point?.every(Number.isFinite)&&geo.geoContains(shape.geometry,point)?name:null;
  }
  return {sync,active,select,draw,hit,areas,focus,hasOutline:name=>shapes.has(name)};
 }

@@ -36,8 +36,8 @@ try{
  const height=await loc('#factMeta dd').last().textContent();
  assert.equal(height.replace(/\D/g,''),'5895');
  assert.equal(await loc('#selectedName').textContent(),'Килиманджаро ('+height+')');
- assert((await markerNames()).includes('Везувий'));
- assert(!(await markerNames()).includes('Гималаи'));
+ assert.deepEqual(await markerNames(),['Килиманджаро']);
+ assert.equal(await loc('#stage').getAttribute('data-volcano-markers'),'0');
  await choose('Байкал');
  assert.equal(await loc('#stage').getAttribute('data-volcano-markers'),'0');
  assert(!((await markerNames()).includes('Везувий')));
@@ -57,13 +57,12 @@ try{
  await load(9);
  assert.equal(await loc('#belarusLayersControls').getAttribute('data-relief'),'true');
  await choose('Жлобинская седловина');
- await loc('#stage[data-belarus-tectonic-outlines="9"]').waitFor({state:'attached'});
+ await loc('#stage[data-belarus-tectonic-outlines="1"]').waitFor({state:'attached'});
  assert.match(await loc('#belarusTectonicControls .saddle').evaluate(e=>getComputedStyle(e).backgroundImage),/repeating-linear-gradient/);
  await choose('Днепр');
  assert.equal(await loc('#stage').getAttribute('data-belarus-tectonic-outlines'),'0');
  assert.equal(await loc('#belarusLayersControls').getAttribute('data-relief'),'true');
- assert((await markerNames()).includes('Березина'));
- assert(!(await markerNames()).includes('Гора Дзержинская'));
+ assert.deepEqual(await markerNames(),['Днепр']);
  await load(11);
  await choose('Аральское море');
  assert.equal(await loc('#mapMode').textContent(),'Физический глобус');

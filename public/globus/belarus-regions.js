@@ -1,7 +1,7 @@
 /* Belarus: six administrative oblasts and the distinct city of Minsk.
  * Source shapes are derived from geoBoundaries gbOpen BLR ADM1 (CC BY 3.0),
  * bundled as belarus-oblasts.json. No guessed ellipse borders.
- * Render only on the grade 9 political map using the globe's projection. */
+ * Render only the region associated with the selected city on the grade 9 political map. */
 (function(){
 'use strict';
 const RAD=Math.PI/180;
@@ -25,10 +25,6 @@ const countryLabels=[
  {lat:54.76,lon:24.87,names:['Литва','Літва','Lithuania']},
  {lat:56.18,lon:26.96,names:['Латвия','Латвія','Latvia']}
 ];
-const centers=[
- ['brest',52.50,25.60],['grodno',53.86,25.30],['minsk',54.03,28.20],
- ['vitebsk',55.22,29.60],['mogilev',53.95,30.45],['gomel',52.49,30.39]
-];
 let regions=[];
 function setData(data){
  regions=(data?.regions||[]).filter(v=>Object.hasOwn(palette,v.key)&&Array.isArray(v.rings));
@@ -36,44 +32,28 @@ function setData(data){
 }
 function languageIndex(lang){return lang==='be'?1:lang==='en'?2:0}
 function title(key,lang){return translations[key]?.[languageIndex(lang)]||key}
-function label(ctx,value,point,{color='#fff',fill='rgba(15,35,63,.83)',size=12,weight=800}={}){
- if(!point||point.vis<=.02)return false;
- const labelText=String(value);
- ctx.save();ctx.font=weight+' '+size+'px system-ui,"Segoe UI",sans-serif';
- const tw=ctx.measureText(labelText).width,ww=tw+15,hh=size+13;
- const x=point.x-ww/2,y=point.y-hh/2;
- if(x<3||x+ww>ctx.canvas.width/Math.max(1,ctx.getTransform().a)-3||
-    y<3||y+hh>ctx.canvas.height/Math.max(1,ctx.getTransform().d)-3){ctx.restore();return false}
- ctx.fillStyle=fill;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.8;
- ctx.beginPath();ctx.roundRect(x,y,ww,hh,5);ctx.fill();ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
- ctx.fillText(labelText,point.x,point.y+1);
- ctx.restore();return true;
-}
 function draw(ctx,project,zoom,mode,lang,chosenRegion){
- if(mode!=='political'||zoom<1.8||!regions.length)return;
+ const region=regions.find(r=>r.key===chosenRegion);
+ if(mode!=='political'||zoom<1.8||!region)return null;
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
- for(const region of regions){
-  ctx.beginPath();let visible=false;
-  for(const ring of region.rings){
-   let started=false,first=null;
-   for(const [lon,lat] of ring){
-    const p=project(lat*RAD,lon*RAD);
-    if(p.vis<=.005){started=false;continue}
-    if(!started){ctx.moveTo(p.x,p.y);first=p}else ctx.lineTo(p.x,p.y);
-    started=true;visible=true;
-   }
-   if(started&&first)ctx.closePath();
+ ctx.beginPath();let visible=false;
+ for(const ring of region.rings){
+  let started=false,first=null;
+  for(const [lon,lat] of ring){
+   const p=project(lat*RAD,lon*RAD);
+   if(p.vis<=.005){started=false;continue}
+   if(!started){ctx.moveTo(p.x,p.y);first=p}else ctx.lineTo(p.x,p.y);
+   started=true;visible=true;
   }
-  if(!visible)continue;
-  ctx.fillStyle=palette[region.key];ctx.globalAlpha=region.key==='minsk-city'?.95:chosenRegion===region.key?.94:.86;
-  ctx.fill('evenodd');ctx.globalAlpha=1;
-  ctx.strokeStyle=chosenRegion===region.key?'#fff8a3':'#294358';
-  ctx.lineWidth=chosenRegion===region.key?3.3:1.55;ctx.stroke();
+  if(started&&first)ctx.closePath();
  }
- ctx.restore();
+ if(!visible){ctx.restore();return null;}
+ ctx.fillStyle=palette[region.key];ctx.globalAlpha=region.key==='minsk-city'?.95:.94;
+ ctx.fill('evenodd');ctx.globalAlpha=1;
+ ctx.strokeStyle='#fff8a3';ctx.lineWidth=3.3;ctx.stroke();
+ ctx.restore();return region.key;
 }
 
-function legend(lang){return Object.entries(palette).filter(([key])=>key!=='minsk-city').map(([key,color])=>({key,color,label:title(key,lang)}))}
+function legend(lang,key){return Object.hasOwn(palette,key)?[{key,color:palette[key],label:title(key,lang)}]:[];}
 window.GLOBE_BELARUS_REGIONS={setData,draw,legend,palette,title,countryLabels,get count(){return regions.length}};
 })();

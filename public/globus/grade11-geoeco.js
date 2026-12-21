@@ -12,7 +12,7 @@ const label={
  en:{lithosphere:'Lithosphere changes',hydrosphere:'Hydrosphere changes',biosphere:'Biosphere changes'}
 };
 const symbols={
- mine:'⚒',industry:'▥',volcano:'▲',mountain:'⛰',lake:'≈',river:'∿',reef:'♆',waste:'▤',
+ mine:'⚒',industry:'▥',volcano:'⌁',mountain:'⛰',lake:'≈',river:'∿',reef:'♆',waste:'▤',
  anomaly:'~',forest:'♣',basin:'↘',wildlife:'✿',drylands:'☼'
 };
 const names={

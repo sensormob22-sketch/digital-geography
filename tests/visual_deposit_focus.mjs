@@ -8,7 +8,7 @@ const dist=path.resolve(process.argv[2]||'dist');
 const app=await twoBuildServer(dist,dist),browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 const cases=[
  ['Речицкое','oil','Припятский прогиб',0],['Осташковичское','oil','Припятский прогиб',0],
- ['Старобинское','potash','Припятский прогиб',1],['Петриковское','potash','Припятский прогиб',1],
+ ['Старобинское','potash','Припятский прогиб',0],['Петриковское','potash','Припятский прогиб',1],
  ['Мозырское','rock-salt','Припятский прогиб',0],['Руба','dolomite','Оршанская впадина',42]
 ];
 try{
@@ -46,7 +46,7 @@ try{
      const markers=JSON.parse(d.belarusDeposits||'[]');
      const tectonic=JSON.parse(d.belarusTectonicLabels||'[]');
      return d.flight==='done'&&tectonic.length===0&&
-      markers.some(r=>r[0]===raw&&r[2])&&markers.every(r=>r[1]===kind&&(!r[2]||r[0]===raw));
+      markers.length===1&&markers[0][0]===raw&&markers[0][1]===kind&&markers[0][2]===true;
     },[raw,kind,host]);
     assert.equal(await page.locator('#factName').textContent(),name);
     assert.equal(await page.locator('#belarusDepositsControls').getAttribute('data-filter'),kind);
@@ -56,7 +56,7 @@ try{
    assert.equal(await legend.locator('input[type=checkbox]').count(),0);
    for(const [raw,kind,host,areas] of cases){
     await choose(raw,kind,host);
-    // The enabled contour layer remains independent; only its caption is scoped.
+    // Show the chosen deposit's own contour(s), never a neighbouring deposit's.
     await page.waitForFunction(areas=>{
      const d=document.getElementById('stage').dataset;
      return +d.belarusTectonicOutlines===0&&+d.belarusDepositAreas===areas;
