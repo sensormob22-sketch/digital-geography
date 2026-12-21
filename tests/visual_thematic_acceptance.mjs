@@ -42,10 +42,10 @@ async function auditGlobeCaption(browser,base){
       'No thematic layer, symbols, or contours before selection or after reset: '+lang+'/'+width+'/'+grade);
     };
     await expectCleanMap();
-    const caption=globe.locator('#caption'),sub=globe.locator('#captionSub');
-    await caption.waitFor();
+    const sub=globe.locator('#captionSub');
+    assert.equal(await globe.locator('#caption').count(),0);
     await sub.waitFor();
-    assert.match(await caption.innerText(),{ru:/исследуй землю/i,be:/даследуй зямлю/i,en:/explore/i}[lang]);
+    assert.match(await sub.innerText(),{ru:/выберите объект/i,be:/выберы аб’ект/i,en:/pick an object/i}[lang]);
     assert.match(await globe.locator('#hint').innerText(),{ru:/перетаскивайте/i,be:/перацягвайце/i,en:/drag to rotate/i}[lang]);
     const control=grade===6
      ?globe.locator('#groups button.place').filter({hasText:{ru:'Берингов пролив',be:'Берынгаў праліў',en:'Bering Strait'}[lang]}).first()
@@ -59,7 +59,7 @@ async function auditGlobeCaption(browser,base){
     await stageLocator.scrollIntoViewIfNeeded();
     const state=await stageLocator.evaluate(stage=>{
      const doc=stage.ownerDocument,win=doc.defaultView;
-     const hud=['#caption','#captionSub','#mapMode','#hint','#selected'].map(s=>stage.querySelector(s));
+     const hud=['#captionSub','#mapMode','#hint','#selected'].map(s=>stage.querySelector(s));
      const canvas=['#canvas','#points','#focusLayer','#gesture'].map(s=>stage.querySelector(s));
      const windows=[...new Set(hud.map(e=>e.closest('.caption')||e)),...canvas];
      const natural=windows.map(e=>e.style.pointerEvents);
@@ -72,17 +72,22 @@ async function auditGlobeCaption(browser,base){
        return i>=0&&canvas.every(layer=>stack.indexOf(layer)>i);
       });
       const z=e=>Number(win.getComputedStyle(e).zIndex);
-      const captionBox=hud[0].closest('.caption').getBoundingClientRect();
-      const [mode,hint,card]=hud.slice(2).map(node=>node.getBoundingClientRect());
+      const captionBox=hud[0].getBoundingClientRect();
+      const [mode,hint,card]=hud.slice(1).map(node=>node.getBoundingClientRect());
       const rect=stage.getBoundingClientRect();
-      return {passThrough,probes,separate:captionBox.bottom<=mode.top&&mode.bottom<=hint.top,
+      const transparent=hud.every(e=>{
+       const style=win.getComputedStyle(e);
+       return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.backgroundImage==='none'
+        &&style.borderTopWidth==='0px'&&style.outlineWidth==='0px'&&style.boxShadow==='none';
+      });
+      return {passThrough,probes,transparent,separate:captionBox.bottom<=mode.top&&mode.bottom<=hint.top,
        adjacent:hint.bottom<=card.top&&card.top-hint.bottom<=9&&Math.abs(hint.left-card.left)<1,
        upper:captionBox.top-rect.top<20&&hint.top-rect.top<110&&card.top-rect.top<145,
        aboveDOM:hud.every(e=>z(e.closest('.caption')||e)>Math.max(...['#grade8MapFlag','#graticuleMapLabel','.canal-credit'].map(sel=>z(stage.querySelector(sel))))),
-       selectedAbove:z(hud[4])>z(hud[2])};
+       selectedAbove:z(hud[3])>z(hud[1])};
      }finally{windows.forEach((e,i)=>e.style.pointerEvents=natural[i]);}
     });
-    assert.deepEqual(state,{passThrough:true,probes:[true,true,true,true,true],separate:true,adjacent:true,upper:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
+    assert.deepEqual(state,{passThrough:true,probes:[true,true,true,true],transparent:true,separate:true,adjacent:true,upper:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
     const reset=globe.locator('#reset');
     await (mobile?reset.tap():reset.click());
     await globe.locator('#selected[hidden]').waitFor({state:'attached'});
