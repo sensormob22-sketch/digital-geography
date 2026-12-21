@@ -63,7 +63,12 @@ try{
   }
   await page.locator('#factClose').click();
   await page.locator('#stage[data-marker-label=""]').waitFor({state:'attached'});
-  assert.deepEqual(await page.locator('#stage').evaluate(()=>window.paintedLabels),[]);
+  // Reset clears canvases by resetting their width, so it needn't call the clearRect spy.
+  const overlays=await page.locator('#stage').evaluate(stage=>[...stage.querySelectorAll('#points,#focusLayer')].map(canvas=>{
+   const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+   return [canvas.id,getComputedStyle(canvas).visibility,pixels.some((value,index)=>index%4===3&&value!==0)];
+  }));
+  assert.deepEqual(overlays,[['focusLayer','hidden',false],['points','hidden',false]],'Reset hides and actually clears both thematic canvases');
   assert.deepEqual(error,[]);
  }finally{await ctx.close();}
 }finally{await browser?.close();await a.close();}
