@@ -8,6 +8,7 @@ import { auditNaturalZones } from './visual_natural_zones.mjs';
 import { auditBelarusProvinces } from './visual_belarus_provinces.mjs';
 import { auditGraticule } from './visual_graticule.mjs';
 import { auditMicroplateCaptions } from './visual_microplate_captions.mjs';
+import { auditIntegrationParity } from './visual_integration_parity.mjs';
 import { auditSchoolPlatforms } from './visual_school_platforms.mjs';
 import { globeBrowserMatrix, localizedGlobe } from './globe_browser_matrix.mjs';
 // Verify the real embedded globe's paint order, not just CSS declarations.
@@ -78,6 +79,7 @@ async function auditGlobeCaption(browser,base){
 const selected=process.argv.slice(2);
 const work=[
  ['caption',auditGlobeCaption],
+ ['integration-parity',auditIntegrationParity],
  ['graticule',auditGraticule],
  ['tectonic-labels',auditMicroplateCaptions],
  ['school-platforms',auditSchoolPlatforms],

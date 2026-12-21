@@ -798,7 +798,10 @@ function graticuleObject(id){
  const name=grid.label(entry,lang);
  return {id:'graticule-'+id,graticule:entry,name,rawName:name,type:grid.type(entry,lang),lat:entry.lat,lon:entry.lon};
 }
-function gridFocus(o){return grid.focus(o.graticule,w,h,Math.max(0,h-$('selected').offsetTop));}
+function gridFocus(o){
+ const card=$('selected'),inset=card.offsetHeight+(matchMedia('(max-width:570px)').matches?9:16);
+ return grid.focus(o.graticule,w,h,inset);
+}
 function chooseGraticule(id){
  if(grade!==6||mapMode!=='physical')return;
  const item=graticuleObject(id);
@@ -1231,7 +1234,7 @@ function drawPoints(){
  const activeMetric=metricMarker(chosen),activeMarkerName=chosen?metricMarkerName(chosen,activeMetric):'';
  const isArchipelago=mapMode==='physical'&&Boolean(ARCHIPELAGO.islands?.(chosen).length);
  const emblem=companyEmblem(chosen);
- const activeLabel=chosen&&labelPoint&&!regionalTectonic(chosen)&&!regionalDeposit(chosen)&&!isArchipelago&&!zoneLabels.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,activeMarkerName,Boolean(activeMetric||POWER_MARKERS.kindFor?.(chosen)||chosen?.territory||emblem||peaks?.value(chosen,lang)),false,emblem):null;
+ const activeLabel=chosen&&labelPoint&&!regionalTectonic(chosen)&&!regionalDeposit(chosen)&&!isArchipelago&&!zoneLabels.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,activeMarkerName,Boolean(activeIntegration||activeMetric||POWER_MARKERS.kindFor?.(chosen)||chosen?.territory||emblem||peaks?.value(chosen,lang)),false,emblem):null;
  stage.dataset.tncEmblem=activeLabel&&emblem?emblem.key:'';
  if(summit&&mapMode==='physical'){
   const p=project(summit.lat*RAD,summit.lon*RAD);
