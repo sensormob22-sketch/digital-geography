@@ -23,12 +23,16 @@ try{
    if(location.pathname.includes('/globus/'))localStorage.setItem('geo_site_lang','ru');
    const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText;
    window.paintedLabels=[];
+   window.paintedLabelRecords=[];
    proto.clearRect=function(...args){
-    if(this.canvas.id==='points')window.paintedLabels=[];
+    if(this.canvas.id==='points'){window.paintedLabels=[];window.paintedLabelRecords=[];}
     return clear.apply(this,args);
    };
    proto.fillText=function(text,...args){
-    if(this.canvas.id==='points')window.paintedLabels.push(String(text));
+    if(this.canvas.id==='points'){
+     window.paintedLabels.push(String(text));
+     window.paintedLabelRecords.push({text:String(text),centered:this.textAlign==='center'});
+    }
     return fill.call(this,text,...args);
    };
   });
@@ -50,12 +54,41 @@ try{
    const info=await stage.evaluate(e=>({
     words:window.paintedLabels,active:e.querySelector('#selectedName').textContent,
     satelliteMarkers:Number(e.dataset.minskSatelliteMarkers),capitals:e.dataset.grade8Labels,
-    deposits:JSON.parse(e.dataset.belarusDeposits||'[]')
+    deposits:JSON.parse(e.dataset.belarusDeposits||'[]'),
+    integrationKey:e.dataset.integrationKey,
+    integrationLabels:JSON.parse(e.dataset.integrationLabels||'[]'),
+    integrationNumbers:JSON.parse(e.dataset.integrationNumbers||'[]'),
+    legend:[...document.querySelectorAll('.integration-legend li')].map(li=>li.textContent.trim()),
+    painted:window.paintedLabelRecords
    }));
    // Non-letter one-character pictograms (e.g. river or tree symbols) are pins, not labels.
    const words=info.words.filter(s=>!/^\P{L}$/u.test(s)||/^\d$/u.test(s)).map(buildName);
    const active=buildName(info.active);
-   assert(words.length>0&&words.every(line=>line&&active.includes(line)),JSON.stringify({name,active,words}));
+   if(grade===10&&name==='Ассоциация государств Юго-Восточной Азии (АСЕАН)'){
+    // The chosen union is an explicit exception: its own members can be
+    // annotated, but never unrelated names or numbers from a different legend.
+    assert.equal(info.integrationKey,'asean');
+    assert.equal(active,buildName(name));
+    const title=info.painted.filter(row=>!row.centered).map(row=>row.text).join(' ');
+    assert.equal(title,active,'Complete selected integration title');
+    assert.equal(info.legend.length,11,'ASEAN member legend');
+    const annotations=info.painted.filter(row=>row.centered).map(row=>row.text);
+    assert(annotations.length>0,'Selected union must paint member annotations');
+    const expected=[
+     ...info.integrationLabels.map(row=>row.name),
+     ...info.integrationNumbers.map(row=>String(row.number))
+    ];
+    assert.deepEqual(annotations.slice().sort(),expected.sort(),'Only recorded member annotations may be painted');
+    const members=new Map(info.legend.map((entry,i)=>{
+     assert(entry.startsWith((i+1)+' '),'Numbered legend order');
+     return [entry.slice(String(i+1).length+1),i+1];
+    }));
+    for(const row of info.integrationLabels)assert(members.has(row.name),'Member name belongs to selected legend');
+    for(const row of info.integrationNumbers)assert.equal(members.get(row.name),row.number,'Number identifies the same member in the selected legend');
+    assert.equal(new Set([...info.integrationLabels,...info.integrationNumbers].map(row=>row.name)).size,annotations.length,'Each painted annotation represents a distinct member');
+   }else{
+    assert(words.length>0&&words.every(line=>line&&active.includes(line)),JSON.stringify({name,active,words}));
+   }
    if(name==='Минская агломерация')assert.equal(info.satelliteMarkers,6);
    if(name==='Аргентина')assert.equal(info.capitals,'[]');
    if(name==='Речицкое')assert(info.deposits.some(row=>row[0]===name&&row[2])&&info.deposits.every(row=>!row[2]||row[0]===name));
