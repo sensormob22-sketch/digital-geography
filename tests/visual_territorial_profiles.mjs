@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {devices} from 'playwright';
+import {localizedGlobe} from './globe_browser_matrix.mjs';
 
 export async function auditTerritorialProfiles(browser,base){
  for(const [lang,mobile] of [['ru',false],['be',true],['en',true]]){
@@ -25,7 +26,8 @@ export async function auditTerritorialProfiles(browser,base){
     await context.setOffline(true);
    }
    await page.goto(base+'/#nomenclature/10',{waitUntil:'domcontentloaded'});
-   const g=page.frameLocator('iframe#geographyGlobe'),stage=g.locator('#stage');
+   // The static stage may appear before program-nomenclature.js extends the translations.
+   const g=await localizedGlobe(page,10,lang),stage=g.locator('#stage');
    await stage.waitFor();
    const cases=await stage.evaluate((el,{lang,mobile})=>{
     const win=el.ownerDocument.defaultView;
