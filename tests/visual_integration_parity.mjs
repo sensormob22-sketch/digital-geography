@@ -1,4 +1,4 @@
-/** Check actual member colors and the visible selected title on both globe renderers. */
+/** Check actual member colors, names, legend indices and the selected title on both globe renderers. */
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -34,7 +34,8 @@ export async function auditIntegrationParity(browser,base){
      CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...args){
       if(this.canvas.id==='points'){
        const metrics=this.measureText(text);
-       window.integrationTextPaint.push({text,left:x,top:y-8,right:x+Math.min(metrics.width,args[0]??Infinity),bottom:y+8,measured:metrics.width,max:args[0]??null});
+       const width=Math.min(metrics.width,args[0]??Infinity),left=x-(this.textAlign==='center'?width/2:0);
+       window.integrationTextPaint.push({text,left,top:y-8,right:left+width,bottom:y+8,centered:this.textAlign==='center'});
       }
       return fillText.call(this,text,x,y,...args);
      };
@@ -74,25 +75,38 @@ export async function auditIntegrationParity(browser,base){
        return {left:b.left-rect.left,top:b.top-rect.top,right:b.right-rect.left,bottom:b.bottom-rect.top};
       });
       return {pixels,gl,text,hud,color:d.color,w:rect.width,h:rect.height,marker:el.dataset.markerLabel,
-       subLabels:[...JSON.parse(el.dataset.integrationLabels),...JSON.parse(el.dataset.integrationNumbers)]};
+       labels:JSON.parse(el.dataset.integrationLabels),numbers:JSON.parse(el.dataset.integrationNumbers)};
      },key);
      assert.equal(result.gl,!canvas2d);
      assert(result.pixels>250,key+' has no correctly colored vector member polygons');
      assert.equal(result.marker,title);
-     assert.deepEqual(result.subLabels,[]);
-     assert.equal(result.text.map(x=>x.text).join(' '),title,'Visible Canvas title is truncated or contains an unrelated label');
+     const titlePaint=result.text.filter(x=>!x.centered);
+     const memberPaint=result.text.filter(x=>x.centered);
+     assert.equal(titlePaint.map(x=>x.text).join(' '),title,'Visible Canvas title is truncated or contains an unrelated label');
+     assert.deepEqual(memberPaint.map(x=>x.text).sort(),[
+      ...result.labels.map(l=>l.name),...result.numbers.map(l=>String(l.number))
+     ].sort(),'All map annotations must be painted on the canvas');
+     assert(result.labels.length+result.numbers.length>0,key+' must show member annotations');
+     if(!mobile){
+      assert(result.labels.length>0,key+' must show names where they fit on desktop');
+      if(key==='eu')assert(result.numbers.length>0,'Compact European members must have indices on desktop');
+     }
      for(const line of result.text){
       assert(line.left>=0&&line.top>=0&&line.right<=result.w&&line.bottom<=result.h,'Text must stay on the globe');
       assert(!result.hud.some(box=>overlap(box,line)),key+' integration title must not be hidden by map controls or cards: '+JSON.stringify({line,hud:result.hud}));
      }
      const legend=frame.locator('.integration-legend');
-     assert.equal(await legend.locator('li').count(),{eu:27,usmca:3,mercosur:5,asean:11}[key]);
+     const entries=await legend.locator('li').allTextContents();
+     assert.equal(entries.length,{eu:27,usmca:3,mercosur:5,asean:11}[key]);
+     for(const l of result.labels)assert(entries.some(e=>e.replace(/^\d+ /u,'')===l.name));
+     for(const n of result.numbers)assert.equal(entries[n.number-1],n.number+' '+n.name);
      assert.equal(await legend.locator('i').evaluate(el=>el.style.backgroundColor),`rgb(${result.color.match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16)).join(', ')})`);
-     console.log('INTEGRATION_PARITY_OK',lang,width,offline?'offline':'online',result.gl?'webgl':'canvas2d',key,result.pixels);
+     console.log('INTEGRATION_PARITY_OK',lang,width,offline?'offline':'online',result.gl?'webgl':'canvas2d',key,result.pixels,result.labels.length,result.numbers.length);
     }
     await frame.locator('#factClose').click();
     await frame.locator('#stage[data-integration-key=""][data-marker-label=""]').waitFor();
     assert.equal(await frame.locator('.integration-legend').count(),0);
+    await frame.locator('#stage[data-integration-labels="[]"][data-integration-numbers="[]"]').waitFor();
    }finally{await context.close();}
   }
  }

@@ -22,15 +22,16 @@
    A stage-wide paint context keeps map canvases below the HUD in mobile/fullscreen. */
 .stage{isolation:isolate}
 .globe-hud{position:absolute;top:12px;left:15px;right:66px;display:grid;justify-items:start;gap:7px;z-index:9;pointer-events:none}
-.caption,.map-mode,.hint{position:relative;z-index:9;max-width:100%;border-radius:7px;background:#102d48;overflow-wrap:anywhere}
-.caption{padding:4px 6px;color:#e1f4ff}.caption strong{display:block;font-size:13px;font-weight:900;letter-spacing:.06em}.caption span{display:block;color:#b7d4e7;font-size:11px;margin-top:3px}
+.caption,.map-mode,.hint{position:relative;z-index:9;max-width:100%;overflow-wrap:anywhere}
+.globe-hud{text-shadow:0 1px 3px #020e18,0 0 4px #020e18}
+.caption{color:#e1f4ff;font-size:11px}
 .zoom{position:absolute;top:14px;right:14px;display:grid;gap:7px;z-index:6}
-.map-mode{padding:6px 10px;color:#e0f3ff;font-size:11px;font-weight:800}
-.hint{padding:4px 6px;color:#cce4f6;font-size:11px}
+.map-mode{color:#e0f3ff;font-size:11px;font-weight:800}
+.hint{color:#cce4f6;font-size:11px}
 .map-legend{position:absolute;right:14px;top:166px;bottom:auto;max-width:240px;background:#0d2944e6;color:#ecfaff;border:1px solid #82c5d455;border-radius:11px;padding:9px 10px;font-size:10px;line-height:1.35;pointer-events:none}
 .map-legend-title{font-weight:800;margin-bottom:5px}.map-legend-scale{display:flex;height:9px;overflow:hidden;border-radius:6px;margin:3px 0}.map-legend-scale b{flex:1}.map-legend-axis{display:flex;justify-content:space-between;font-size:9px;opacity:.85;gap:8px}.map-legend-note{display:block;opacity:.8;margin-top:4px}
-@media(max-width:570px){.globe-hud{top:8px;left:8px;right:54px;gap:5px}.map-mode{font-size:9px;padding:4px 7px}.hint{font-size:10px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
-.selected{position:relative;background:#0d2d48ed;border:1px solid #85d6ec6b;border-radius:15px;padding:13px 16px;color:white;max-width:min(100%,540px);z-index:10;pointer-events:none;box-shadow:0 14px 25px #0003}
+@media(max-width:570px){.globe-hud{top:8px;left:8px;right:54px;gap:5px}.map-mode{font-size:9px}.hint{font-size:10px}.map-legend{top:141px;bottom:auto;right:9px;padding:6px;max-width:165px;font-size:9px}.map-legend-axis{font-size:8px}}.zoom button{border:1px solid #aecbe755;border-radius:10px;background:#184266c9;color:#fff;width:42px;height:42px;font-size:22px}
+.selected{position:relative;color:white;max-width:min(100%,540px);z-index:10;pointer-events:none}
 .selected[hidden],#selectedCoords[hidden]{display:none}.selected small{font-size:11px;color:#a3d7e6}.selected strong{display:block;font-size:20px;margin:3px 0;overflow-wrap:anywhere}.selected span{display:block;font-size:12px;color:#d9edfa}.selected .selected-detail{display:block;font-size:11.5px;line-height:1.4;margin-top:8px;color:#eaf7ff;overflow-wrap:anywhere}.selected .selected-detail[hidden]{display:none}
 .status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#122f4be8;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center}
 .status[hidden]{display:none}
@@ -53,7 +54,7 @@
 @media(max-width:970px){.layout{grid-template-columns:1fr}.stage{min-height:500px}.panel{max-height:600px}}
 @media(max-width:570px){.top{padding:12px;gap:10px}.top h1{font-size:21px}.head-right{gap:5px}.go-site{padding:8px 10px}.grades{padding:9px}.grade-buttons{width:100%;gap:4px}.grade{flex:1;padding:9px 7px}.source{width:100%;text-align:center}.layout{padding:9px;gap:9px}
 .stage{height:400px;min-height:0;border-radius:17px}.zoom{top:10px;right:9px}.zoom button{width:37px;height:37px}
-.selected{padding:7px 10px}.selected strong{font-size:16px}.selected small,.selected span{font-size:10px}
+.selected strong{font-size:16px}.selected small,.selected span{font-size:10px}
 .panel{border-radius:17px;max-height:525px}}
 
 .sidebar-content{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;height:var(--globe-h);overflow:hidden}
@@ -162,7 +163,7 @@ body.geo-no-scroll{overflow:hidden}
 #graticulePanel[hidden],#graticulePanel [hidden],#graticuleMapLabel[hidden]{display:none!important}
 #graticulePanel{flex:none;min-width:0}
 @media(max-width:350px){
- #selected[data-graticule="true"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding:7px 10px}
+ #selected[data-graticule="true"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px}
  #selected[data-graticule="true"] #selectedKind{grid-column:1;grid-row:1;line-height:1.2}
  #selected[data-graticule="true"] #selectedCoords{grid-column:2;grid-row:1;line-height:1.2}
  #selected[data-graticule="true"] #selectedName{grid-column:1/-1;grid-row:2;margin:0;font-size:15px;line-height:1.16}
@@ -209,7 +210,7 @@ body.geo-no-scroll{overflow:hidden}
 <main class="layout" id="globeLayout">
 <section class="stage" id="stage" aria-label="Интерактивный глобус">
 <canvas id="canvas"></canvas><canvas id="focusLayer"></canvas><canvas id="points"></canvas><img id="grade8MapFlag" alt="" width="28" height="21" hidden><div id="graticuleMapLabel" hidden></div><div class="gesture" id="gesture" role="application" tabindex="0" aria-label="Глобус: перетаскивание для вращения, стрелки клавиатуры"></div>
-<div class="globe-hud"><div class="caption"><strong id="caption">ИССЛЕДУЙ ЗЕМЛЮ</strong><span id="captionSub">Выберите объект в списке</span></div><div class="map-mode" id="mapMode"></div><div class="hint" id="hint">⇄ Вращение · +/− Масштаб</div><div class="selected" id="selected" hidden><small id="selectedKind"></small><strong id="selectedName"></strong><span id="selectedCoords"></span><span class="selected-detail" id="selectedDetail" hidden></span></div></div>
+<div class="globe-hud"><div class="caption" id="captionSub">Выберите объект в списке</div><div class="map-mode" id="mapMode"></div><div class="hint" id="hint">⇄ Вращение · +/− Масштаб</div><div class="selected" id="selected" hidden><small id="selectedKind"></small><strong id="selectedName"></strong><span id="selectedCoords"></span><span class="selected-detail" id="selectedDetail" hidden></span></div></div>
 <div class="zoom"><button type="button" id="fullscreen" class="fullscreen-btn" aria-label="Развернуть на весь экран" title="Развернуть на весь экран" aria-pressed="false">⛶</button><button id="plus" aria-label="Увеличить">+</button><button id="minus" aria-label="Уменьшить">−</button><button id="reset" aria-label="Начальный вид">⌂</button></div>
 <ul class="sr-island-list" id="archipelagoIslandNames" hidden></ul><div class="status" id="status">Загрузка глобуса…</div><a class="canal-credit" id="canalCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><a class="canal-credit" id="highlandCredit" href="https://commons.wikimedia.org/wiki/File:Physiographic_regions_of_Belarus.svg" target="_blank" rel="noopener" title="Askirka · adapted from the 2001 physiographic map · CC BY-SA 3.0" hidden>Askirka · CC BY-SA 3.0</a><a id="transsibCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
 </section>
@@ -243,9 +244,9 @@ try{
 const tectonicGrades=new Set(Object.keys(RAW).map(Number).filter(n=>TECTONIC.available?.(n,RAW)));
 if(!RAW[grade]&&!PROGRAM[grade])grade=7;if(!['ru','be','en'].includes(lang))lang='ru';if(!['dark','light'].includes(theme))theme='light';
 const i18n={
-ru:['Учебный глобус','Географическая номенклатура · 6–11 классы','На сайт','класс','ИССЛЕДУЙ ЗЕМЛЮ','Выберите объект в списке','Объекты на карте','Поиск географического объекта','объектов','тематических групп','Не найдено','Учебная программа Беларуси 2025 г.','Учебная программа Беларуси 2026 г.','Контуры природных регионов и агломераций схематические, их границы приблизительные. Для остальных объектов показаны точки-ориентиры.','Для 10–11 классов указаны учебные примеры: динамические рейтинги и тематические территории необходимо обновлять.'],
-be:['Вучэбны глобус','Геаграфічная наменклатура · 6–11 класы','На сайт','клас','ДАСЛЕДУЙ ЗЯМЛЮ','Выберы аб’ект са спіса','Аб’екты на карце','Пошук геаграфічнага аб’екта','аб’ектаў','тэматычных груп','Не знойдзена','Праграма Беларусі 2025 г.','Праграма Беларусі 2026 г.','Контуры прыродных рэгіёнаў і агламерацый схематычныя, іх межы прыблізныя. Для астатніх аб’ектаў паказаны кропкі-арыенціры.','Для 10–11 класаў паказаны вучэбныя прыклады: рэйтынгі трэба абнаўляць.'],
-en:['Learning globe','Geographic names · Grades 6–11','Back to site','grade','EXPLORE EARTH','Pick an object from the list','Objects on the globe','Search locations','places','topic groups','No matching places','Belarus curriculum 2025','Belarus curriculum 2026','Contours of natural regions and urban agglomerations are schematic, not surveyed boundaries. Other objects remain reference points.','Grades 10–11 include illustrative examples; changing rankings need to be kept up to date.']};
+ru:['Учебный глобус','Географическая номенклатура · 6–11 классы','На сайт','класс','Выберите объект в списке','Объекты на карте','Поиск географического объекта','объектов','тематических групп','Не найдено','Учебная программа Беларуси 2025 г.','Учебная программа Беларуси 2026 г.','Контуры природных регионов и агломераций схематические, их границы приблизительные. Для остальных объектов показаны точки-ориентиры.','Для 10–11 классов указаны учебные примеры: динамические рейтинги и тематические территории необходимо обновлять.'],
+be:['Вучэбны глобус','Геаграфічная наменклатура · 6–11 класы','На сайт','клас','Выберы аб’ект са спіса','Аб’екты на карце','Пошук геаграфічнага аб’екта','аб’ектаў','тэматычных груп','Не знойдзена','Праграма Беларусі 2025 г.','Праграма Беларусі 2026 г.','Контуры прыродных рэгіёнаў і агламерацый схематычныя, іх межы прыблізныя. Для астатніх аб’ектаў паказаны кропкі-арыенціры.','Для 10–11 класаў паказаны вучэбныя прыклады: рэйтынгі трэба абнаўляць.'],
+en:['Learning globe','Geographic names · Grades 6–11','Back to site','grade','Pick an object from the list','Objects on the globe','Search locations','places','topic groups','No matching places','Belarus curriculum 2025','Belarus curriculum 2026','Contours of natural regions and urban agglomerations are schematic, not surveyed boundaries. Other objects remain reference points.','Grades 10–11 include illustrative examples; changing rankings need to be kept up to date.']};
 const t=n=>i18n[lang][n],escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Keep grade 7 additions out of other classes, including shared place names.
 const grade7Areas=window.GLOBE_GRADE7_AREAS||{},grade9Areas={...window.GLOBE_GRADE9_AREAS,...window.GLOBE_GRADE9_RAMSAR_AREAS};
@@ -765,13 +766,13 @@ function labels(){
  loadNaturalZones();
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
  $('title').textContent='🌍 '+t(0);updateHelp();
- $('caption').textContent=t(4);$('captionSub').textContent=t(5);$('objectsTitle').textContent=t(6);$('search').placeholder=t(7);
+ $('captionSub').textContent=t(4);$('objectsTitle').textContent=t(5);$('search').placeholder=t(6);
  const userLabels={
   ru:{source:'Списки учителя · население приблизительное',note:'Численность агломераций приводится по предоставленному учебному списку — это не официальный рейтинг ООН 2025 года. В актуальном сопоставимом рейтинге ООН лидируют Джакарта, Дакка и Токио. Мегалополисы выделяются приблизительными учебными контурами.'},
   be:{source:'Спісы настаўніка · насельніцтва прыблізнае',note:'Лічбы насельніцтва з навучальнага спісу не з’яўляюцца афіцыйным рэйтынгам ААН за 2025 год. У рэйтынгу ААН лідзіруюць Джакарта, Дака і Токіа. Мегалаполісы вылучаюцца прыблізнымі вучэбнымі контурамі.'},
   en:{source:'Teacher-provided list · approximate populations',note:'Population figures are from the provided teaching list, not the official UN 2025 ranking. Under the UN methodology Jakarta, Dhaka and Tokyo lead. Megalopolises are marked by approximate classroom outlines.'}
  }[lang];
- $('source').textContent=grade===11?userLabels.source:(grade<=9?t(11):t(12))+(grade<=9?' · VI–IX':' · X–XI');
+ $('source').textContent=grade===11?userLabels.source:(grade<=9?t(10):t(11))+(grade<=9?' · VI–IX':' · X–XI');
  $('disclaimer').textContent='';
  if(grade===6||grade===7)$('globeSidebar').append($('legendPanel'));
  else if(legendHomeNext?.parentElement===$('globeSidebar'))$('globeSidebar').insertBefore($('legendPanel'),legendHomeNext);
@@ -878,7 +879,7 @@ function renderList(){
  if(gridPanel.parentNode===list)list.after(gridPanel);
  const hits=visible();
  const shown=groups.map(g=>({...g,objects:g.objects.filter(o=>hits.includes(o))})).filter(g=>g.objects.length);
- if(!shown.length){list.innerHTML='<p class="empty">'+t(10)+'</p>';if(grade===6)list.append(gridPanel);return;}
+ if(!shown.length){list.innerHTML='<p class="empty">'+t(9)+'</p>';if(grade===6)list.append(gridPanel);return;}
  const place=o=>'<li><button class="place '+(chosen?.id===o.id?'active':'')+(AREAS.get?.(o.rawName,o)?' has-contour '+AREAS.get(o.rawName,o).kind+'-contour':'')+'"'+(grade===8&&G8.type?.(o.rawType)?' data-grade8-kind="'+G8.type(o.rawType)+'" style="--g8-marker:'+G8.colors(G8.type(o.rawType))+'"':'')+' data-obj="'+o.id+'"><span class="dot"></span><span><strong>'+escape(o.name)+'</strong><small>'+escape(o.type)+'</small></span></button></li>';
  const itemList=objects=>'<ul>'+objects.map(place).join('')+'</ul>';
  $('groups').innerHTML=shown.map(g=>{
@@ -1031,6 +1032,13 @@ function companyEmblem(o){
  const image=emblemImages.get(key);
  return image.complete&&image.naturalWidth?{key,image}:null;
 }
+function mapHudObstacles(){
+ const stage=$('stage'),stageRect=stage.getBoundingClientRect();
+ return [...stage.querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{
+  const r=e.getBoundingClientRect();
+  return {x:r.left-stageRect.left-4,y:r.top-stageRect.top-4,w:r.width+8,h:r.height+8};
+ });
+}
 function drawMarkerLabel(ctx,x,y,value,wrapLabel=false,below=false,emblem=null){
  let label=String(value||'');if(!label)return;
  ctx.save();ctx.font='700 13px system-ui,"Segoe UI",sans-serif';
@@ -1053,10 +1061,7 @@ function drawMarkerLabel(ctx,x,y,value,wrapLabel=false,below=false,emblem=null){
  }
  const width=badgeWidth+Math.min(maxText,Math.max(...lines.map(row=>ctx.measureText(row).width))+22);
  const height=Math.max(emblem?31:0,11+17*lines.length);
- const stageRect=$('stage').getBoundingClientRect();
- const obstacles=[...$('stage').querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{
-  const r=e.getBoundingClientRect();return [r.left-stageRect.left-4,r.top-stageRect.top-4,r.right-stageRect.left+4,r.bottom-stageRect.top+4];
- });
+ const obstacles=mapHudObstacles().map(({x,y,w,h})=>[x,y,x+w,y+h]);
  const yTop=y-height-8,yBottom=y+10;
  const candidates=[[x+17,below?yBottom:yTop],[x-width-17,below?yBottom:yTop],[x+17,below?yTop:yBottom],[x-width-17,below?yTop:yBottom],
   [x-width/2,yBottom],[x-width/2,yTop],[x+17,Math.max(...obstacles.map(r=>r[3]))]]
@@ -1152,8 +1157,6 @@ function drawPoints(){
  const migrationFrame=MIGRATION_MAP.draw?.(over,project,chosen?.rawType==='Миграционный коридор'?chosen.rawName:null);
  stage.dataset.migrationRoute=migrationFrame?.name||'';
  stage.dataset.integrationKey=activeIntegration?.key||'';
- stage.dataset.integrationLabels='[]';
- stage.dataset.integrationNumbers='[]';
  stage.dataset.belarusTectonicOutlines=String(belarusTectonic?.areas(over,w,h,zoom,longitude,latitude,chosen?.rawName)||0);
  stage.dataset.belarusDepositAreas=String(belarusDeposits?.areas(over,w,h,zoom,longitude,latitude)||0);
 
@@ -1267,6 +1270,11 @@ function drawPoints(){
  const isArchipelago=mapMode==='physical'&&Boolean(ARCHIPELAGO.islands?.(chosen).length);
  const emblem=companyEmblem(chosen);
  const activeLabel=chosen&&labelPoint&&!regionalTectonic(chosen)&&!regionalDeposit(chosen)&&!isArchipelago&&!zoneLabels.length&&!tectonicRecords.some(r=>r.rawName===chosen.rawName)?drawMarkerLabel(over,labelPoint.x,labelPoint.y,activeMarkerName,Boolean(activeIntegration||activeMetric||POWER_MARKERS.kindFor?.(chosen)||chosen?.territory||emblem||peaks?.value(chosen,lang)),false,emblem):null;
+ // Member annotations are context of the selected grouping, not background labels.
+ const memberFrame=activeIntegration&&INTEGRATION_MAP.draw?.(over,countryVectors,project,zoom,w,h,activeIntegration,lang,
+  [...mapHudObstacles(),activeLabel,labelPoint&&{x:labelPoint.x-17,y:labelPoint.y-17,w:34,h:34}].filter(Boolean));
+ stage.dataset.integrationLabels=JSON.stringify(memberFrame?.labels||[]);
+ stage.dataset.integrationNumbers=JSON.stringify(memberFrame?.numbers||[]);
  stage.dataset.tncEmblem=activeLabel&&emblem?emblem.key:'';
  if(summit&&mapMode==='physical'){
   const p=project(summit.lat*RAD,summit.lon*RAD);
@@ -1357,7 +1365,7 @@ function drawPoints(){
    return r.width&&r.height?{x:r.left-origin.left,y:r.top-origin.top,w:r.width,h:r.height}:null;
   };
   islandLabels=ARCHIPELAGO.layout(over,chosen,lang,project,w,h,{
-   headers:[box($('caption').parentElement),box($('mapMode')),box($('hint')),box($('selected'))].filter(Boolean),
+   headers:[box($('captionSub')),box($('mapMode')),box($('hint')),box($('selected'))].filter(Boolean),
    controls:box($('fullscreen').parentElement),
    bottom:[activeLabel,flag?.box].filter(Boolean)
   });

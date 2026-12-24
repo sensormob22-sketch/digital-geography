@@ -102,7 +102,7 @@ function rounded(ctx,x,y,w,h,r){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);
 }
 function overlaps(a,b){return !(a.x+a.w<b.x||b.x+b.w<a.x||a.y+a.h<b.y||b.y+b.h<a.y)}
-function draw(ctx,polys,project,zoom,w,h,integration,lang){
+function draw(ctx,polys,project,zoom,w,h,integration,lang,obstacles=[]){
  if(!integration||!Array.isArray(polys))return {labels:[],numbers:[]};
  const byId=new Map();
  for(const poly of polys){
@@ -111,7 +111,7 @@ function draw(ctx,polys,project,zoom,w,h,integration,lang){
   const area=Math.abs(signedArea(ring));
   const list=byId.get(key)||[];list.push({poly,ring,area});byId.set(key,list);
  }
- const occupied=[],labels=[],numbers=[];
+ const occupied=[...obstacles],labels=[],numbers=[];
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  for(let i=0;i<integration.members.length;i++){
   const m=integration.members[i],parts=byId.get(m.id)||[];
@@ -125,7 +125,7 @@ function draw(ctx,polys,project,zoom,w,h,integration,lang){
   const fontSize=Math.max(9,Math.min(12,10+Math.log2(Math.max(1,zoom))*.7));
   ctx.font='600 '+fontSize+'px Arial,sans-serif';
   const textWidth=ctx.measureText(label).width+10;
-  const canLabel=zoom>=2.15&&box&&box.width>=textWidth+5&&box.height>=17;
+  const canLabel=box&&box.width>=textWidth+5&&box.height>=17;
   let placed=false;
   if(canLabel){
    const b={x:screen.x-textWidth/2,y:screen.y-9,w:textWidth,h:18};
