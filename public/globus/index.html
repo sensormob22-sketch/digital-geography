@@ -1170,6 +1170,9 @@ function clearMapOverlays(stage){
   'minskSatelliteMarkers','administrativeCenterMarker','countryCapitalMarkers','waterMarkers'])stage.dataset[key]='0';
  for(const key of ['integrationLabels','integrationNumbers','catalogPins','tectonicLabels','tectonicContextLabels','naturalZoneLabels',
   'minskSatellites','belarusTectonicLabels','belarusDeposits','countryCapitalLabels','grade8Labels','archipelagoLabels'])stage.dataset[key]='[]';
+ // Clear water metadata synchronously with the detached overlay canvases;
+ // otherwise a reset can report a stale highlight until the next GPU frame.
+ stage.dataset.waterHighlight='none';stage.dataset.activeWater='';
  stage.dataset.naturalZoneVisible='false';stage.dataset.graticuleVisible='false';stage.dataset.globalMinerals='{}';
 }
 function drawPoints(){

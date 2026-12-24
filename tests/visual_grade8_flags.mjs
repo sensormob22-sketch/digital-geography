@@ -41,7 +41,11 @@ async function audit(context,base,mobile,offline,lang,grade,expected){
   const raw=window.GLOBE_CATALOG, program=window.GLOBE_PROGRAM_NOMENCLATURE;
   const groups=program[grade]||raw[grade];
   const objects=groups.flatMap(([,items])=>items.split(';').map(item=>item.split('|')));
-  return {capitalGrades:[6,7,8,9,10,11].filter(key=>(program[key]||raw[key]||[]).some(([,list])=>list.split(';').some(line=>line.split('|')[3]==='Столица'))),
+  const occurrences=groups.flatMap(([group,items],i)=>items.split(';').map((item,j)=>{
+   const [name,,,type]=item.split('|');
+   return {name,type,group:group.split('|')[0],id:i+'-'+j};
+  }));
+  return {occurrences,capitalGrades:[6,7,8,9,10,11].filter(key=>(program[key]||raw[key]||[]).some(([,list])=>list.split(';').some(line=>line.split('|')[3]==='Столица'))),
    capitals:objects.filter(o=>o[3]==='Столица').map(o=>o[0]).sort(),
    labels:Object.fromEntries(objects.map(o=>[o[0],window.GLOBE_TRANSLATIONS.name(o[0],lang)]))};
  },[grade,lang]);
@@ -69,7 +73,16 @@ async function audit(context,base,mobile,offline,lang,grade,expected){
  assert(!await flag.isVisible());
  const hit=el=>mobile?el.tap():el.click();
  async function select(name){
-  const button=page.locator('.place').filter({has:page.getByText(catalogue.labels[name],{exact:true})});
+  // The same country can deliberately appear in several curriculum themes.
+  // Country-profile cases target the sovereign-state list; capital and
+  // economic-centre cases target their specific object type, not a thematic duplicate.
+  const countryCase=cases.slice(0,5).some(([country])=>country===name);
+  const candidates=catalogue.occurrences.filter(o=>o.name===name&&
+   (countryCase?o.group==='Государства'&&o.type==='Государство':
+    o.type==='Столица'||o.type==='Экономический центр'));
+  assert.equal(candidates.length,1,'Unique intended catalogue occurrence: '+name);
+  const button=page.locator('.place[data-obj="'+candidates[0].id+'"]');
+  assert.equal(await button.locator('strong').textContent(),catalogue.labels[name]);
   const group=button.locator('xpath=ancestor::details[1]');
   if(await group.getAttribute('open')===null)await hit(group.locator('summary'));
   await hit(button);
