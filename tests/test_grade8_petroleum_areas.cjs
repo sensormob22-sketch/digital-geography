@@ -33,7 +33,19 @@ for (const [name, shape] of Object.entries(areas)) {
 }
 assert.equal(renderer.activeArea(null, lookup, 'physical'), null);
 assert.equal(renderer.activeArea({rawName:'Тунгусский угольный бассейн'},lookup,'physical'),null);
-assert.match(read('public/globus/index.html'), /grade===8\?\(window\.GLOBE_GRADE8_RESOURCE_AREAS/);
+// Exercise actual class-scoped resource lookup: only explicit Grade 7 resource
+// catalogue entries are allowed alongside the original Grade 8 geometries.
+vm.runInContext(catalogue,sandbox);
+sandbox.RAW=sandbox.window.GLOBE_CATALOG;
+const resourceFn=read('public/globus/index.html').match(/function schoolResourceArea\(name,object\)\{[\s\S]*?\n\}/)[0];
+const resourceLookup=vm.runInContext('('+resourceFn+')',sandbox);
+for(const [name,shape] of Object.entries(areas)){
+ sandbox.grade=8;assert.equal(resourceLookup(name),shape);
+ sandbox.grade=7;const expected=sandbox.RAW[7].some(([,rows])=>rows.split(';').some(r=>r.startsWith(name+'|')))?shape:null;
+ assert.equal(resourceLookup(name),expected);
+ assert.equal(resourceLookup(name,{rawType:'Страна'}),null);
+ for(const grade of [6,9,10,11]){sandbox.grade=grade;assert.equal(resourceLookup(name),null);}
+}
 assert.match(read('public/sw.js'), /'globus\/grade8-petroleum-areas\.js'/);
 console.log('7 Grade 8 petroleum areas: catalogue matches, interior markers, desktop/mobile focus, layer isolation, and precache registration passed.');
 

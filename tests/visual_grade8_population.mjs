@@ -16,7 +16,7 @@ try{
    await p.goto(a.base+'/globus/index.html?grade=8');
    assert.equal(await p.locator('html').getAttribute('lang'),lang);
    const payload=await p.evaluate(lang=>{const d=window.GLOBE_GRADE8_DATA,t=window.GLOBE_TRANSLATIONS;return Object.entries(d.economicPopulation).map(([k,v])=>[t.name(k,lang),v]);},lang);
-   assert.equal(payload.length,13);
+   assert.equal(payload.length,16);
    for(const [name,n] of payload){
     const row=p.locator('#groups button[data-obj]').filter({has:p.getByText(name,{exact:true})}).first();
     const group=row.locator('xpath=ancestor::details').first();if(await group.getAttribute('open')===null)await group.locator('summary').click();

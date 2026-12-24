@@ -52,8 +52,11 @@ export async function auditGraticule(browser,base,out){
      const fit=b.left>=a.left+5&&b.right<=a.right-5&&b.top>=a.top+5&&b.bottom<=a.bottom-5;
      const hint=doc.querySelector('#hint'),h=hint.getBoundingClientRect();
      const upper=doc.querySelector('.globe-hud'),u=upper.getBoundingClientRect();
+     const mobileLayout=w.matchMedia('(max-width:970px)').matches;
+     const mode=doc.querySelector('#mapMode').getBoundingClientRect();
+     const cardPlaced=mobileLayout?Math.abs(a.bottom-c.bottom-(w.matchMedia('(max-width:570px)').matches?8:12))<=1&&c.top>mode.bottom:c.top>=h.bottom&&c.top-h.bottom<=9;
      const hudVisible=u.top>=a.top&&u.top<a.top+20&&c.left<a.left+22&&
-      h.height>0&&w.getComputedStyle(hint).visibility==='visible'&&c.top>=h.bottom&&c.top-h.bottom<=9&&
+      (mobileLayout?h.height===0&&w.getComputedStyle(hint).display==='none':h.height>0&&w.getComputedStyle(hint).visibility==='visible')&&cardPlaced&&
       c.bottom<=a.bottom&&+w.getComputedStyle(upper).zIndex>+w.getComputedStyle(lbl).zIndex;
      const overlap=b.left<c.right&&c.left<b.right&&b.top<c.bottom&&c.top<b.bottom;
      const canvas=doc.querySelector('#points'), data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;

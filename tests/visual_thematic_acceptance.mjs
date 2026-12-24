@@ -46,7 +46,9 @@ async function auditGlobeCaption(browser,base){
     assert.equal(await globe.locator('#caption').count(),0);
     await sub.waitFor();
     assert.match(await sub.innerText(),{ru:/выберите объект/i,be:/выберы аб’ект/i,en:/pick an object/i}[lang]);
-    assert.match(await globe.locator('#hint').innerText(),{ru:/перетаскивайте/i,be:/перацягвайце/i,en:/drag to rotate/i}[lang]);
+    const hint=globe.locator('#hint');
+    if(mobile)assert(await hint.isHidden(),'Mobile guide must be hidden');
+    else{assert(await hint.isVisible());assert.match(await hint.innerText(),{ru:/перетаскивайте/i,be:/перацягвайце/i,en:/drag to rotate/i}[lang]);}
     const control=grade===6
      ?globe.locator('#groups button.place').filter({hasText:{ru:'Берингов пролив',be:'Берынгаў праліў',en:'Bering Strait'}[lang]}).first()
      :globe.locator('#groups button.place').first();
@@ -61,12 +63,14 @@ async function auditGlobeCaption(browser,base){
      const doc=stage.ownerDocument,win=doc.defaultView;
      const hud=['#captionSub','#mapMode','#hint','#selected'].map(s=>stage.querySelector(s));
      const canvas=['#canvas','#points','#focusLayer','#gesture'].map(s=>stage.querySelector(s));
-     const windows=[...new Set(hud.map(e=>e.closest('.caption')||e)),...canvas];
+     const mobileLayout=win.matchMedia('(max-width:970px)').matches;
+     const visibleHud=hud.filter(node=>win.getComputedStyle(node).display!=='none');
+     const windows=[...new Set(visibleHud.map(e=>e.closest('.caption')||e)),...canvas];
      const natural=windows.map(e=>e.style.pointerEvents);
      const passThrough=hud.every(e=>win.getComputedStyle(e).pointerEvents==='none');
      windows.forEach(e=>e.style.pointerEvents='auto');
      try{
-      const probes=hud.map(node=>{
+      const probes=visibleHud.map(node=>{
        const b=node.getBoundingClientRect(),stack=doc.elementsFromPoint(b.x+b.width/2,b.y+b.height/2);
        const i=stack.indexOf(node);
        return i>=0&&canvas.every(layer=>stack.indexOf(layer)>i);
@@ -80,18 +84,38 @@ async function auditGlobeCaption(browser,base){
        return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.backgroundImage==='none'
         &&style.borderTopWidth==='0px'&&style.outlineWidth==='0px'&&style.boxShadow==='none';
       });
-      return {passThrough,probes,transparent,separate:captionBox.bottom<=mode.top&&mode.bottom<=hint.top,
-       adjacent:hint.bottom<=card.top&&card.top-hint.bottom<=9&&Math.abs(hint.left-card.left)<1,
-       upper:captionBox.top-rect.top<20&&hint.top-rect.top<110&&card.top-rect.top<145,
+      return {passThrough,probes,transparent,hintVisible:hint.height>0,separate:captionBox.bottom<=mode.top&&(mobileLayout||mode.bottom<=hint.top),
+       placement:mobileLayout?Math.abs(card.left-captionBox.left)<1&&Math.abs(rect.bottom-card.bottom-(win.matchMedia('(max-width:570px)').matches?8:12))<=1&&card.top>mode.bottom:hint.bottom<=card.top&&card.top-hint.bottom<=9&&Math.abs(hint.left-card.left)<1&&card.top-rect.top<145,
+       upper:captionBox.top-rect.top<20&&mode.top-rect.top<75&&(mobileLayout||hint.top-rect.top<110),
        aboveDOM:hud.every(e=>z(e.closest('.caption')||e)>Math.max(...['#grade8MapFlag','#graticuleMapLabel','.canal-credit'].map(sel=>z(stage.querySelector(sel))))),
        selectedAbove:z(hud[3])>z(hud[1])};
      }finally{windows.forEach((e,i)=>e.style.pointerEvents=natural[i]);}
     });
-    assert.deepEqual(state,{passThrough:true,probes:[true,true,true,true],transparent:true,separate:true,adjacent:true,upper:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
+    assert.deepEqual(state,{passThrough:true,probes:mobile?[true,true,true]:[true,true,true,true],transparent:true,hintVisible:!mobile,separate:true,placement:true,upper:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
     const reset=globe.locator('#reset');
     await (mobile?reset.tap():reset.click());
     await globe.locator('#selected[hidden]').waitFor({state:'attached'});
     await expectCleanMap();
+    // Actual area/line and actual point in each grade; the mobile bottom card
+    // must not show arbitrary anchor coordinates, but point coordinates remain.
+    const coordinateExamples={6:['Африка','Килиманджаро'],7:['Остров Мадагаскар','Килиманджаро'],
+     8:['Бразилия','Дуйсбург'],9:['Днепр','Минск'],10:['Китай','Порт Сингапур'],
+     11:['Канада','Штаб-квартира ООН']};
+    for(const [index,rawName] of coordinateExamples[grade].entries()){
+     const localizedName=await stageLocator.evaluate((stage,{rawName,lang})=>stage.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(rawName,lang),{rawName,lang});
+     const candidate=globe.locator('#groups button.place').filter({has:globe.locator('strong').filter({hasText:new RegExp('^'+localizedName.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&')+'$')})}).first();
+     for(const group of await candidate.locator('xpath=ancestor::details').all()){
+      if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+     }
+     await (mobile?candidate.tap():candidate.click());
+     await globe.locator('#selected:not([hidden])').waitFor();
+     await globe.locator('#stage[data-flight="done"]').waitFor();
+     const coords=globe.locator('#selectedCoords');
+     assert.equal(await coords.isVisible(),!mobile||index===1,lang+'/'+width+'/'+grade+'/'+rawName+' anchor coordinates');
+     if(!mobile||index===1)assert.match(await coords.textContent(),/°/);
+     await (mobile?reset.tap():reset.click());
+     await expectCleanMap();
+    }
     console.log('GLOBE_CAPTION_STACK_OK',lang,width,offline?'offline':'online',grade);
    }
   }finally{await context.close();}

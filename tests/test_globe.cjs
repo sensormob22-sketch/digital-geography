@@ -6,10 +6,10 @@ const context=vm.createContext({window});
 for(const file of ['objects.js','translations.js','program-nomenclature.js','territorial-profile-data.js','territorial-profiles.js','facts.js','country-facts.js','grade8-data.js','grade8-map.js','belarus-cities.js','belarus-regions.js','belarus-view.js','urban-facts.js','climate-belts.js','power-plant-markers.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
 const program=window.GLOBE_PROGRAM_NOMENCLATURE;
 assert(program&&Array.isArray(program[10])&&Array.isArray(program[11]),'Grade 10-11 programme catalogue must execute and register');
-assert.equal(program[10].length,62,'Grade 10 must register 62 thematic groups');
+assert.equal(program[10].length,64,'Grade 10 must register 64 thematic groups');
 assert.equal(program[11].length,17,'Grade 11 must register 17 thematic groups');
 const programCount=grade=>program[grade].reduce((n,g)=>n+g[1].split(';').filter(Boolean).length,0);
-assert.equal(programCount(10),218,'Grade 10 must register 218 catalogue records');
+assert.equal(programCount(10),229,'Grade 10 must register 229 catalogue records');
 assert.equal(programCount(11),66,'Grade 11 must register 66 catalogue records');
 const territorySuffixes={
  'Гренландия':['Королевство Дания','Каралеўства Данія','Kingdom of Denmark'],
@@ -64,6 +64,11 @@ assert.equal(Object.keys(territorial.data).length,11);
 assert.equal(territorial.data['Новая Каледония'].flags.join(','),'fr,nc');
 
 const grade10Groups=new Map(program[10].map(([label,rows])=>[label.split('|')[0],rows.split(';').filter(Boolean).map(row=>row.split('|')[0])]));
+// Named examples required by the supplied 2025 programme (No. 135).
+assert(grade10Groups.get('География расселения — плотность и урбанизация').includes('Бурунди'));
+assert(grade10Groups.get('География расселения — крупнейшие агломерации по программе').includes('Шанхай'));
+assert(['Бразилия','Индия','Нигерия'].every(n=>grade10Groups.get('Городские проблемы — страны с трущобным характером расселения').includes(n)));
+
 assert.deepEqual(grade10Groups.get('Морской транспорт — ведущие порты по общему грузообороту (2024)'),['Порт Нинбо-Чжоушань','Порт Таншань (Цаофэйдянь)','Порт Шанхай'],'Grade 10 must include three seaports by total cargo throughput');
 const robotGroup='Машиностроение — новые установки промышленных роботов (2025)',robotCode='SRC:IFR:INSTALL:2025';
 assert.deepEqual([...grade10Groups.keys()].filter(name=>name.includes('промышленных роботов')),[robotGroup]);
@@ -77,7 +82,7 @@ const powerCatalogue=Object.fromEntries([6,7,8,9,10,11].map(grade=>{
  for(const rawType of types){const kind=powerMarkers.kindFor({rawType});if(kind)counts[kind]=(counts[kind]||0)+1;}
  return [grade,counts];
 }));
-assert.deepEqual(powerCatalogue,{6:{},7:{},8:{},9:{},10:{hydro:3,nuclear:5},11:{}});
+assert.deepEqual(powerCatalogue,{6:{},7:{},8:{hydro:3,nuclear:3,thermal:3},9:{},10:{hydro:3,nuclear:5},11:{}});
 for(const [rawType,kind,color] of [
  ['Гидроэлектростанция','hydro','#135db7'],['Атомная электростанция','nuclear','#000000'],
  ['Тепловая электростанция','thermal','#bd1e28'],['Геотермальная электростанция','alternative','#14764a'],
@@ -159,7 +164,7 @@ for(const grade of [10,11]){
   }
  }
 }
-assert.equal(auditedProgramme,284);
+assert.equal(auditedProgramme,295);
 const included={10:0,11:0};
 for(const grade of [10,11])for(const [,rows] of program[grade])for(const row of rows.split(';')){
  const [rawName,,,rawType,infoCode,integrationKey]=row.split('|');
@@ -172,7 +177,7 @@ for(const grade of [10,11])for(const [,rows] of program[grade])for(const row of 
   if(metric&&lang==='ru')included[grade]++;
  }
 }
-assert.equal(included[10]+included[11],137,'Map metrics for 137 measured country occurrences');
+assert.equal(included[10]+included[11],149,'Map metrics for 149 measured country occurrences (added gas and pig iron)');
 const thematic=(rawName,infoCode,lang='en',rawType='Государство')=>program.mapMetric({rawName,infoCode,rawType},lang);
 assert.equal(thematic('Бразилия','SRC:FAO:CATTLE:2024'),'238.2m head');
 assert.match(thematic('Бразилия','SRC:FAO:CATTLE:2024','ru'),/^238,2 млн\. гол\.$/);
@@ -380,7 +385,7 @@ for(const grade of [6,7,8,9,10,11])for(const [,rows] of catalog[grade])
   const [name,,,type]=row.split('|');
   mapContext.grade=grade;
   const actual=mapFor({rawName:name,rawType:type});
-  const expected=grade===6||grade===9&&type==='Агломерация'||physicallyTyped.test(type)?'physical':'political';
+  const expected=grade===6||grade===9&&['Агломерация','Район экспедиционных исследований'].includes(type)||physicallyTyped.test(type)?'physical':'political';
   assert.equal(actual,expected,'Wrong globe mode for '+name+' ('+type+')');
   if(actual==='physical')physicalCount++;else politicalCount++;
  }
@@ -515,8 +520,13 @@ const localFile='belarus-tectonics.js';
 vm.runInContext(fs.readFileSync(path.join(root,localFile),'utf8'),tectCtx,{filename:localFile});
 const local=tectCtx.window.GLOBE_BELARUS_TECTONICS;
 const rows9=catalog[9].flatMap(([,rows])=>rows.split(';'));
-assert.equal(rows9.length,72);
-assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,72,'No grade 9 duplicates');
+assert.equal(rows9.length,93);
+const named135g9=Object.fromEntries(catalog[9].map(([label,rows])=>[label.split('|')[0],rows.split(';').map(r=>r.split('|')[0])]));
+assert.deepEqual(Array.from(named135g9['Соседние страны Беларуси']),['Россия','Украина','Польша','Литва','Латвия']);
+assert.equal(named135g9['Административные области Беларуси'].length,6);
+assert.equal(named135g9['Свободные экономические зоны Беларуси'].length,6);
+
+assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,93,'No grade 9 duplicates');
 for(const row of require('./fixtures/grade9-base.json').legacy)assert(rows9.includes(row),'Legacy grade 9 row changed: '+row);
 const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Подлясско-Брестская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
 assert.equal(local.entries.length,9);
@@ -705,8 +715,8 @@ for(const [label,rows] of catalog[8]){
   g8Rows.set(name,{row,group,t,lat:+lat,lon:+lon,rawType:t,rawName:name,name});
  }
 }
-assert.equal(g8Rows.size,161);
-assert.equal(Object.keys(g8.required).length,124);
+assert.equal(g8Rows.size,166);
+assert.equal(Object.keys(g8.required).length,129);
 for(const row of g8.legacy)assert.equal(g8Rows.get(row.split('|')[0])?.row,row,'Legacy Grade 8 record must stay unchanged');
 for(const [name,expected] of Object.entries(g8.required)){
  const actual=g8Rows.get(name);
@@ -715,15 +725,15 @@ for(const [name,expected] of Object.entries(g8.required)){
 }
 const countryRows=[...g8Rows.values()].filter(o=>o.t==='Государство');
 assert.deepEqual(countryRows.map(o=>o.rawName),g8.countries);
-assert.equal(countryRows.length,41);
+assert.equal(countryRows.length,42);
 assert.deepEqual(countryRows.map(o=>o.rawName).sort((a,b)=>a.localeCompare(b,'ru')),g8.countries,'Country sort must use Russian name order');
 assert(countryRows.every(o=>o.group==='Государства'&&mapFor(o)==='political'));
 const {countries:g8Countries,cities:g8Cities}=window.GLOBE_GRADE8_DATA;
-assert.equal(Object.keys(g8Cities).length,52);
+assert.equal(Object.keys(g8Cities).length,56);
 const {economicPopulation:g8Pop,populationReference:g8PopRef}=window.GLOBE_GRADE8_DATA;
 const econ8=[...g8Rows.values()].filter(o=>o.t==='Экономический центр').map(o=>o.name).sort();
 assert.deepEqual(Object.keys(g8Pop).sort(),econ8,'Grade 8 population must cover only all economic centres');
-assert.equal(econ8.length,13);
+assert.equal(econ8.length,16);
 assert.equal(g8PopRef.year,2025);
 assert.match(g8PopRef.source,/^https:\/\/population\.un\.org\/.*F21.*\.xlsx$/);
 assert.equal(g8Pop['Мумбаи'],20203056);
@@ -731,7 +741,7 @@ assert.equal(g8Pop['Александрия'],7266957);
 assert.equal(g8Pop['Торонто'],5494431);
 assert(econ8.every(name=>Number.isSafeInteger(g8Pop[name])&&g8Pop[name]>0));
 
-assert.equal(Object.keys(g8Countries).length,41);
+assert.equal(Object.keys(g8Countries).length,42);
 const sw8=fs.readFileSync(path.resolve(root,'../sw.js'),'utf8');
 for(const [name,state] of Object.entries(g8Countries)){
  assert(g8Rows.has(name)&&g8.flagCodes.includes(state.iso));

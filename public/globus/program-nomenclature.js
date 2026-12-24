@@ -4,6 +4,7 @@
 (function(){
 'use strict';
 const coords={
+'Камбоджа':[11.551976,104.914689],'Таиланд':[13.751945,100.514699],
 'Китай':[39.90,116.40],'Индия':[28.61,77.21],'Россия':[55.75,37.62],'США':[38.90,-77.04],
 'Индонезия':[-6.20,106.82],'Пакистан':[33.69,73.06],'Центральноафриканская Республика':[4.36,18.56],
 'Чад':[12.13,15.05],'Сомали':[2.05,45.34],'Нигер':[13.51,2.11],'Демократическая Республика Конго':[-4.32,15.31],
@@ -88,11 +89,12 @@ group('Международная миграция — страны происх
 country('Венесуэла','SRC:UNHCR:2026'),country('Украина','SRC:UNHCR:2026'),country('Сирия','SRC:UNHCR:2026'),
 country('Афганистан','SRC:UNHCR:2026'),country('Судан','SRC:UNHCR:2026'),country('Южный Судан','SRC:UNHCR:2026')]),
 group('География расселения — плотность и урбанизация','Геаграфія рассялення — шчыльнасць і ўрбанізацыя','Settlement geography — density and urbanisation',[
-country('Бахрейн','SRC:CURRICULUM'),country('Монголия','SRC:CURRICULUM'),country('Катар','SRC:CURRICULUM'),site('Папуа — Новая Гвинея',-6.30,147.00,'Государство','SRC:CURRICULUM')]),
+country('Бахрейн','SRC:CURRICULUM'),country('Монголия','SRC:CURRICULUM'),country('Катар','SRC:CURRICULUM'),country('Бурунди','SRC:CURRICULUM'),site('Папуа — Новая Гвинея',-6.30,147.00,'Государство','SRC:CURRICULUM')]),
 group('География расселения — крупнейшие агломерации по программе','Геаграфія рассялення — найбуйнейшыя агламерацыі паводле праграмы','Settlement geography — curriculum agglomerations',[
 site('Дели',28.61,77.21,'Городская агломерация','SRC:CURRICULUM'),
 site('Токио',35.68,139.69,'Городская агломерация','SRC:URBAN:2025'),
-site('Джакарта',-6.20,106.82,'Городская агломерация','SRC:CURRICULUM')]),
+site('Джакарта',-6.20,106.82,'Городская агломерация','SRC:CURRICULUM'),
+site('Шанхай',31.214776,121.436921,'Городская агломерация','SRC:CURRICULUM')]),
 group('Мегалополисы мира — обязательная номенклатура','Мегалапалісы свету — абавязковая наменклатура','World megalopolises — required nomenclature',[
 site('Трансъевропейский мегалополис',50.20,8.00,'Мегалополис','SRC:CURRICULUM'),
 site('Босваш (Приатлантический)',39.5,-75.5,'Мегалополис','SRC:CURRICULUM'),
@@ -121,7 +123,8 @@ site('Голубой банан',49.5,8.5,'Мегалополис','SRC:URBAN:EX
 site('Дельта реки Янцзы',31.0,121.5,'Мегалополис','SRC:URBAN:EXTRA'),
 site('Дельта Жемчужной реки (Гуандун)',22.7,113.5,'Мегалополис','SRC:URBAN:EXTRA')]),
 group('Городские проблемы — страны с трущобным характером расселения','Гарадскія праблемы — краіны з трущобным характарам рассялення','Urban challenges — countries with extensive informal settlements',[
-country('Чад','SRC:UNHABITAT:SLUM:2022'),country('Демократическая Республика Конго','SRC:UNHABITAT:SLUM:2022'),country('Афганистан','SRC:UNHABITAT:SLUM:2022')]),
+country('Чад','SRC:UNHABITAT:SLUM:2022'),country('Демократическая Республика Конго','SRC:UNHABITAT:SLUM:2022'),country('Афганистан','SRC:UNHABITAT:SLUM:2022'),
+country('Бразилия','SRC:CURRICULUM'),country('Индия','SRC:CURRICULUM'),country('Нигерия','SRC:CURRICULUM')]),
 group('Транснациональные корпорации — примеры крупнейших ТНК','Транснацыянальныя карпарацыі — прыклады найбуйнейшых ТНК','Transnational corporations — major examples',[
 site('Toyota Motor',35.08,137.16,'Транснациональная корпорация','SRC:TNC:CURRICULUM'),
 site('Volkswagen Group',52.42,10.79,'Транснациональная корпорация','SRC:TNC:CURRICULUM'),
@@ -184,6 +187,8 @@ group('Машиностроение — судостроение (2024)','Маш
 country('Китай','SRC:UNCTAD:2024'),country('Южная Корея','SRC:UNCTAD:2024'),country('Япония','SRC:UNCTAD:2024')]),
 group('Машиностроение — производство автомобилей всех видов (2024)','Машынабудаванне — вытворчасць аўтамабіляў усіх відаў (2024)','Engineering — motor vehicle production, all types (2024)',[
 country('Китай','SRC:OICA:2024'),country('США','SRC:OICA:2024'),country('Япония','SRC:OICA:2024')]),
+group('Машиностроение — производство легковых автомобилей (2024)','Машынабудаванне — вытворчасць легкавых аўтамабіляў (2024)','Engineering — passenger car production (2024)',[
+country('Китай','SRC:OICA:CARS:2024'),country('Япония','SRC:OICA:CARS:2024'),country('Индия','SRC:OICA:CARS:2024')]),
 group('Машиностроение — новые установки промышленных роботов (2025)','Машынабудаванне — новыя ўстаноўкі прамысловых робатаў (2025)','Engineering — new industrial robot installations (2025)',[
 country('Китай','SRC:IFR:INSTALL:2025'),country('США','SRC:IFR:INSTALL:2025'),country('Япония','SRC:IFR:INSTALL:2025')]),
 group('Машиностроение — производство станков (2025)','Машынабудаванне — вытворчасць станкоў (2025)','Engineering — machine tool production (2025)',[
@@ -198,6 +203,8 @@ group('Химическая промышленность — доли выпус
 country('Китай','SRC:UNCTAD:FIBRE'),country('Индия','SRC:UNCTAD:FIBRE'),country('США','SRC:UNCTAD:FIBRE')]),
 group('Лёгкая промышленность — ведущие страны по экспорту текстиля без одежды (2024)','Лёгкая прамысловасць — вядучыя краіны паводле экспарту тэкстылю без адзення (2024)','Light industry — leading textile exporters, excluding apparel (2024)',[
 country('Китай','SRC:TEXTILE:2024'),country('Индия','SRC:TEXTILE:2024'),country('Турция','SRC:TEXTILE:2024')]),
+group('Лёгкая промышленность — швейная промышленность (2023)','Лёгкая прамысловасць — швейная прамысловасць (2023)','Light industry — wearing apparel manufacturing (2023)',[
+country('Китай','SRC:UNIDO:APPAREL:2023'),country('Бангладеш','SRC:UNIDO:APPAREL:2023'),country('Турция','SRC:UNIDO:APPAREL:2023')]),
 group('Пищевая промышленность — производство мяса (2024)','Харчовая прамысловасць — вытворчасць мяса (2024)','Food industry — meat production (2024)',[
 country('Китай','SRC:FAO:MEAT:2024'),country('США','SRC:FAO:MEAT:2024'),country('Бразилия','SRC:FAO:MEAT:2024')]),
 group('Пищевая промышленность — производство молока (2024)','Харчовая прамысловасць — вытворчасць малака (2024)','Food industry — milk production (2024)',[
@@ -294,8 +301,86 @@ site('Штаб-квартира ООН — Цели устойчивого ра�
 site('Найроби — Программа ООН по окружающей среде',-1.29,36.82,'Международная организация','SRC:SDG:2030'),
 site('Минск — Национальная стратегия устойчивого развития Беларуси до 2035 года',53.90,27.56,'Международная или национальная стратегия','SRC:SDG:2035')])
 ];
-window.GLOBE_PROGRAM_NOMENCLATURE={10:G10,11:G11};
+// Grade 8 (No. 135, 29 July 2025): reuse identical measured occurrences
+// from Grade 10, not duplicated statistical values. Base regional entries
+// retain their order and stable IDs; subject rows are independent selections.
+const shared8Codes=new Set([
+ 'SRC:FAO:WHEAT:2024','SRC:FAO:MAIZE:2024','SRC:FAO:RICE:2024',
+ 'SRC:FAO:CATTLE:2024','SRC:FAO:PIG:2024','SRC:FAO:SHEEP:2024',
+ 'SRC:EIA:2024','SRC:EI:2024','SRC:IEA:2024','SRC:EMBER:TOTAL:2024',
+ 'SRC:HYDRO:2025','SRC:PRIS:NET:2026',
+ 'SRC:WORLDSTEEL:PIGIRON:2024','SRC:WORLDSTEEL:CRUDE:2024','SRC:BGS:AL:2024','SRC:BGS:CU:2024',
+ 'SRC:OICA:2024','SRC:FAO:POTASH:2024','SRC:FAO:NITROGEN:2024','SRC:FAO:PHOSPHATE:2024','SRC:UNTOUR:2024'
+]);
+const shared8=G10.filter(([,rows])=>rows.split(';').every(r=>shared8Codes.has(r.split('|')[4])));
+const G8=[
+ group('Крупнейшие государства по площади','Найбуйнейшыя дзяржавы паводле плошчы','Largest countries by area',[
+  country('Россия','SRC:CURRICULUM'),country('Канада','SRC:CURRICULUM'),country('Китай','SRC:CURRICULUM')]),
+ group('Крупнейшие государства по численности населения (2024)','Найбуйнейшыя дзяржавы паводле колькасці насельніцтва (2024)','Most populous countries (2024)',[
+  country('Индия','SRC:WB:POP:2024'),country('Китай','SRC:WB:POP:2024'),country('США','SRC:WB:POP:2024')]),
+ ...shared8,
+ group('Добыча железных руд (2025)','Здабыча жалезных руд (2025)','Iron ore mine production (2025)',[
+  country('Австралия','SRC:USGS:IRON:2025'),country('Бразилия','SRC:USGS:IRON:2025'),country('Индия','SRC:USGS:IRON:2025')]),
+ group('Добыча медных руд (2025)','Здабыча медных руд (2025)','Copper mine production (2025)',[
+  country('Чили','SRC:USGS:CUORE:2025'),country('Демократическая Республика Конго','SRC:USGS:CUORE:2025'),site('Перу',-12.0464,-77.0428,'Государство','SRC:USGS:CUORE:2025')]),
+ group('Добыча алюминиевых руд — бокситы (2025)','Здабыча алюмініевых руд — баксіты (2025)','Bauxite mine production (2025)',[
+  site('Гвинея',9.533469,-13.682181,'Государство','SRC:USGS:BAUXITE:2025'),country('Австралия','SRC:USGS:BAUXITE:2025'),country('Китай','SRC:USGS:BAUXITE:2025')]),
+ group('Транспорт — крупнейшие железнодорожные сети (2024)','Транспарт — найбуйнейшыя чыгуначныя сеткі (2024)','Transport — major railway networks (2024)',[
+  country('США','SRC:RAIL:LENGTH:2024'),country('Китай','SRC:RAIL:LENGTH:2024'),country('Россия','SRC:RAIL:LENGTH:2024')]),
+ group('Транспорт — наибольшая густота железнодорожной сети в ЕС (2024)','Транспарт — найбольшая гушчыня чыгуначнай сеткі ў ЕС (2024)','Transport — highest railway network density in the EU (2024)',[
+  country('Чехия','SRC:EUROSTAT:RAILDENS:2024'),country('Бельгия','SRC:EUROSTAT:RAILDENS:2024'),country('Германия','SRC:EUROSTAT:RAILDENS:2024')]),
+ group('Энергетика — крупнейшие угольные ТЭС (примеры, 2023)','Энергетыка — найбуйнейшыя вугальныя ЦЭС (прыклады, 2023)','Energy — major coal-fired power stations (examples, 2023)',[
+  site('ТЭС «Тэан»',36.903319,126.234263,'Тепловая электростанция','SRC:GEM:THERMAL:2023'),
+  site('ТЭС «Токэто»',40.1952329,111.358881,'Тепловая электростанция','SRC:GEM:THERMAL:2023'),
+  site('ТЭС «Танджин»',37.05513,126.5122247,'Тепловая электростанция','SRC:GEM:THERMAL:2023')]),
+ group("Страны с высокой плотностью населения (примеры, 2025)","Краіны з высокай шчыльнасцю насельніцтва (прыклады, 2025)","High-density countries (examples, 2025)",[
+  country("Сингапур","SRC:UN:DENSITY:2025"),country("Бангладеш","SRC:UN:DENSITY:2025"),country("Нидерланды","SRC:UN:DENSITY:2025")]),
+ group("Страны с низкой плотностью населения (примеры, 2025)","Краіны з нізкай шчыльнасцю насельніцтва (прыклады, 2025)","Low-density countries (examples, 2025)",[
+  country("Монголия","SRC:UN:DENSITY:2025"),country("Австралия","SRC:UN:DENSITY:2025"),country("Канада","SRC:UN:DENSITY:2025")]),
+ group("Регионы с высокой плотностью населения (примеры)","Рэгіёны з высокай шчыльнасцю насельніцтва (прыклады)","High-density regions (examples)",[
+  site("Префектура Токио",35.68489,139.47124,"Район плотности населения","SRC:DENSITY:REGION:2020"),
+  site("Бихар",25.90381,86.09944,"Район плотности населения","SRC:DENSITY:REGION:2011"),
+  site("Нью-Джерси",40.13677,-74.38706,"Район плотности населения","SRC:DENSITY:REGION:2020")]),
+ group("Регионы с низкой плотностью населения (примеры)","Рэгіёны з нізкай шчыльнасцю насельніцтва (прыклады)","Low-density regions (examples)",[
+  site("Нунавут",66.00983,-100.12602,"Район плотности населения","SRC:DENSITY:REGION:2021"),
+  site("Северная территория",-21.27076,133.50015,"Район плотности населения","SRC:DENSITY:REGION:2018"),
+  site("Аляска",63.07941,-152.01791,"Район плотности населения","SRC:DENSITY:REGION:2020")]),
+ group("Мировые религии — преобладание христианства (примеры, 2020)","Сусветныя рэлігіі — перавага хрысціянства (прыклады, 2020)","World religions — Christian-majority countries (examples, 2020)",[
+  country("Мексика","SRC:PEW:CHRISTIAN:2020"),country("Бразилия","SRC:PEW:CHRISTIAN:2020"),country("Италия","SRC:PEW:CHRISTIAN:2020")]),
+ group("Мировые религии — преобладание ислама (примеры, 2020)","Сусветныя рэлігіі — перавага ісламу (прыклады, 2020)","World religions — Muslim-majority countries (examples, 2020)",[
+  country("Иран","SRC:PEW:MUSLIM:2020"),country("Пакистан","SRC:PEW:MUSLIM:2020"),country("Бангладеш","SRC:PEW:MUSLIM:2020")]),
+ group("Мировые религии — преобладание буддизма (примеры, 2020)","Сусветныя рэлігіі — перавага будызму (прыклады, 2020)","World religions — Buddhist-majority countries (examples, 2020)",[
+  country("Камбоджа","SRC:PEW:BUDDHIST:2020"),country("Таиланд","SRC:PEW:BUDDHIST:2020"),country("Монголия","SRC:PEW:BUDDHIST:2020")]),
+ group("Промышленные центры мира (примеры)","Прамысловыя цэнтры свету (прыклады)","World industrial centres (examples)",[
+  site("Детройт",42.333558,-83.051334,"Промышленный центр","SRC:INDUSTRIAL:CITY"),
+  site("Дуйсбург",51.429973,6.750017,"Промышленный центр","SRC:INDUSTRIAL:CITY"),
+  site("Шанхай",31.218398,121.434559,"Промышленный центр","SRC:INDUSTRIAL:CITY")]),
+ group("Объекты Всемирного наследия ЮНЕСКО (примеры)","Аб’екты Сусветнай спадчыны ЮНЕСКА (прыклады)","UNESCO World Heritage sites (examples)",[
+  site("Мирский замок",53.451083,26.472722,"Объект Всемирного наследия ЮНЕСКО","SRC:UNESCO:HERITAGE"),
+  site("Тадж-Махал",27.174170,78.042220,"Объект Всемирного наследия ЮНЕСКО","SRC:UNESCO:HERITAGE"),
+  site("Ангкор",13.438889,103.867778,"Объект Всемирного наследия ЮНЕСКО","SRC:UNESCO:HERITAGE"),
+  site("Мачу-Пикчу",-13.184934,-72.533443,"Объект Всемирного наследия ЮНЕСКО","SRC:UNESCO:HERITAGE"),
+  site("Йеллоустонский национальный парк",44.460560,-110.827780,"Объект Всемирного наследия ЮНЕСКО","SRC:UNESCO:HERITAGE"),
+  site("Серенгети",-2.691000,34.810000,"Объект Всемирного наследия ЮНЕСКО","SRC:UNESCO:HERITAGE"),
+  site("Большой Барьерный риф",-18.286111,147.700000,"Объект Всемирного наследия ЮНЕСКО","SRC:UNESCO:HERITAGE")])
+];
+window.GLOBE_PROGRAM_NOMENCLATURE={8:[...(window.GLOBE_CATALOG?.[8]||[]),...G8],10:G10,11:G11};
 const names={
+"Аляска":["Аляска","Alaska"],"Бихар":["Біхар","Bihar"],"Северная территория":["Паўночная тэрыторыя","Northern Territory"],"Нью-Джерси":["Нью-Джэрсі","New Jersey"],"Префектура Токио":["Прэфектура Токіа","Tokyo Metropolis"],"Нунавут":["Нунавут","Nunavut"],
+
+"Детройт":["Дэтройт","Detroit"],"Дуйсбург":["Дуйсбург","Duisburg"],
+"Мирский замок":["Мірскі замак", "Mir Castle Complex"],
+"Тадж-Махал":["Тадж-Махал", "Taj Mahal"],
+"Ангкор":["Ангкор", "Angkor"],
+"Мачу-Пикчу":["Мачу-Пікчу", "Machu Picchu"],
+"Йеллоустонский национальный парк":["Елаўстонскі нацыянальны парк", "Yellowstone National Park"],
+"Серенгети":["Сэрэнгэці", "Serengeti National Park"],
+"Большой Барьерный риф":["Вялікі Бар’ерны рыф", "Great Barrier Reef"],
+'Камбоджа':['Камбоджа','Cambodia'],'Таиланд':['Тайланд','Thailand'],
+'ТЭС «Тэан»':['ЦЭС «Тэан»','Taean power station'],
+'ТЭС «Токэто»':['ЦЭС «Такэта»','Togtoh power station'],
+'ТЭС «Танджин»':['ЦЭС «Танджын»','Dangjin power station'],
+'Гвинея':['Гвінея','Guinea'],
 'Китай':['Кітай','China'],'Индия':['Індыя','India'],'Россия':['Расія','Russia'],'США':['ЗША','United States'],
 'Индонезия':['Інданезія','Indonesia'],'Пакистан':['Пакістан','Pakistan'],'Центральноафриканская Республика':['Цэнтральнаафрыканская Рэспубліка','Central African Republic'],
 'Чад':['Чад','Chad'],'Сомали':['Самалі','Somalia'],'Нигер':['Нігер','Niger'],'Демократическая Республика Конго':['Дэмакратычная Рэспубліка Конга','Democratic Republic of the Congo'],
@@ -377,6 +462,10 @@ const names={
 'Найроби — Программа ООН по окружающей среде':['Найробі — Праграма ААН па навакольным асяроддзі','Nairobi — UN Environment Programme'],
 'Минск — Национальная стратегия устойчивого развития Беларуси до 2035 года':['Мінск — Нацыянальная стратэгія ўстойлівага развіцця Беларусі да 2035 года','Minsk — Belarus National Sustainable Development Strategy to 2035'],};
 const types={
+"Район плотности населения":["Раён шчыльнасці насельніцтва","Population-density region"],
+
+'Объект Всемирного наследия ЮНЕСКО':['Аб’ект Сусветнай спадчыны ЮНЕСКА','UNESCO World Heritage site'],
+'Тепловая электростанция':['Цеплавая электрастанцыя','Thermal power station'],
 'Международная или национальная стратегия':['Міжнародная або нацыянальная стратэгія','International or national strategy'],
 'Государство':['Дзяржава','Country'],'Зависимая территория':['Залежная тэрыторыя','Dependent territory'],
 'Самопровозглашённое государственное образование':['Самаабвешчанае дзяржаўнае ўтварэнне','Self-proclaimed state entity'],
@@ -397,6 +486,17 @@ const types={
 'Региональный конфликт':['Рэгіянальны канфлікт','Regional conflict']
 };
 const detail={
+"SRC:INDUSTRIAL:CITY":["Источник","Крыніца","Source"],
+"SRC:DENSITY:REGION:2011":["Источник","Крыніца","Source"],
+"SRC:DENSITY:REGION:2018":["Источник","Крыніца","Source"],
+"SRC:DENSITY:REGION:2020":["Источник","Крыніца","Source"],
+"SRC:DENSITY:REGION:2021":["Источник","Крыніца","Source"],
+"SRC:UN:DENSITY:2025":['Источник','Крыніца','Source'],
+"SRC:PEW:CHRISTIAN:2020":['Источник','Крыніца','Source'],
+"SRC:PEW:MUSLIM:2020":['Источник','Крыніца','Source'],
+"SRC:PEW:BUDDHIST:2020":['Источник','Крыніца','Source'],
+"SRC:UNESCO:HERITAGE":['Источник','Крыніца','Source'],
+
 'SRC:UNHABITAT:SLUM:2022':['Источник','Крыніца','Source'],
 'SRC:WB:POP:GROWTH:2024':['Источник: Всемирный банк (WDI), годовые темпы общего изменения численности, включая миграцию','Крыніца: Сусветны банк (WDI), гадавыя тэмпы агульнай змены колькасці, уключаючы міграцыю','Source: World Bank (WDI), annual population growth including migration'],
 'SRC:WB:HUNGER:2024':['Источник: Всемирный банк, годовой ряд WDI на данных ФАО','Крыніца: Сусветны банк, гадавы шэраг WDI на даных ФАО','Source: World Bank, WDI annual series based on FAO data'],
@@ -423,6 +523,8 @@ const detail={
 'SRC:UNCTAD:2024':["Источник: ЮНКТАД, Review of Maritime Transport 2025, данные за 2024 год",'Крыніца: UNCTAD Review of Maritime Transport 2025, даныя за 2024 год','Source: UNCTAD Review of Maritime Transport 2025, 2024 data'],
 'SRC:UNCTAD:FIBRE':['Источник: ЮНКТАД, Trends in natural and man-made fibres trade, таблица A.2, объём производства сырого химического волокна, 2019–2023','Крыніца: ЮНКТАД, табліца A.2, аб’ём вытворчасці сырога хімічнага валакна, 2019–2023','Source: UNCTAD, Table A.2, raw man-made fibre production volume, 2019–2023'],
 
+'SRC:OICA:CARS:2024':['Источник','Крыніца','Source'],
+'SRC:UNIDO:APPAREL:2023':['Источник','Крыніца','Source'],
 'SRC:OICA:2024':["Источник: OICA, выпуск автотранспортных средств всех видов за 2024 год",'Крыніца: OICA, вытворчасць аўтамабіляў усіх відаў за 2024 год','Source: OICA, motor vehicle production, all types, 2024'],
 'SRC:VDW:2025':["Источник: VDW, Machine Tool Production 2025, предварительные данные",'Крыніца: VDW, Machine Tool Production 2025; папярэднія даныя','Source: VDW, Machine Tool Production 2025; preliminary data'],
 'SRC:TFI:2024':["Источник: The Fertilizer Institute, производство фосфатных удобрений за 2024 год",'Крыніца: The Fertilizer Institute, вытворчасць фасфатных угнаенняў, 2024 год','Source: The Fertilizer Institute, phosphate fertilizer production, 2024'],
@@ -488,6 +590,27 @@ const unctad='https://unctadstat.unctad.org/datacentre/dataviewer/US.ShipBuildin
 const refugees='https://www.unhcr.org/sites/default/files/docs/default/2026-11/mid-year-trends-report-2026.pdf#page=14';
 const pris='https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/IAEA_World_Nuclear_Reactors/FeatureServer/0';
 const measurements={
+"SRC:DENSITY:REGION:2011":{"Бихар":[1106,"density","https://censusindia.gov.in/nada/index.php/catalog/299/download/846/DH_2011_1028_PART_B_DCHB_PATNA.pdf#page=26"]},
+"SRC:DENSITY:REGION:2018":{"Северная территория":[0.2,"density","https://www.abs.gov.au/ausstats/abs%40.nsf/Previousproducts/3218.0Main%20Features602017-18?issue=2017-18&num=&opendocument=&prodno=3218.0&tabname=Summary&view="]},
+"SRC:DENSITY:REGION:2020":{"Аляска":[0.5,"density","https://www.census.gov/quickfacts/fact/table/AK/POP060220"],"Нью-Джерси":[487.6,"density","https://www.census.gov/quickfacts/fact/table/NJ/POP060220"],"Префектура Токио":[6402.6,"density","https://www.stat.go.jp/english/data/handbook/pdf/2024half_1.pdf#page=35"]},
+"SRC:DENSITY:REGION:2021":{"Нунавут":[0.02,"density","https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?geocode=A000262&pid=9810000401&request_locale=en"]},
+
+ "SRC:UN:DENSITY:2025":{"Сингапур": [8595.5, "density", "https://data.un.org/legacy/en/iso/sg.html"], "Бангладеш": [1349.7, "density", "https://data.un.org/legacy/en/iso/bd.html"], "Нидерланды": [544.9, "density", "https://data.un.org/legacy/en/iso/nl.html"], "Монголия": [2.3, "density", "https://data.un.org/legacy/en/iso/mn.html"], "Австралия": [3.5, "density", "https://data.un.org/legacy/en/iso/au.html"], "Канада": [4.4, "density", "https://data.un.org/legacy/en/iso/ca.html"]},
+ "SRC:PEW:CHRISTIAN:2020":{"Мексика": [89.2, "christian", "https://www.pewresearch.org/future-of-world-religions/country/mexico/"], "Бразилия": [80.7, "christian", "https://www.pewresearch.org/future-of-world-religions/country/brazil/"], "Италия": [80.5, "christian", "https://www.pewresearch.org/future-of-world-religions/country/italy/"]},
+ "SRC:PEW:MUSLIM:2020":{"Иран": [99.8, "muslim", "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_report.pdf#page=57"], "Пакистан": [96.5, "muslim", "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_report.pdf#page=57"], "Бангладеш": [91.1, "muslim", "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_report.pdf#page=57"]},
+ "SRC:PEW:BUDDHIST:2020":{"Камбоджа": [97, "buddhist", "https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/"], "Таиланд": [94, "buddhist", "https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/"], "Монголия": [51, "buddhist", "https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/"]},
+
+ 'SRC:RAIL:LENGTH:2024':{'США':[225,'railLength','https://railroads.dot.gov/rail-network-development/freight-rail-overview'],'Китай':[162,'railLength','https://english.www.gov.cn/archive/statistics/202506/06/content_WS6842d8f6c6d0868f4e8f31d9.html'],'Россия':[87,'railLength','https://rosstat.gov.ru/storage/mediabank/Ejegodnik_2025.pdf#page=439']},
+ 'SRC:EUROSTAT:RAILDENS:2024':{'Чехия':[123.2,'railDensity','https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260309-1'],'Бельгия':[118.7,'railDensity','https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260309-1'],'Германия':[110,'railDensity','https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260309-1']},
+ 'SRC:GEM:THERMAL:2023':{'ТЭС «Тэан»':[6446,'installed','https://www.gem.wiki/Top_ten_largest_coal_plants_in_the_world'],'ТЭС «Токэто»':[6120,'installed','https://www.gem.wiki/Top_ten_largest_coal_plants_in_the_world'],'ТЭС «Танджин»':[6040,'installed','https://www.gem.wiki/Top_ten_largest_coal_plants_in_the_world']},
+
+ 'SRC:USGS:BAUXITE:2025':{'Гвинея':[150,'bauxite','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-bauxite-alumina.pdf#page=2'],'Австралия':[97,'bauxite','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-bauxite-alumina.pdf#page=2'],'Китай':[87,'bauxite','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-bauxite-alumina.pdf#page=2']},
+ 'SRC:EI:2024':{'США':[1033,'gas','https://www.energyinst.org/__data/assets/pdf_file/0007/1658077/Statistical-Review-of-World-Energy.pdf#page=39'],'Россия':[629.9,'gas','https://www.energyinst.org/__data/assets/pdf_file/0007/1658077/Statistical-Review-of-World-Energy.pdf#page=39'],'Иран':[262.9,'gas','https://www.energyinst.org/__data/assets/pdf_file/0007/1658077/Statistical-Review-of-World-Energy.pdf#page=39']},
+ 'SRC:WORLDSTEEL:PIGIRON:2024':{'Китай':[851.7,'harvest','https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2026.pdf#page=10'],'Индия':[90,'harvest','https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2026.pdf#page=10'],'Япония':[61,'harvest','https://worldsteel.org/wp-content/uploads/World-Steel-in-Figures-2026.pdf#page=10']},
+
+ 'SRC:USGS:IRON:2025':{'Австралия':[980,'ore','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026_ver.1.2.pdf#page=113'],'Бразилия':[420,'ore','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026_ver.1.2.pdf#page=113'],'Индия':[310,'ore','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026_ver.1.2.pdf#page=113']},
+ 'SRC:USGS:CUORE:2025':{'Чили':[5.3,'copperContent','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026_ver.1.2.pdf#page=77'],'Демократическая Республика Конго':[3.2,'copperContent','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026_ver.1.2.pdf#page=77'],'Перу':[2.7,'copperContent','https://pubs.usgs.gov/periodicals/mcs2026/mcs2026_ver.1.2.pdf#page=77']},
+
  'SRC:EIA:2024':{'США':[13.2,'crude',crudeProduction],'Россия':[9.9,'crude',crudeProduction],'Саудовская Аравия':[9.2,'crude',crudeProduction]},
  'SRC:UNHABITAT:SLUM:2022':{'Чад':[82,'slums',slumPopulation],'Демократическая Республика Конго':[67.9,'slums',slumPopulation],'Афганистан':[71.59,'slums',slumPopulation]},
  'SRC:WPP:2024':{'Ватикан':[49.65,'age60',agePopulation],'Япония':[35.91,'age60',agePopulation]},
@@ -514,6 +637,8 @@ const measurements={
 
  'SRC:IRENA:2024':{'США':[18535,'energyGWh',irena],'Индонезия':[16763,'energyGWh',irena],'Турция':[11140,'energyGWh',irena]},
  'SRC:UNCTAD:FIBRE':{'Китай':[73,'fibre','https://unctad.org/system/files/official-document/ditccom2025d2_en.pdf#page=57'],'Индия':[7,'fibre','https://unctad.org/system/files/official-document/ditccom2025d2_en.pdf#page=57'],'США':[3,'fibre','https://unctad.org/system/files/official-document/ditccom2025d2_en.pdf#page=57']},
+ 'SRC:OICA:CARS:2024':{'Китай':[27.476886,'passengerCars','https://oica.net/production-statistics/'],'Япония':[7.139188,'passengerCars','https://oica.net/production-statistics/'],'Индия':[4.991413,'passengerCars','https://oica.net/production-statistics/']},
+ 'SRC:UNIDO:APPAREL:2023':{'Китай':[42.0,'apparelShare','https://stat.unido.org/portal/storage/file/publications/yb/2025/UNIDO_IndustrialStatistics_Yearbook_2025.pdf#page=73'],'Бангладеш':[13.9,'apparelShare','https://stat.unido.org/portal/storage/file/publications/yb/2025/UNIDO_IndustrialStatistics_Yearbook_2025.pdf#page=73'],'Турция':[5.6,'apparelShare','https://stat.unido.org/portal/storage/file/publications/yb/2025/UNIDO_IndustrialStatistics_Yearbook_2025.pdf#page=73']},
  'SRC:OICA:2024':{'Китай':[31.281592,'vehicles',oica],'США':[10.562188,'vehicles',oica],'Япония':[8.234681,'vehicles',oica]},
  'SRC:WTO:EXPORT:2024':{'США':[1122,'serviceExport',wto],'Великобритания':[645,'serviceExport',wto],'Ирландия':[519,'serviceExport',wto]},
  'SRC:WTO:IMPORT:2024':{'США':[815,'serviceImport',wto],'Китай':[608,'serviceImport',wto],'Германия':[550,'serviceImport',wto]},
@@ -571,7 +696,27 @@ for(const [family,variants] of Object.entries({EMBER:['TOTAL','SOLAR','WIND'],BG
  for(const variant of variants)detail['SRC:'+family+':'+variant+':2024']=detail['SRC:'+family+':2024'];
 }
 detail['SRC:WORLDSTEEL:PIGIRON:2024']=detail['SRC:WORLDSTEEL:2024'];
+detail['SRC:USGS:IRON:2025']=['Добыча товарной железной руды','Здабыча таварнай жалезнай руды','Usable iron ore production'];
+detail['SRC:USGS:CUORE:2025']=['Добыча меди в пересчёте на содержание металла','Здабыча медзі ў пераліку на ўтрыманне металу','Copper mine production, metal content'];
+detail['SRC:USGS:BAUXITE:2025']=['Добыча бокситов','Здабыча баксітаў','Bauxite mine production'];
+detail['SRC:RAIL:LENGTH:2024']=['Протяжённость железнодорожных линий','Працягласць чыгуначных ліній','Railway route length'];
+detail['SRC:EUROSTAT:RAILDENS:2024']=['Густота железнодорожной сети','Гушчыня чыгуначнай сеткі','Railway network density'];
+detail['SRC:GEM:THERMAL:2023']=['Мощность угольной электростанции','Магутнасць вугальнай электрастанцыі','Coal-fired power station capacity'];
 const units={
+ "density":[["Плотность населения", "чел./км²"], ["Шчыльнасць насельніцтва", "чал./км²"], ["Population density", "people/km²"]],
+ "christian":[["Доля христиан", "%"], ["Доля хрысціян", "%"], ["Christian population share", "%"]],
+ "muslim":[["Доля мусульман", "%"], ["Доля мусульман", "%"], ["Muslim population share", "%"]],
+ "buddhist":[["Доля буддистов", "%"], ["Доля будыстаў", "%"], ["Buddhist population share", "%"]],
+
+ railLength:[['Протяжённость сети','тыс. км'],['Працягласць сеткі','тыс. км'],['Railway route length','thousand km']],
+ railDensity:[['Густота железнодорожных линий','км/1000 км²'],['Гушчыня чыгуначных ліній','км/1000 км²'],['Railway line density','km/1,000 km²']],
+
+ gas:[['Добыча природного газа','млрд м³'],['Здабыча прыроднага газу','млрд м³'],['Natural gas production','billion m³']],
+ bauxite:[['Добыча бокситов (сухая масса)','млн т'],['Здабыча баксітаў (сухая маса)','млн т'],['Bauxite mine production (dry weight)','million tonnes']],
+
+ ore:[['Добыча товарной железной руды','млн т'],['Здабыча таварнай жалезнай руды','млн т'],['Usable iron ore production','million tonnes']],
+ copperContent:[['Добыча меди (содержание металла)','млн т'],['Здабыча медзі (утрыманне металу)','млн т'],['Copper mine production (metal content)','million tonnes']],
+
  migrantStock:[['Международные мигранты на середину года','чел.'],['Міжнародныя мігранты на сярэдзіну года','чал.'],['International migrant stock at mid-year','people']],
  netMW:[['Суммарная нетто-мощность подключённых блоков','МВт'],['Сумарная нета-магутнасць падлучаных блокаў','МВт'],['Combined net capacity of grid-connected units','MW']],
  hydroMW:[['Установленная мощность','МВт'],['Усталяваная магутнасць','МВт'],['Installed capacity','MW']],
@@ -590,6 +735,8 @@ const units={
 
  energyGWh:[['Валовая выработка','ГВт·ч'],['Валавая выпрацоўка','ГВт·г'],['Gross electricity generation','GWh']],
  fibre:[['Доля в мировом выпуске','%'],['Доля ў сусветным выпуску','%'],['Share of world production','%']],
+ passengerCars:[['Произведено легковых автомобилей','млн ед.'],['Выраблена легкавых аўтамабіляў','млн адз.'],['Passenger cars produced','million units']],
+ apparelShare:[['Доля мировой добавленной стоимости швейной промышленности','%'],['Доля сусветнага дабаўленага кошту швейнай прамысловасці','%'],['Share of world wearing apparel value added','%']],
  vehicles:[['Произведено автотранспортных средств','млн ед.'],['Выраблена аўтатранспартных сродкаў','млн адз.'],['Motor vehicles produced','million units']],
  serviceExport:[['Экспорт коммерческих услуг','млрд долл. США'],['Экспарт камерцыйных паслуг','млрд дол. ЗША'],['Commercial services exports','billion USD']],
  serviceImport:[['Импорт коммерческих услуг','млрд долл. США'],['Імпарт камерцыйных паслуг','млрд дол. ЗША'],['Commercial services imports','billion USD']],
@@ -764,6 +911,8 @@ const ecoFacts={
   "https://www.unccd.int/resources/unccd-library/un-expert-warns-land-degradation-risks-central-asia"
  ]
 };
+const industrialCityFacts={"Детройт": ["Автомобилестроение.", "Аўтамабілебудаванне.", "Automotive manufacturing.", "https://detroitmi.gov/departments/detroit-history"], "Дуйсбург": ["Чёрная металлургия: производство стали.", "Чорная металургія: вытворчасць сталі.", "Iron and steel industry.", "https://www.duisburg.de/microsites/wirtschaft/projekte-themen/Stahlstandort-Europa"], "Шанхай": ["Интегральные схемы, машиностроение и биомедицина.", "Інтэгральныя схемы, машынабудаванне і біямедыцына.", "Integrated circuits, machinery and biomedicine.", "https://english.shanghai.gov.cn/en-KeyIndustries/"]};
+const heritageFacts={"Мирский замок": ["Беларусь. Наследие: культурное. Год включения в список: 2000.", "Беларусь. Спадчына: культурная. Год уключэння ў спіс: 2000.", "Belarus. Cultural heritage. Inscribed: 2000.", "https://whc.unesco.org/en/list/625/maps/"], "Тадж-Махал": ["Индия. Наследие: культурное. Год включения в список: 1983.", "Індыя. Спадчына: культурная. Год уключэння ў спіс: 1983.", "India. Cultural heritage. Inscribed: 1983.", "https://whc.unesco.org/en/list/252/maps/"], "Ангкор": ["Камбоджа. Наследие: культурное. Год включения в список: 1992.", "Камбоджа. Спадчына: культурная. Год уключэння ў спіс: 1992.", "Cambodia. Cultural heritage. Inscribed: 1992.", "https://whc.unesco.org/en/list/668/maps/"], "Мачу-Пикчу": ["Перу. Наследие: смешанное. Год включения в список: 1983.", "Перу. Спадчына: змешаная. Год уключэння ў спіс: 1983.", "Peru. Mixed heritage. Inscribed: 1983.", "https://whc.unesco.org/en/list/274/maps/"], "Йеллоустонский национальный парк": ["США. Наследие: природное. Год включения в список: 1978.", "ЗША. Спадчына: прыродная. Год уключэння ў спіс: 1978.", "United States. Natural heritage. Inscribed: 1978.", "https://whc.unesco.org/en/list/28/maps/"], "Серенгети": ["Танзания. Наследие: природное. Год включения в список: 1981.", "Танзанія. Спадчына: прыродная. Год уключэння ў спіс: 1981.", "Tanzania. Natural heritage. Inscribed: 1981.", "https://whc.unesco.org/en/list/156/maps/"], "Большой Барьерный риф": ["Австралия. Наследие: природное. Год включения в список: 1981.", "Аўстралія. Спадчына: прыродная. Год уключэння ў спіс: 1981.", "Australia. Natural heritage. Inscribed: 1981.", "https://whc.unesco.org/en/list/154/maps/"]};
 const contextFacts={
  'Украина — Россия':[
   'Оценка численности международных мигрантов из Украины, проживавших в России на середину 2024 года. Это не число переездов за год.',
@@ -824,7 +973,7 @@ const locales={ru:['ru-RU'],be:['be-BY','ru-RU'],en:['en-GB']};
 Object.defineProperty(window.GLOBE_PROGRAM_NOMENCLATURE,'card',{value:function(name,code,lang){
  const i=lang==='be'?1:lang==='en'?2:0, entry=measurements[code]?.[name];
  const result={info:detail[code]?.[i]||''};
- const context=code.startsWith('ECO:')?ecoFacts[name]:contextFacts[name];
+ const context=code==='SRC:INDUSTRIAL:CITY'?industrialCityFacts[name]:code==='SRC:UNESCO:HERITAGE'?heritageFacts[name]:code.startsWith('ECO:')?ecoFacts[name]:contextFacts[name];
  if(context)Object.assign(result,{description:context[i],url:context[3]});
  if(code==='SRC:PRIS:NET:2026'){
   if(name==='АЭС «Касивадзаки-Карива»')result.description=[

@@ -31,6 +31,7 @@ function setData(data){
  return regions.length;
 }
 function languageIndex(lang){return lang==='be'?1:lang==='en'?2:0}
+function keyForName(name){return Object.keys(translations).find(key=>translations[key][0]===name)||null;}
 function title(key,lang){return translations[key]?.[languageIndex(lang)]||key}
 function draw(ctx,project,zoom,mode,lang,chosenRegion){
  const region=regions.find(r=>r.key===chosenRegion);
@@ -55,5 +56,5 @@ function draw(ctx,project,zoom,mode,lang,chosenRegion){
 }
 
 function legend(lang,key){return Object.hasOwn(palette,key)?[{key,color:palette[key],label:title(key,lang)}]:[];}
-window.GLOBE_BELARUS_REGIONS={setData,draw,legend,palette,title,countryLabels,get count(){return regions.length}};
+window.GLOBE_BELARUS_REGIONS={setData,draw,legend,palette,title,keyForName,countryLabels,get count(){return regions.length}};
 })();

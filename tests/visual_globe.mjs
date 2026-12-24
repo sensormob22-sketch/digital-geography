@@ -105,7 +105,7 @@ try{
  await open('/globus/index.html?grade=7&lang=ru');
  await page.locator('#stage[data-natural-zones-status="ready"]').waitFor();
  assert.equal(await page.locator('#groups > details[data-id]').count(),9);
- assert.equal(await page.locator('#groups button.place[data-obj]:not([data-obj^="natural-zone-"])').count(),168);
+ assert.equal(await page.locator('#groups button.place[data-obj]:not([data-obj^="natural-zone-"])').count(),178);
  assert.equal(await page.locator('#groups button.place[data-obj^="natural-zone-"]').count(),11);
  assert.equal(await page.locator('#mapMode').textContent(),'Физический глобус');
  async function expectGrade7TectonicsOff(){
@@ -159,9 +159,9 @@ try{
  assert.equal(await climatePanel.locator('button[data-climate-belt]').count(),13,'All belt choices remain available with the overlay off');
  await open('/globus/index.html?grade=8&lang=ru');
  assert.equal(await page.locator('#climateBeltsToggle').count(),0,'Grade 8 must not mount the climate control');
- assert.equal(await page.locator('#groups button.place').count(),161);
+ assert.equal(await page.locator('#groups button.place').count(),284);
  await page.locator('#grade8Filter').selectOption('country');
- assert.equal(await page.locator('#groups button.place').count(),41);
+ assert.equal(await page.locator('#groups button.place').count(),135);
  await choose('Аргентина');
  await page.locator('#factExtra [data-g8-linked="Буэнос-Айрес"]').waitFor({timeout:15000});
  assert.equal(await page.locator('#stage').getAttribute('data-grade8-labels'),'[]');
@@ -382,8 +382,8 @@ try{
 // Grade 10: BosWash is a required megalopolis in the settlement section.
  // It must not be looked up in Grade 11 (geoecology and global problems).
  await open('/globus/index.html?grade=10&lang=ru&theme=dark');
- assert.equal(await page.locator('#groups button.place').count(),218,'Grade 10 must expose all 218 catalogue records');
- assert.equal(await page.locator('#groups details').count(),62,'Grade 10 must expose 62 thematic groups');
+ assert.equal(await page.locator('#groups button.place').count(),229,'Grade 10 must expose all 229 catalogue records');
+ assert.equal(await page.locator('#groups details').count(),64,'Grade 10 must expose 64 thematic groups');
  await choose('Босваш (Приатлантический)');
  assert.match(await page.locator('#mapMode').innerText(),/Политический/);
  pix=await pixelSummary();
@@ -466,7 +466,7 @@ try{
   const metrics=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
    stage:document.getElementById('stage').getBoundingClientRect().width,groups:document.querySelectorAll('#groups button.place').length}));
   assert(metrics.scroll<=metrics.width+1,'Grade '+grade+' mobile page must not overflow horizontally: '+JSON.stringify(metrics));
-  assert.equal(metrics.groups,grade===10?218:66,'Grade '+grade+' mobile catalogue count');
+  assert.equal(metrics.groups,grade===10?229:66,'Grade '+grade+' mobile catalogue count');
   await choose(grade===10?'Босваш (Приатлантический)':'Аральское море');
   const shot=path.join(dir,'grade'+grade+'_mobile_ru.jpg');
   await page.screenshot({path:shot,type:'jpeg',quality:72,fullPage:true});
@@ -508,7 +508,7 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
- assert.equal(await page.locator('#groups button.place').count(),77,'Grade 9 must retain 71 base objects, add the Podlasie–Brest Depression, and show five provinces');
+ assert.equal(await page.locator('#groups button.place').count(),98,'Grade 9 must retain 72 base objects, add 21 curriculum records, and show five provinces');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  assert.equal(await page.locator('#legendPanel input[type=checkbox]').count(),0);
  assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-relief'),'true');

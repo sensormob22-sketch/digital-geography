@@ -7,7 +7,7 @@ const cases=[
  ['Алжир','dz','012'],['Новая Зеландия','nz','554','Веллингтон'],
  ['Мумбаи','in','356'],['Лиссабон','pt','620'],['Сидней','au','036'],['Мельбурн','au','036'],
  ['Александрия','eg','818'],['Кейптаун','za','710'],['Рио-де-Жанейро','br','076'],
- ['Торонто','ca','124'],['Сан-Франциско','us','840'],
+ ['Торонто','ca','124'],['Сан-Франциско','us','840'],['Турин','it','380'],['Генуя','it','380'],['Милан','it','380'],
 ];
 // Independent expectation for every explicitly catalogued capital, not a
 // re-use of the country link lookup that drives production markers.
@@ -22,7 +22,7 @@ const capitals=[
  ['Оттава','ca','124'],['Мехико','mx','484'],['Вашингтон','us','840'],
  ['Буэнос-Айрес','ar','032'],['Бразилиа','br','076'],['Богота','co','170'],['Лима','pe','604'],
  ['Сантьяго','cl','152'],['Канберра','au','036'],['Каир','eg','818'],['Веллингтон','nz','554'],
- ['Претория','za','710'],
+ ['Претория','za','710'],['Москва','ru','643'],
 ];
 const minsk=[['Минск','by','112']];
 async function audit(context,base,mobile,offline,lang,grade,expected){
@@ -41,7 +41,11 @@ async function audit(context,base,mobile,offline,lang,grade,expected){
   const raw=window.GLOBE_CATALOG, program=window.GLOBE_PROGRAM_NOMENCLATURE;
   const groups=program[grade]||raw[grade];
   const objects=groups.flatMap(([,items])=>items.split(';').map(item=>item.split('|')));
-  return {capitalGrades:[6,7,8,9,10,11].filter(key=>(program[key]||raw[key]||[]).some(([,list])=>list.split(';').some(line=>line.split('|')[3]==='Столица'))),
+  const occurrences=groups.flatMap(([group,items],i)=>items.split(';').map((item,j)=>{
+   const [name,,,type]=item.split('|');
+   return {name,type,group:group.split('|')[0],id:i+'-'+j};
+  }));
+  return {occurrences,capitalGrades:[6,7,8,9,10,11].filter(key=>(program[key]||raw[key]||[]).some(([,list])=>list.split(';').some(line=>line.split('|')[3]==='Столица'))),
    capitals:objects.filter(o=>o[3]==='Столица').map(o=>o[0]).sort(),
    labels:Object.fromEntries(objects.map(o=>[o[0],window.GLOBE_TRANSLATIONS.name(o[0],lang)]))};
  },[grade,lang]);
@@ -69,7 +73,16 @@ async function audit(context,base,mobile,offline,lang,grade,expected){
  assert(!await flag.isVisible());
  const hit=el=>mobile?el.tap():el.click();
  async function select(name){
-  const button=page.locator('.place').filter({has:page.getByText(catalogue.labels[name],{exact:true})});
+  // The same country can deliberately appear in several curriculum themes.
+  // Country-profile cases target the sovereign-state list; capital and
+  // economic-centre cases target their specific object type, not a thematic duplicate.
+  const countryCase=cases.slice(0,5).some(([country])=>country===name);
+  const candidates=catalogue.occurrences.filter(o=>o.name===name&&
+   (countryCase?o.group==='Государства'&&o.type==='Государство':
+    o.type==='Столица'||o.type==='Экономический центр'));
+  assert.equal(candidates.length,1,'Unique intended catalogue occurrence: '+name);
+  const button=page.locator('.place[data-obj="'+candidates[0].id+'"]');
+  assert.equal(await button.locator('strong').textContent(),catalogue.labels[name]);
   const group=button.locator('xpath=ancestor::details[1]');
   if(await group.getAttribute('open')===null)await hit(group.locator('summary'));
   await hit(button);

@@ -43,9 +43,9 @@ for(let grade=6;grade<=11;grade++){
  }
  counts.push(count);
 }
-assert.deepEqual(counts.slice(0,4),[0,0,41,0]);
+assert.deepEqual(counts.slice(0,4),[0,0,135,5]);
 assert(counts[4]>100&&counts[5]>20,'Senior-grade sovereign coverage is still present');
-assert.equal(visibleStates.size,78);
+assert.equal(visibleStates.size,86);assert(visibleStates.has('bi'),'Burundi must be selectable');assert(visibleStates.has('gn'),'Guinea must be selectable');
 assert.deepEqual(exclusions,[[6,'Австралия','Материк'],[7,'Новая Зеландия','Архипелаг']]);
 assert.equal(C.isoFor('Лесото'),'ls');
 assert.equal(A.ls[3],'426');
@@ -73,7 +73,7 @@ const detailedOnly=[];
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 for(const n of ['country-profile-data.js','country-profiles.js','country-flag-anchors.js','country-capital-coordinates.js','country-capitals.js'])
  assert(sw.includes('globus/'+n),n+' not cached offline');
-for(const [iso,capital] of [['ls','Maseru'],['us','Washington, D.C.'],['va','Vatican City'],['dz','Algiers'],['ng','Abuja'],['bi','Gitega'],['ss','Juba']])
+for(const [iso,capital] of [['ls','Maseru'],['us','Washington, D.C.'],['va','Vatican City'],['dz','Algiers'],['ng','Abuja'],['bi','Gitega'],['ss','Juba'],['gn','Conakry'],['kh','Phnom Penh'],['th','Bangkok']])
  assert.equal(cx.window.GLOBE_CAPITALS.get(iso,'en')[0].name,capital);
 for(const [iso,[lat,lon,clearance,id,highOnly]] of Object.entries(A)){
  const flag=fs.readFileSync(path.join(root,'assets','flags',iso+'.svg'),'utf8');
