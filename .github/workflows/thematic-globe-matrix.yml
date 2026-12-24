@@ -88,3 +88,34 @@ jobs:
           path: visual-output/
           if-no-files-found: warn
           retention-days: 30
+  curriculum:
+    name: Curriculum 135 / ${{ matrix.case }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [ru-1365-online, be-390-online, en-390-offline]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: thematic-site
+          path: dist/
+      - name: Подготовить Playwright и Chromium
+        run: |
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.56.1
+          for source in $(grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true); do
+            sudo rm -f "$source"
+          done
+          npx playwright install --with-deps chromium
+      - name: Дополнение учебных программ №135
+        env:
+          GLOBE_QA_CASE: ${{ matrix.case }}
+        run: |
+          node tests/visual_curriculum135.mjs
+          node tests/visual_curriculum135_grade8.mjs

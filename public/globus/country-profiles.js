@@ -11,6 +11,7 @@ const labels={
  en:['Capital','Total area','Population','Form of government','Administrative-territorial organization','Currency','Sources','','km²','Area','Population','Capital','Government','Currency']
 };
 const forms={
+ electiveMonarchy:['Выборная конституционная монархия','Выбарная канстытуцыйная манархія','Elective constitutional monarchy'],
  presidential:['Президентская республика','Прэзідэнцкая рэспубліка','Presidential republic'],
  parliamentary:['Парламентская республика','Парламенцкая рэспубліка','Parliamentary republic'],
  semipresidential:['Смешанная (полупрезидентская) республика','Змешаная (паўпрэзідэнцкая) рэспубліка','Semi-presidential republic'],

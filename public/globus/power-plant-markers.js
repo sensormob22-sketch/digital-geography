@@ -19,6 +19,7 @@ const byType=new Map(Object.entries(rawTypes).flatMap(([kind,types])=>types.map(
 const kindFor=o=>byType.get(o?.rawType)||null;
 // Verified hosts for the existing point catalogue; see docs/POWER_PLANT_MARKERS.md.
 const countries={
+ 'ТЭС «Тэан»':['Южная Корея'],'ТЭС «Токэто»':['Китай'],'ТЭС «Танджин»':['Южная Корея'],
  'ГЭС «Три ущелья»':['Китай'],'ГЭС «Байхэтань»':['Китай'],'ГЭС «Итайпу»':['Бразилия','Парагвай'],
  'АЭС «Касивадзаки-Карива»':['Япония'],'АЭС «Тяньвань»':['Китай'],'АЭС «Брюс»':['Канада'],
  'АЭС «Кори»':['Южная Корея'],'АЭС «Хануль»':['Южная Корея']

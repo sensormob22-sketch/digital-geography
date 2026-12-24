@@ -3,6 +3,22 @@
 (function(){
 'use strict';
 const source=`
+Автомагистраль М1 (Е30)|Аўтамагістраль М1 (Е30)|M1 motorway (E30)
+Автомагистраль М8 (Е95)|Аўтамагістраль М8 (Е95)|M8 trunk road (E95)
+Восточная Беларусь — экспедиция И. И. Лепёхина|Усходняя Беларусь — экспедыцыя І. І. Ляпёхіна|Eastern Belarus — I. I. Lepekhin expedition
+Полесье — Западная экспедиция И. И. Жилинского|Палессе — Заходняя экспедыцыя І. І. Жылінскага|Polesia — I. I. Zhilinsky western expedition
+Брестская область|Брэсцкая вобласць|Brest Region
+Витебская область|Віцебская вобласць|Vitebsk Region
+Гомельская область|Гомельская вобласць|Gomel Region
+Гродненская область|Гродзенская вобласць|Grodno Region
+Минская область|Мінская вобласць|Minsk Region
+Могилёвская область|Магілёўская вобласць|Mogilev Region
+СЭЗ «Минск»|СЭЗ «Мінск»|Minsk FEZ
+СЭЗ «Гомель-Ратон»|СЭЗ «Гомель-Ратон»|Gomel-Raton FEZ
+СЭЗ «Витебск»|СЭЗ «Віцебск»|Vitebsk FEZ
+СЭЗ «Могилев»|СЭЗ «Магілёў»|Mogilev FEZ
+СЭЗ «Гродноинвест»|СЭЗ «Гроднаінвест»|Grodnoinvest FEZ
+СЭЗ «Брест»|СЭЗ «Брэст»|Brest FEZ
 Браславские гряды|Браслаўскія грады|Braslaw Ridges
 Витебская возвышенность|Віцебскае ўзвышша|Vitebsk Upland
 Мозырская гряда|Мазырская града|Mazyr Ridge
@@ -191,6 +207,9 @@ const source=`
 Стамбул|Стамбул|Istanbul
 Киншаса|Кіншаса|Kinshasa
 Москва|Масква|Moscow
+Турин|Турын|Turin
+Генуя|Генуя|Genoa
+Милан|Мілан|Milan
 Босваш (Приатлантический)|Босваш (Прыатлантычны)|BosWash (Northeast Corridor)
 Чипитс (Приозёрный)|Чыпітс (Прыазёрны)|ChiPitts (Great Lakes)
 Сансан (Калифорнийский)|Сансан (Каліфарнійскі)|SanSan (California)
@@ -503,6 +522,11 @@ const groupEn=`
 Рельеф — низменности и равнины|Relief — lowlands and plains
 Реки Беларуси|Rivers of Belarus
 Озёра и водохранилища|Lakes and reservoirs
+Соседние страны Беларуси|Belarus neighbouring countries
+Административные области Беларуси|Belarus administrative regions
+Свободные экономические зоны Беларуси|Free economic zones of Belarus
+Международные транспортные магистрали Беларуси|International transport routes of Belarus
+Районы экспедиционных исследований Беларуси|Expedition research areas of Belarus
 Областные центры Беларуси|Regional capitals of Belarus
 Другие города Беларуси|Other cities of Belarus
 Особо охраняемые природные территории|Protected natural areas
@@ -534,6 +558,7 @@ const groupEn=`
 Россия — добывающая и металлургическая промышленность|Russia — mining and metallurgy
 Россия — промышленные центры и транспорт|Russia — industrial centres and transport
 Европа — столицы и экономические центры|Europe — capitals and economic centres
+Италия — промышленный треугольник|Italy — industrial triangle
 Азия — столицы и экономические центры|Asia — capitals and economic centres
 Северная Америка — столицы и экономические центры|North America — capitals and economic centres
 Южная Америка — столицы и экономические центры|South America — capitals and economic centres
@@ -542,6 +567,8 @@ const groupEn=`
 `.trim();
 const groupsEn=Object.fromEntries(groupEn.split('\n').map(s=>s.split('|')));
 const types=`
+Административная область|Адміністрацыйная вобласць|Administrative region
+Свободная экономическая зона|Свабодная эканамічная зона|Free economic zone
 Заказник|Заказнік|Nature reserve
 Месторождение нефти|Радовішча нафты|Oil field
 Месторождение калийных солей|Радовішча калійных солей|Potash deposit
@@ -658,6 +685,8 @@ const types=`
 Центр лесной промышленности|Цэнтр лясной прамысловасці|Forest industry centre
 Промышленный центр|Прамысловы цэнтр|Industrial centre
 Железнодорожная магистраль|Чыгуначная магістраль|Mainline railway
+Автомобильная магистраль|Аўтамабільная магістраль|Main road
+Район экспедиционных исследований|Раён экспедыцыйных даследаванняў|Expedition research area
 Государство|Дзяржава|Country
 Экономический центр|Эканамічны цэнтр|Economic centre
 `.trim();

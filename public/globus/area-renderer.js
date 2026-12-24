@@ -74,7 +74,7 @@ function uniqueObjects(items,areas,flags){
 function activeArea(selected,areas,mode){
  if(!selected||!areas?.get)return null;
  const shape=areas.get(selected.rawName||selected.name,selected);
- if(!shape||((shape.kind==='urban'?'political':'physical')!==mode))return null;
+ if(!shape||((shape.mapMode||(shape.kind==='urban'?'political':'physical'))!==mode))return null;
  return shape;
 }
 function draw(ctx,items,selected,areas,project,zoom,mode='physical'){
@@ -85,7 +85,7 @@ function draw(ctx,items,selected,areas,project,zoom,mode='physical'){
   ctx.globalAlpha=1;ctx.setLineDash([]);
   const color=shape.color||(shape.kind==='urban'?palette.activeUrban:palette.activeNatural);
   if(done.complete&&!shape.open&&shape.fill!==false){
-   ctx.fillStyle=shape.kind==='urban'?'rgba(255,61,158,.12)':'rgba(41,209,221,.12)';
+   ctx.fillStyle=shape.fillColor||(shape.kind==='urban'?'rgba(255,61,158,.12)':'rgba(41,209,221,.12)');
    ctx.fill('evenodd');
   }
   ctx.strokeStyle='rgba(5,16,37,.94)';ctx.lineWidth=6.5;ctx.stroke();
