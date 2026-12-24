@@ -107,8 +107,11 @@ export async function auditBelarusProvinces(browser,base,only=null){
      const expected=Math.min(150,Math.max(1,.69*Math.min(width/Math.max(.002,(east-west)*r*Math.cos(lat)),height/Math.max(.002,(north-south)*r))/(.445*Math.min(width,height))));
      const projection=geo.geoOrthographic().translate([width/2,height/2]).scale(.445*Math.min(width,height)*zoom)
       .rotate([-(east+west)/2,-(south+north)/2]).clipAngle(90);
-     const raw=win.GLOBE_CATALOG[9].flatMap(([,rows])=>rows.split(';').map(s=>s.split('|'))).map(row=>projection([+row[2],+row[1]]));
-     const hud=Array.from(el.querySelectorAll('.zoom,.caption,#mapMode,#selected')).map(h=>h.getBoundingClientRect());
+     // Only markers in the painted selection can obscure a province tap.
+     // Unselected catalogue points are deliberately hidden by the map.
+     const activePins=new Set(JSON.parse(el.dataset.catalogPins||'[]'));
+     const raw=win.GLOBE_CATALOG[9].flatMap(([,rows])=>rows.split(';').map(s=>s.split('|'))).filter(row=>activePins.has(row[0])).map(row=>projection([+row[2],+row[1]]));
+     const hud=Array.from(el.querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected')).map(h=>h.getBoundingClientRect()).filter(h=>h.width&&h.height);
      for(let i=2;i<15;i++)for(let j=2;j<15;j++){
       const coord=[west+(east-west)*i/16,south+(north-south)*j/16];
       if(!geo.geoContains(shape.sphere,coord))continue;

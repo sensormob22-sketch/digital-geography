@@ -46,6 +46,10 @@ try{
       assert(await p.locator('#canalCredit').isVisible());
       assert.match(await p.locator('#factExtra a').getAttribute('href'),/openstreetmap\.org\/relation\/(78041|214493)$/);
      }else if(n.includes('экспедиция')){
+      // Card text is synchronous; the globe paints on requestAnimationFrame.
+      // Check the completed selection, not the previous object's frame.
+      await p.locator('#stage[data-flight="done"]').waitFor({timeout:30000});
+      assert.equal(await p.locator('#stage').getAttribute('data-catalog-pins'),JSON.stringify([n]));
       assert.equal(await p.locator('#stage').getAttribute('data-belarus-transport'),'');
       assert.match(await p.locator('#factExtra a').getAttribute('href'),/ras\.ru|geoportal\.rgo\.ru/);
      }
