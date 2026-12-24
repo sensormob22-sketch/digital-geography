@@ -30,6 +30,14 @@ export async function auditHomePlanet(browser,base){
      const tx=getComputedStyle(el,'::before').transform;
      return tx==='none'?0:new DOMMatrixReadOnly(tx).m41;
     });
+    if(reducedMotion==='reduce'){
+     // Chromium can initially rasterize the already decoded JPEG at a lower
+     // sampling quality, then sharpen the same stationary image. Prime the
+     // actual compositor before measuring pixel motion, without disabling spin.
+     assert.equal(await earth.evaluate(el=>getComputedStyle(el,'::before').animationName),'none');
+     await capture();
+     await page.waitForTimeout(600);
+    }
     const first=await transform(),before=await capture();
     await page.waitForTimeout(600);
     const second=await transform(),after=await capture();
