@@ -1665,7 +1665,18 @@ async function loadBelarusProtected(){
    if(shape.rings?.some(r=>r.length>=3)){AREAS.shapes[name]=shape;total++}
   }
   document.documentElement.dataset.protectedContours=String(total);
-  renderList();renderFact();if(chosen)redraw();
+  // The downloaded outlines change contour availability, not catalogue rows.
+  // Replacing the list here can destroy a summary/button between pointerdown
+  // and pointerup, losing a user's click (especially in the nested grade-8 list).
+  const objects=new Map(all().map(o=>[o.id,o]));
+  for(const button of $('groups').querySelectorAll('button[data-obj]')){
+   const object=objects.get(button.dataset.obj);if(!object)continue;
+   const outline=AREAS.get?.(object.rawName,object);
+   button.classList.toggle('has-contour',Boolean(outline));
+   for(const cls of [...button.classList])if(cls.endsWith('-contour')&&cls!=='has-contour'&&cls!==outline?.kind+'-contour')button.classList.remove(cls);
+   if(outline)button.classList.add(outline.kind+'-contour');
+  }
+  if(chosen){selectedLabel();renderFact();redraw();}
  }catch(error){
   console.warn('OSM protected region contours unavailable',error);
   document.documentElement.dataset.protectedContours='0';

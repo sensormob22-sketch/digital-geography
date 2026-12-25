@@ -13,12 +13,33 @@ try{
    const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
    await c.addInitScript(lang=>localStorage.setItem('geo_site_lang',lang),lang);
    if(offline){await p.goto(a.base+'/');await p.waitForFunction(()=>navigator.serviceWorker.controller);await c.setOffline(true);}
+   // Simulate slow loading of the unrelated Belarus boundaries during a real
+   // pointer click on a nested regional list. Rebuilding the list between
+   // pointerdown and pointerup loses that click and can leave the row hidden.
+   let releaseContours;
+   if(!mobile&&!offline){
+    const gate=new Promise(resolve=>{releaseContours=resolve});
+    await c.route('**/protected-belarus-osm.json',async route=>{await gate;await route.continue()});
+   }
    await p.goto(a.base+'/globus/index.html?grade=8');
    await p.waitForFunction(()=>document.documentElement.dataset.geodata==='50m'&&document.getElementById('status').hidden);
    const idList=await p.evaluate(()=>window.GLOBE_PROGRAM_NOMENCLATURE[8].flatMap(([,items],i)=>items.split(';').map((entry,j)=>i+'-'+j)).sort());
    assert.deepEqual(await p.locator('#groups button[data-obj]').evaluateAll(els=>els.map(e=>e.dataset.obj).sort()),idList,'No lost or duplicated entries');
    const region=p.locator('#groups > details[data-id^="100"]');
    assert.deepEqual(await region.locator(':scope > summary').allTextContents(),names[lang]);
+   if(releaseContours){
+    const africa=region.first();await africa.locator(':scope > summary').click();
+    const firstSection=africa.locator('.regional-section').first();
+    const summary=firstSection.locator(':scope > summary');
+    await summary.scrollIntoViewIfNeeded();
+    const box=await summary.boundingBox();assert(box);
+    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();
+    releaseContours();
+    await p.waitForFunction(()=>Number(document.documentElement.dataset.protectedContours)>0);
+    await p.mouse.up();
+    assert(await firstSection.evaluate(e=>e.open),'Late boundary data must preserve a pointer click on a nested section');
+    assert(await firstSection.locator('button[data-obj]').first().isVisible());
+   }
    for(const [name,id,section] of cases){
     const parent=p.locator('#groups > details[data-id="'+id+'"]');
     assert(await parent.count());

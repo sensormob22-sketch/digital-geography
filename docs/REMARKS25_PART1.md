@@ -64,3 +64,7 @@ https://geokrav.by/nomenklatura/ (VII класс).
 «Река Ганг» сохраняет прежний текст. Источники и оговорки к определениям длины:
 [RIVER_FACTS.md](RIVER_FACTS.md). Выделение основного русла Конго не подменяет
 геоэкологический полигон «Бассейн реки Конго» в XI классе.
+
+### Regression follow-up: asynchronous boundary loading
+
+The RU desktop thematic run found a hidden catalogue row in grade 8. A reproducible browser case holds `protected-belarus-osm.json` until a pointer is pressed on a regional subsection and releases it before pointer-up. The old implementation rebuilds the catalogue during this interval and loses the click. Refreshing only the existing contour classes preserves the DOM nodes, open sections and pointer target. The test retains the original selection and visibility assertions and explicitly checks the delayed boundary response; it fails on the original build and passes with the fix. No rendering or geographic geometry is relaxed.
