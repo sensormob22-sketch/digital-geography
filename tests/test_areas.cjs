@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','grade10-urban-outlines.js','area-renderer.js','water-focus.js','vector-map.js','vendor/globe-geodesy.js','belarus-province-facts.js','belarus-provinces-layer.js','archipelago-islands.js','archipelago-labels.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','grade10-urban-outlines.js','area-renderer.js','belarus-lake-groups.js','water-focus.js','vector-map.js','vendor/globe-geodesy.js','belarus-province-facts.js','belarus-provinces-layer.js','archipelago-islands.js','archipelago-labels.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -56,7 +56,13 @@ for(const [name,shape] of Object.entries(grade9Areas)){
 }
 const areaType=/Материк|Часть света|Океан|Горы|Горная система|Равнина|Низменность|Плоскогорье|Нагорье|Море|Залив|Озеро|Группа озёр|Пустыня|Впадина|Полуостров|Возвышенность|Гряда|Национальный парк/;
 for(const grade of [6,7,8,9,10,11])for(const [,rows] of cat[grade])for(const entry of rows.split(';')){
- const [name,,,type]=entry.split('|');
+ const [name,lat,lon,type]=entry.split('|');
+ const lakeCounts={'Браславские озёра':11,'Ушачские озёра':8};
+ if(grade===9&&type==='Группа озёр'&&Object.hasOwn(lakeCounts,name)){
+  const match=window.GLOBE_WATER_FOCUS.matching({rawName:name,rawType:type,lat:+lat,lon:+lon},null,null);
+  assert(match?.lakeGroup&&match.f.lakes.length===lakeCounts[name]&&match.f.paths.length>=lakeCounts[name]&&!data.get(name),'Separate sourced water surfaces expected, never a schematic oval: '+name);
+  continue;
+ }
  if(areaType.test(type)&&!orientationOnly.has(name)&&!(grade===7&&referenceOnly7.has(name))&&!(grade===9&&referenceOnly9.has(name)))assert(data.get(name)||(grade===7&&grade7Areas[name])||(grade===9&&grade9Areas[name]),'Missing areal outline for '+name+' ('+type+')');
 }
 assert(data.get('Гималаи').kind==='natural','Himalayas should be natural');
