@@ -83,8 +83,8 @@ async function audit(context,base,mobile,offline,lang,grade,expected){
   assert.equal(candidates.length,1,'Unique intended catalogue occurrence: '+name);
   const button=page.locator('.place[data-obj="'+candidates[0].id+'"]');
   assert.equal(await button.locator('strong').textContent(),catalogue.labels[name]);
-  const group=button.locator('xpath=ancestor::details[1]');
-  if(await group.getAttribute('open')===null)await hit(group.locator('summary'));
+  for(const group of await button.locator('xpath=ancestor::details').all())
+   if(await group.getAttribute('open')===null)await hit(group.locator(':scope > summary'));
   await hit(button);
   await page.locator('#stage[data-flight=done]').waitFor();
  }

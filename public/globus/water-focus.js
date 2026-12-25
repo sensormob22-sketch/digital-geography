@@ -57,6 +57,11 @@ function lakeContains(feature,lon,lat){
  }
  return false;
 }
+function documentedRiver(o){
+ if(!o||! /^(Река|Приток)/.test(o.rawType||''))return null;
+ const routes=window.GLOBE_GLOBAL_RIVER_ROUTES?.rivers||[];
+ return routes.find(f=>(f.rawName===o.rawName||f.aliases?.includes(o.rawName))&&f.paths?.[0]?.length>1)||null;
+}
 function matching(o,global,regional){
  if(!o)return null;
  if(o.rawType==='Канал'){
@@ -71,6 +76,8 @@ function matching(o,global,regional){
  if(kind==='rivers'){
   const f=regional?.sourcedRivers?.find(feature=>feature.rawName===o.rawName&&feature.paths?.[0]?.length>1);
   if(f)return {f,kind,source:'OpenStreetMap',distance:0};
+  const documented=documentedRiver(o);
+  if(documented)return {f:documented,kind,source:documented.sourceName||documented.sourceLabel||'documented',distance:0,documented:true};
  }
  const ref={lat:o.lat,lon:o.lon};
  const names=[o.rawName,...String(aliases[o.rawName]||'').split('|')].map(fold).filter(Boolean);
@@ -138,7 +145,7 @@ function focusFor(o,areas,global,regional,width,height,maxZoom=650){
  if(!box)return null;
  const clat=box.lat*Math.PI/180,clon=box.lon,si=Math.sin(clat),co=Math.cos(clat);
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
- const count=box.pts.length,step=Math.max(1,Math.floor(count/1500));
+ const count=box.pts.length,step=hydro?.documented?1:Math.max(1,Math.floor(count/1500));
  for(let j=0;j<count;j+=step){
   const [lon,lat]=box.pts[j],phi=lat*Math.PI/180,d=shortLon(clon,lon)*Math.PI/180;
   const x=Math.cos(phi)*Math.sin(d),y=co*Math.sin(phi)-si*Math.cos(phi)*Math.cos(d);
@@ -178,5 +185,5 @@ function draw(ctx,match,project,seconds,reducedMotion=false){
  }
  ctx.restore();
 }
-window.GLOBE_WATER_FOCUS={aliases,fold,matching,focusFor,draw,boundsFromPaths};
+window.GLOBE_WATER_FOCUS={aliases,fold,matching,documentedRiver,focusFor,draw,boundsFromPaths};
 })();
