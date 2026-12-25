@@ -151,6 +151,7 @@ const source=`
 Освейское|Асвейскае|Lake Asveya
 Червоное|Чырвонае|Chyrvonaye Lake
 Браславские озёра|Браслаўскія азёры|Braslaw Lakes
+Ушачские озёра|Ушацкія азёры|Ushachy Lakes
 Вилейское водохранилище|Вілейскае вадасховішча|Vileyka Reservoir
 Брест|Брэст|Brest
 Витебск|Віцебск|Vitebsk

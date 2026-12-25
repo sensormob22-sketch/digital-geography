@@ -10,11 +10,11 @@ for(let grade=6;grade<=11;grade++)for(const [,items] of P[grade]||C[grade]||[])f
  if(/^(Озеро|Группа озёр|Море-озеро|Подлёдное озеро|Водохранилище)/.test(type)||grade===11&&['Аральское море','Озеро Чад'].includes(name))lakes.push(name);
 }
 assert.equal(rivers.length,42);assert.equal(new Set(rivers).size,33);
-assert.equal(lakes.length,42);assert.equal(new Set(lakes).size,28);
+assert.equal(lakes.length,43);assert.equal(new Set(lakes).size,29);
 const langs=['ru','be','en'];
 for(const [api,items,kind] of [[R,rivers,'river'],[L,lakes,'lake']])for(const name of items)for(const lang of langs){
  const fact=api.get(name,lang);assert(fact,name+' '+lang+' '+kind);assert.match(fact.source,/^https:\/\//);
- assert.equal(fact.rows.length,kind==='lake'&&['Великие озёра','Браславские озёра'].includes(name)?1:2);
+ assert.equal(fact.rows.length,kind==='lake'&&['Великие озёра','Браславские озёра','Ушачские озёра'].includes(name)?1:2);
  for(const row of fact.rows){assert.equal(row.length,2);assert(row.every(s=>typeof s==='string'&&s.trim()));}
  assert.equal(new Set(fact.rows.map(r=>r[0])).size,fact.rows.length);
  if(kind==='river'){assert.match(fact.rows[0][1],lang==='en'?/km\b/:/км/);assert(fact.rows[1][1].length>25);assert(fact.links.every(x=>/^https:\/\//.test(x.url)));}

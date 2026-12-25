@@ -62,6 +62,9 @@ function documentedRiver(o){
  const routes=window.GLOBE_GLOBAL_RIVER_ROUTES?.rivers||[];
  return routes.find(f=>(f.rawName===o.rawName||f.aliases?.includes(o.rawName))&&f.paths?.[0]?.length>1)||null;
 }
+function lakeGroup(o){
+ return o?.rawType==="Группа озёр"?window.GLOBE_BELARUS_LAKE_GROUPS?.groups?.[o.rawName]||null:null;
+}
 function matching(o,global,regional){
  if(!o)return null;
  if(o.rawType==='Канал'){
@@ -71,6 +74,12 @@ function matching(o,global,regional){
  const kind=/Озеро|Группа озёр|Море-озеро|Водохранилище/.test(o.rawType||'')?'lakes':
   /Река|Приток/.test(o.rawType||'')?'rivers':null;
  if(!kind)return null;
+ // A named lake group consists of separate actual water surfaces, not a
+ // single gazetteer anchor or a park boundary. Never fall back to one lake.
+ if(kind==='lakes'&&o.rawType==='Группа озёр'&&['Браславские озёра','Ушачские озёра'].includes(o.rawName)){
+  const f=lakeGroup(o);
+  return f?{f,kind,source:'OpenStreetMap',distance:0,lakeGroup:true}:null;
+ }
  // Prefer a complete curated main channel to fragments matched by Natural
  // Earth name. Its optional regional camera endpoint does not clip the paint.
  if(kind==='rivers'){
@@ -161,29 +170,33 @@ function focusFor(o,areas,global,regional,width,height,maxZoom=650){
 function draw(ctx,match,project,seconds,reducedMotion=false){
  if(!match?.f?.paths?.length)return;
  const isLake=match.kind==='lakes',phase=reducedMotion?0:Math.sin(seconds*4.2);
- const outer=isLake?7.2+phase*1.25:8.5+phase*1.8;
+ const outer=match.lakeGroup?3.6+phase*.6:isLake?7.2+phase*1.25:8.5+phase*1.8;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);
- for(const line of match.f.paths){
+ const parts=match.lakeGroup?match.f.lakes.flatMap(l=>l.polygons):match.f.paths.map(r=>[r]);
+ for(const rings of parts){
+  ctx.beginPath();let visible=false;
+  for(const line of rings){
   if(!line?.length)continue;
-  ctx.beginPath();let visible=false,pen=false;
+  let pen=false;
   for(const [lon,lat] of line){
    const p=project(lat*Math.PI/180,lon*Math.PI/180);
    if(p.vis<=.002){pen=false;continue;}
    if(!pen)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
    pen=true;visible=true;
   }
-  if(!visible)continue;
   if(isLake&&line.length>2){ // close only fully front-visible rings
    const first=project(line[0][1]*Math.PI/180,line[0][0]*Math.PI/180);
    if(pen&&first.vis>.002)ctx.closePath();
-   ctx.globalAlpha=.10+.035*(phase+1);ctx.fillStyle='#10ecff';ctx.fill('evenodd');
   }
+  }
+  if(!visible)continue;
+  if(isLake){ctx.globalAlpha=.10+.035*(phase+1);ctx.fillStyle='#10ecff';ctx.fill('evenodd');}
   ctx.globalAlpha=.65;ctx.lineWidth=outer;ctx.strokeStyle='#071d43';ctx.stroke();
-  ctx.globalAlpha=.94;ctx.lineWidth=isLake?4+phase*.9:4.7+phase*1.2;
+  ctx.globalAlpha=.94;ctx.lineWidth=match.lakeGroup?2.1+phase*.35:isLake?4+phase*.9:4.7+phase*1.2;
   ctx.strokeStyle=phase>=0?'#4ffff4':'#ffec69';ctx.stroke();
   ctx.globalAlpha=.95;ctx.lineWidth=1.3;ctx.strokeStyle='#fff';ctx.stroke();
  }
  ctx.restore();
 }
-window.GLOBE_WATER_FOCUS={aliases,fold,matching,documentedRiver,focusFor,draw,boundsFromPaths};
+window.GLOBE_WATER_FOCUS={aliases,fold,matching,lakeGroup,documentedRiver,focusFor,draw,boundsFromPaths};
 })();

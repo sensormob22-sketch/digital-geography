@@ -62,6 +62,7 @@ jobs:
           GLOBE_QA_CASE=ru-1365-online node tests/visual_global_rivers.mjs
           GLOBE_QA_CASE=be-390-offline node tests/visual_grade8_regions.mjs
           GLOBE_QA_CASE=en-390-offline node tests/visual_hydro_facts.mjs
+          GLOBE_QA_CASE=en-390-offline node tests/visual_belarus_lake_groups.mjs
           node tests/visual_active_name_only.mjs
           node tests/visual_ocean_currents.mjs
       - name: Сохранить изображения визуального теста
@@ -80,7 +81,7 @@ jobs:
           for f in index.html sw.js manifest.webmanifest \
             assets/app.js globus/index.html globus/objects.js \
             globus/belarus-view.js globus/world-50m.json \
-            globus/global-river-routes.js globus/river-facts.js globus/lake-facts.js globus/grade8-regional-lists.js \
+            globus/global-river-routes.js globus/belarus-lake-groups.js globus/river-facts.js globus/lake-facts.js globus/grade8-regional-lists.js \
             globus/relief-nasa-8192.jpg works/9/3/index.html; do
             test -s "dist/$f" || { echo "Missing dist/$f"; exit 1; }
           done

@@ -520,13 +520,13 @@ const localFile='belarus-tectonics.js';
 vm.runInContext(fs.readFileSync(path.join(root,localFile),'utf8'),tectCtx,{filename:localFile});
 const local=tectCtx.window.GLOBE_BELARUS_TECTONICS;
 const rows9=catalog[9].flatMap(([,rows])=>rows.split(';'));
-assert.equal(rows9.length,93);
+assert.equal(rows9.length,94);
 const named135g9=Object.fromEntries(catalog[9].map(([label,rows])=>[label.split('|')[0],rows.split(';').map(r=>r.split('|')[0])]));
 assert.deepEqual(Array.from(named135g9['Соседние страны Беларуси']),['Россия','Украина','Польша','Литва','Латвия']);
 assert.equal(named135g9['Административные области Беларуси'].length,6);
 assert.equal(named135g9['Свободные экономические зоны Беларуси'].length,6);
 
-assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,93,'No grade 9 duplicates');
+assert.equal(new Set(rows9.map(row=>row.split('|')[0])).size,94,'No grade 9 duplicates');
 for(const row of require('./fixtures/grade9-base.json').legacy)assert(rows9.includes(row),'Legacy grade 9 row changed: '+row);
 const structureNames=['Украинский щит','Белорусская антеклиза','Воронежская антеклиза','Оршанская впадина','Подлясско-Брестская впадина','Припятский прогиб','Жлобинская седловина','Полесская седловина','Микашевичско-Житковичский выступ'];
 assert.equal(local.entries.length,9);

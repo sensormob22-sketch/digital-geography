@@ -39,6 +39,7 @@ const data={
  'Освейское':[52.8,7.5,by],
  'Червоное':[40.8,2.9,by,qBel,qBel],
  'Браславские озёра':[113,null,'https://files.knihi.com/Knihi/skola/zvycajnyja/hieahrafija/hieahrafija.09kl.2019.bel.pdf.zip/hieahrafija.09kl.2019_v1.bel.pdf#page=59'],
+ 'Ушачские озёра':[75,null,'https://lib.uchebnik.academy/image/catalog/books/Geografiya%20Belarusi.%2010%20klass%20-%20Brilevskiy%20M.N.%2C%20Smolyakov%20G.S/pdf/196-geografiya-belarusi.-10kl._brilevskiy-smolyakov_minsk-2012-303s.pdf#page=80',null,null,true],
  'Вилейское водохранилище':[63.8,13,'https://journal.kazhydromet.kz/index.php/kazgidro/article/download/516/534/6791#page=4'],
  'Дривяты':[36.1,12,by],
  'Долгое':[2.6,53.6,'https://jbpc.mbl.edu/wheelbase/RotiferXAbstracts.pdf#page=38'],
