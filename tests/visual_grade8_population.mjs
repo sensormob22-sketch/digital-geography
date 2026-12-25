@@ -19,7 +19,8 @@ try{
    assert.equal(payload.length,16);
    for(const [name,n] of payload){
     const row=p.locator('#groups button[data-obj]').filter({has:p.getByText(name,{exact:true})}).first();
-    const group=row.locator('xpath=ancestor::details').first();if(await group.getAttribute('open')===null)await group.locator('summary').click();
+    for(const group of await row.locator('xpath=ancestor::details').all())
+     if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
     await (mobile?row.tap():row.click());
     const key=p.locator('#factMeta dt').filter({hasText:copy[lang][0]});
     const v=key.locator('xpath=following-sibling::dd[1]');

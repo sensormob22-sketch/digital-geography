@@ -71,6 +71,10 @@ jobs:
           node tests/visual_belarus_protected.mjs
           node tests/visual_grade7_regional_lists.mjs
           node tests/visual_grade8_population.mjs
+          node tests/visual_grade8_regions.mjs
+          node tests/visual_hydro_facts.mjs
+          node tests/visual_global_rivers.mjs
+          node tests/visual_belarus_lake_groups.mjs
           node tests/visual_grade8_coal.mjs
           node tests/visual_migration_corridor.mjs
           node tests/visual_wup_agglomerations.mjs

@@ -508,7 +508,10 @@ try{
  emit('belarus_elevation_grade9_be',belarusPicture);
  // Regional geology uses the ninth-grade layer, not the global plate overlay.
  assert.equal(await page.locator('#tectonicControls input').count(),0);
- assert.equal(await page.locator('#groups button.place').count(),98,'Grade 9 must retain 72 base objects, add 21 curriculum records, and show five provinces');
+ assert.equal(await page.locator('#groups button.place').count(),99,'Grade 9 must retain 72 base objects, 21 curriculum records, show five provinces, and add Ushachy Lakes');
+ const ushachyName=await page.evaluate(()=>window.GLOBE_TRANSLATIONS.name('Ушачские озёра','be'));
+ const ushachyButton=page.locator('#groups button.place.has-contour').filter({has:page.getByText(ushachyName,{exact:true})});
+ assert.equal(await ushachyButton.count(),1,'The added Grade 9 lake group must be uniquely listed with a real contour');
  if(!await page.locator('#legendPanel').evaluate(el=>el.open))await page.locator('#legendPanel summary').click();
  assert.equal(await page.locator('#legendPanel input[type=checkbox]').count(),0);
  assert.equal(await page.locator('#belarusLayersControls').getAttribute('data-relief'),'true');
