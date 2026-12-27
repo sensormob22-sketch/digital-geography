@@ -9,7 +9,7 @@ export async function auditCountryMetricLabels(browser,base){
    window.__metricText=[];
    const ctx=CanvasRenderingContext2D.prototype,fillText=ctx.fillText;
    ctx.fillText=function(text,x,y,maxWidth){
-    if(this.canvas.id==='points'){
+    if(this.canvas.id==='labelLayer'){
      const queue=window.__metricText;
      queue.push({text,x,y,maxWidth,actualWidth:this.measureText(text).width});
      if(queue.length>500)queue.shift();

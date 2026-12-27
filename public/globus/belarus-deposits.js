@@ -99,14 +99,14 @@ function controls(root,getState,redraw,localName){
   if(!active())return [];
   return shownDeposit().map(([,o])=>mapPoint(o,project,w,h)).filter(Boolean).map(p=>[p.x-13,p.y-13,26,26]);
  }
- function draw(ctx,project,w,h,selected,otherLabels=[]){
+ function draw(ctx,project,w,h,selected,otherLabels=[],labelCtx=ctx){
   if(!active())return [];
   const lang=getState().lang, placed=[];
   const candidates=shownDeposit()
    .map(([name,o])=>[name,o,mapPoint(o,project,w,h)]).filter(([,o,p])=>p&&svg[o.kind]?.naturalWidth);
   const markerBoxes=candidates.map(([,o,p])=>[p.x-10,p.y-10,20,20]);
   const boxes=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...otherLabels];
-  ctx.save();ctx.font='700 11px system-ui, sans-serif';ctx.textBaseline='middle';
+  ctx.save();labelCtx.save();labelCtx.font='700 11px system-ui, sans-serif';labelCtx.textBaseline='middle';
   for(const [name,o,p] of [...candidates].reverse()){
    const size=name===selected?31:24;
    if(name===selected){ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.strokeStyle='#ffdc8a';ctx.lineWidth=2;ctx.stroke();}
@@ -114,18 +114,18 @@ function controls(root,getState,redraw,localName){
   }
   for(const [name,o,p] of candidates){
    if(name!==selected){placed.push([name,o.kind,false]);continue;}
-   const label=localName(name,lang),width=Math.min(w-16,ctx.measureText(label).width+14);
+   const label=localName(name,lang),width=Math.min(w-16,labelCtx.measureText(label).width+14);
    let shown=false;
    for(const [dx,dy] of [[0,-37],[0,17],[12,-37],[-20,17],[38,-37],[-38,-37],[0,-58],[0,38]]){
     const x=Math.min(w-width-6,Math.max(6,p.x-width/2+dx)),y=p.y+dy;
     if(y<4||y+20>h-4||[...boxes,...markerBoxes].some(([a,b,c,d])=>x<a+c+2&&x+width>a-2&&y<b+d+2&&y+20>b-2))continue;
-    ctx.beginPath();ctx.roundRect(x,y,width,20,4);ctx.fillStyle='#132742ed';ctx.fill();
-    ctx.strokeStyle='#e7eaf0';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(label,x+7,y+10,width-14);
+    labelCtx.beginPath();labelCtx.roundRect(x,y,width,20,4);labelCtx.fillStyle='#132742ed';labelCtx.fill();
+    labelCtx.strokeStyle='#e7eaf0';labelCtx.lineWidth=1;labelCtx.stroke();labelCtx.fillStyle='#fff';labelCtx.fillText(label,x+7,y+10,width-14);
     boxes.push([x,y,width,20]);shown=true;break;
    }
    placed.push([name,o.kind,shown]);
   }
-  ctx.restore();return placed;
+  labelCtx.restore();ctx.restore();return placed;
  }
  function hit(x,y,w,h,project){
   if(!active())return null;

@@ -18,7 +18,21 @@ async function auditGlobeCaption(browser,base){
   const mobile=width<600;
   const context=await browser.newContext({viewport:{width,height:width===320?568:mobile?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1});
   try{
-   await context.addInitScript(locale=>localStorage.setItem('geo_site_lang',locale),lang);
+   await context.addInitScript(locale=>{
+    localStorage.setItem('geo_site_lang',locale);
+    window.mapTextByLayer={};
+    const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText;
+    proto.clearRect=function(...args){
+     if(['points','labelLayer'].includes(this.canvas.id))window.mapTextByLayer[this.canvas.id]=[];
+     return clear.apply(this,args);
+    };
+    proto.fillText=function(text,...args){
+     if(['points','labelLayer'].includes(this.canvas.id)){
+      (window.mapTextByLayer[this.canvas.id]??=[]).push(String(text));
+     }
+     return fill.call(this,text,...args);
+    };
+   },lang);
    const page=await context.newPage();
    if(offline){
     await page.goto(base+'/');
@@ -33,7 +47,7 @@ async function auditGlobeCaption(browser,base){
      await globe.locator('#stage[data-catalog-pins="[]"][data-marker-label=""][data-volcano-markers="0"]').waitFor({state:'attached'});
      const rendered=await stageLocator.evaluate(stage=>{
       const win=stage.ownerDocument.defaultView;
-      const hidden=['#points','#focusLayer'].every(selector=>win.getComputedStyle(stage.querySelector(selector)).visibility==='hidden');
+      const hidden=['#points','#focusLayer','#labelLayer'].every(selector=>win.getComputedStyle(stage.querySelector(selector)).visibility==='hidden');
       return {hidden,flagHidden:stage.querySelector('#grade8MapFlag').hidden,labelHidden:stage.querySelector('#graticuleMapLabel').hidden,
        tectonic:stage.dataset.tectonicFeatures,provinces:stage.dataset.provinceOutlines,deposits:stage.dataset.belarusDepositAreas,
        water:stage.dataset.waterHighlight,region:stage.dataset.belarusRegion,climate:stage.dataset.selectedClimateBelt};
@@ -62,7 +76,7 @@ async function auditGlobeCaption(browser,base){
     const state=await stageLocator.evaluate(stage=>{
      const doc=stage.ownerDocument,win=doc.defaultView;
      const hud=['#captionSub','#mapMode','#hint','#selected'].map(s=>stage.querySelector(s));
-     const canvas=['#canvas','#points','#focusLayer','#gesture'].map(s=>stage.querySelector(s));
+     const canvas=['#canvas','#points','#focusLayer','#labelLayer','#gesture'].map(s=>stage.querySelector(s));
      const mobileLayout=win.matchMedia('(max-width:970px)').matches;
      const visibleHud=hud.filter(node=>win.getComputedStyle(node).display!=='none');
      const windows=[...new Set(visibleHud.map(e=>e.closest('.caption')||e)),...canvas];
@@ -87,11 +101,13 @@ async function auditGlobeCaption(browser,base){
       return {passThrough,probes,transparent,hintVisible:hint.height>0,separate:captionBox.bottom<=mode.top&&(mobileLayout||mode.bottom<=hint.top),
        placement:mobileLayout?Math.abs(card.left-captionBox.left)<1&&Math.abs(rect.bottom-card.bottom-(win.matchMedia('(max-width:570px)').matches?8:12))<=1&&card.top>mode.bottom:hint.bottom<=card.top&&card.top-hint.bottom<=9&&Math.abs(hint.left-card.left)<1&&card.top-rect.top<145,
        upper:captionBox.top-rect.top<20&&mode.top-rect.top<75&&(mobileLayout||hint.top-rect.top<110),
-       aboveDOM:hud.every(e=>z(e.closest('.caption')||e)>Math.max(...['#grade8MapFlag','#graticuleMapLabel','.canal-credit'].map(sel=>z(stage.querySelector(sel))))),
-       selectedAbove:z(hud[3])>z(hud[1])};
+       aboveDOM:hud.every(e=>z(e.closest('.caption')||e)>Math.max(...['#grade8MapFlag','#graticuleMapLabel','#labelLayer'].map(sel=>z(stage.querySelector(sel))))),
+       selectedAbove:z(hud[3])>z(hud[1]),
+       geographicOrder:z(stage.querySelector('#labelLayer'))>Math.max(...['#canvas','#points','#focusLayer','#grade8MapFlag'].map(sel=>z(stage.querySelector(sel)))),
+       noCreditsOnMap:!stage.querySelector('#canalCredit,#highlandCredit,#transsibCredit')};
      }finally{windows.forEach((e,i)=>e.style.pointerEvents=natural[i]);}
     });
-    assert.deepEqual(state,{passThrough:true,probes:mobile?[true,true,true]:[true,true,true,true],transparent:true,hintVisible:!mobile,separate:true,placement:true,upper:true,aboveDOM:true,selectedAbove:true},lang+'/'+width+'/'+grade);
+    assert.deepEqual(state,{passThrough:true,probes:mobile?[true,true,true]:[true,true,true,true],transparent:true,hintVisible:!mobile,separate:true,placement:true,upper:true,aboveDOM:true,selectedAbove:true,geographicOrder:true,noCreditsOnMap:true},lang+'/'+width+'/'+grade);
     const reset=globe.locator('#reset');
     await (mobile?reset.tap():reset.click());
     await globe.locator('#selected[hidden]').waitFor({state:'attached'});
@@ -110,6 +126,9 @@ async function auditGlobeCaption(browser,base){
      await (mobile?candidate.tap():candidate.click());
      await globe.locator('#selected:not([hidden])').waitFor();
      await globe.locator('#stage[data-flight="done"]').waitFor();
+     const paint=await stageLocator.evaluate(e=>e.ownerDocument.defaultView.mapTextByLayer);
+     assert(!(paint.points||[]).some(t=>/\p{L}{2}/u.test(t)),'Geographic names must not be painted on the geometry canvas: '+JSON.stringify(paint));
+     assert((paint.labelLayer||[]).some(t=>/\p{L}{2}/u.test(t)),lang+'/'+width+'/'+grade+'/'+rawName+' actual foreground label');
      const coords=globe.locator('#selectedCoords');
      assert.equal(await coords.isVisible(),!mobile||index===1,lang+'/'+width+'/'+grade+'/'+rawName+' anchor coordinates');
      if(!mobile||index===1)assert.match(await coords.textContent(),/°/);

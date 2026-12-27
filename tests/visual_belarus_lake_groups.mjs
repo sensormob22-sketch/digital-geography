@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import sharp from 'sharp';
 import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 import {twoBuildServer} from './pwa_upgrade_support.mjs';
 const a=await twoBuildServer('dist','dist');
@@ -36,7 +37,43 @@ try{
      });return {found,target:fit.zoom,zoom};
     },name);
     assert(Math.abs(paint.target-paint.zoom)<.01,JSON.stringify(paint));assert(paint.found.length===count&&paint.found.flat().every(Boolean),JSON.stringify(paint));
-    assert(await p.locator('#canalCredit').isVisible());
+    assert(await p.locator('#canalCredit').isVisible(),'Retain required OSM credit outside the globe');
+    const layers=await stage.evaluate(e=>{
+     const d=e.ownerDocument,v=d.defaultView,credit=d.getElementById('canalCredit'),r=e.getBoundingClientRect(),c=credit.getBoundingClientRect();
+     const label=e.querySelector('#labelLayer'),focus=e.querySelector('#focusLayer'),geometry=e.querySelector('#points');
+     if(!label||!focus||!geometry)return {missing:true};
+     const z=x=>Number(v.getComputedStyle(x).zIndex),rect=label.getBoundingClientRect();
+     const ctx=label.getContext('2d'),rgba=ctx.getImageData(0,0,label.width,label.height).data;
+     const water=focus.getContext('2d').getImageData(0,0,focus.width,focus.height).data;
+     let overlap=0,probe=null;
+     for(let y=5;y<label.height-5;y++)for(let x=5;x<label.width-5;x++){
+      const i=(y*label.width+x)*4;
+      if(rgba[i+3]!==255)continue;
+      if(water[i+3]>160)overlap++;
+      // A solid part of the actual label box, away from antialiased edges/text.
+      if(!probe&&[[-4,-4],[-4,4],[4,-4],[4,4],[0,0]].every(([dx,dy])=>{
+       const j=((y+dy)*label.width+x+dx)*4;
+       return rgba[j]===8&&rgba[j+1]===33&&rgba[j+2]===59&&rgba[j+3]===255;
+      }))probe={x:x*rect.width/label.width,y:y*rect.height/label.height};
+     }
+     return {above:z(label)>Math.max(z(focus),z(geometry),z(e.querySelector('#grade8MapFlag'))),outside:!e.contains(credit)&&c.top>=r.bottom-.5,
+      pointer:v.getComputedStyle(label).pointerEvents,overlap,probe};
+    });
+    assert(layers.above&&layers.outside&&layers.pointer==='none'&&layers.probe,JSON.stringify(layers));
+    // Deliberately force a shoreline-coloured stroke across the actual backing
+    // (the natural crossing varies by viewport), then sample the browser's
+    // composed screenshot, not a canvas in isolation. Geometry never wins.
+    const q=layers.probe;
+    await stage.evaluate((e,q)=>{
+     const cv=e.querySelector('#focusLayer'),ctx=cv.getContext('2d'),r=cv.getBoundingClientRect();
+     ctx.save();ctx.setTransform(cv.width/r.width,0,0,cv.height/r.height,0,0);
+     ctx.fillStyle='#ff0000';ctx.fillRect(q.x-3,q.y-3,6,6);ctx.restore();
+    },q);
+    const shot=await stage.screenshot({scale:'css'}),{data,info}=await sharp(shot).removeAlpha().raw().toBuffer({resolveWithObject:true});
+    const k=(Math.round(q.y)*info.width+Math.round(q.x))*info.channels;
+    assert.deepEqual([...data.subarray(k,k+3)],[8,33,59],'Actual composed globe label must fully cover the shoreline stroke');
+    console.log('LABEL_OVER_WATER',lang,width,name,'actual intersecting pixels',layers.overlap);
+
     await p.locator('#factClose').click();await p.locator('#stage[data-selected-lake-count="0"][data-water-highlight="none"]').waitFor();assert(await p.locator('#canalCredit').isHidden());
    }
    assert.deepEqual(errors,[]);console.log('BELARUS_LAKE_GROUPS_BROWSER',lang,width,offline?'offline':'online',11,8);

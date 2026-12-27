@@ -16,7 +16,7 @@ export async function auditDependentTerritories(browser,base){
    window.__markerText=[];
    const fill=CanvasRenderingContext2D.prototype.fillText;
    CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...args){
-    if(this.canvas.id==='points'&&args.length===1){
+    if(this.canvas.id==='labelLayer'&&args.length===1){
      window.__markerText.push({text:String(text),x,y});
      if(window.__markerText.length>240)window.__markerText.shift();
     }

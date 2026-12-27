@@ -28,11 +28,11 @@ export async function auditIntegrationParity(browser,base){
      const fillText=CanvasRenderingContext2D.prototype.fillText,clear=CanvasRenderingContext2D.prototype.clearRect;
      window.integrationTextPaint=[];
      CanvasRenderingContext2D.prototype.clearRect=function(...args){
-      if(this.canvas.id==='points')window.integrationTextPaint=[];
+      if(this.canvas.id==='labelLayer')window.integrationTextPaint=[];
       return clear.apply(this,args);
      };
      CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...args){
-      if(this.canvas.id==='points'){
+      if(this.canvas.id==='labelLayer'){
        const metrics=this.measureText(text);
        const width=Math.min(metrics.width,args[0]??Infinity),left=x-(this.textAlign==='center'?width/2:0);
        window.integrationTextPaint.push({text,left,top:y-8,right:left+width,bottom:y+8,centered:this.textAlign==='center'});

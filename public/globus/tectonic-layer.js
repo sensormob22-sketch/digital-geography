@@ -288,14 +288,14 @@ function controls(root,getState,redraw,nameOf,onReady){
    ctx.beginPath();path(edge);ctx.strokeStyle=contextColors.platform;ctx.lineWidth=2.7;ctx.stroke();
   }
   ctx.restore();
-  function drawLabels(pointBoxes=[]){
-  ctx.save();
+  function drawLabels(pointBoxes=[],labelCtx=ctx){
+  labelCtx.save();
   // Reserve the map header, controls and actual catalogue dots before placing
   // captions. The text pass happens after the geographic marker pass.
   const labelBoxes=[[0,0,Math.min(w*.53,220),100],[Math.max(0,w-58),0,58,224]];
   if(selected)labelBoxes.push([4,Math.max(0,h-86),Math.min(w*.77,540),86]);
   const records=[],seenKeys=new Set(),seenText=new Set();
-  ctx.font='700 11px system-ui,"Segoe UI",sans-serif';ctx.textBaseline='middle';
+  labelCtx.font='700 11px system-ui,"Segoe UI",sans-serif';labelCtx.textBaseline='middle';
   const langNow=getState().lang||'ru';
   function place(id,text,anchors,color,category,rawName=''){
    if(seenKeys.has(id)||seenText.has(text))return false;
@@ -304,7 +304,7 @@ function controls(root,getState,redraw,nameOf,onReady){
    // label-to-label and UI exclusion remain strict in both passes.
    for(const obstacles of [pointBoxes,[]])for(const anchor of anchors){
     const q=frontLabel(anchor,p,w,h,zoom,lon,lat);
-    if(q&&viewportLabel(ctx,q,text,color,w,h,labelBoxes,obstacles,category==='platform-outline')){
+    if(q&&viewportLabel(labelCtx,q,text,color,w,h,labelBoxes,obstacles,category==='platform-outline')){
      seenKeys.add(id);seenText.add(text);records.push({id,text,category,rawName});return true;
     }
    }
@@ -336,7 +336,7 @@ function controls(root,getState,redraw,nameOf,onReady){
    else if(active)platformLabel(active);
   }
   // Only the active structure has geometry and a caption.
-  ctx.restore();
+  labelCtx.restore();
   return {n:items.length+Number(Boolean(selectedSchool)),level:String(indexFor(zoom)),selected:selectedSchool||items.some(([n])=>n===selected)?selected:'',
    labels:records.map(x=>x.text),records};
   }

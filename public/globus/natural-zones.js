@@ -183,9 +183,9 @@ function renderer(doc){
     }
     out.drawImage(surface,0,0,w,h);
     const name=data.cards.get(id).text[lang in copy?lang:'ru'].name;
-    function drawLabels(){
-      out.save();out.font='700 11px system-ui, sans-serif';out.textAlign='center';out.textBaseline='middle';
-      const width=Math.min(w-14,out.measureText(name).width+14);
+    function drawLabels(labelCtx=out){
+      labelCtx.save();labelCtx.font='700 11px system-ui, sans-serif';labelCtx.textAlign='center';labelCtx.textBaseline='middle';
+      const width=Math.min(w-14,labelCtx.measureText(name).width+14);
       const reserved=[[0,0,Math.min(w*.53,220),75],[Math.max(0,w-58),0,58,224],[4,Math.max(0,h-82),Math.min(w*.77,540),82]];
       const drawn=[];
       for(const a of anchors){
@@ -207,15 +207,15 @@ function renderer(doc){
         if(!best)continue;
         const {x,y,left,top}=best;
         if(ax<left||ax>left+width||ay<top||ay>top+20){
-          out.beginPath();out.moveTo(ax,ay);
-          out.lineTo(Math.max(left,Math.min(left+width,ax)),Math.max(top,Math.min(top+20,ay)));
-          out.strokeStyle='#ffde7a';out.lineWidth=1;out.stroke();
+          labelCtx.beginPath();labelCtx.moveTo(ax,ay);
+          labelCtx.lineTo(Math.max(left,Math.min(left+width,ax)),Math.max(top,Math.min(top+20,ay)));
+          labelCtx.strokeStyle='#ffde7a';labelCtx.lineWidth=1;labelCtx.stroke();
         }
-        out.beginPath();out.roundRect(left,top,width,20,5);out.fillStyle='#102842f5';out.fill();
-        out.strokeStyle='#ffde7a';out.lineWidth=1;out.stroke();out.fillStyle='#fff';out.fillText(name,x,y,width-10);
+        labelCtx.beginPath();labelCtx.roundRect(left,top,width,20,5);labelCtx.fillStyle='#102842f5';labelCtx.fill();
+        labelCtx.strokeStyle='#ffde7a';labelCtx.lineWidth=1;labelCtx.stroke();labelCtx.fillStyle='#fff';labelCtx.fillText(name,x,y,width-10);
         reserved.push([left,top,width,20]);drawn.push(name);
       }
-      out.restore();
+      labelCtx.restore();
       return drawn;
     }
     return deferLabels?{drawLabels}:{labels:drawLabels()};

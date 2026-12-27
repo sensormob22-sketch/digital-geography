@@ -160,30 +160,30 @@ function controls(root,getState,redraw,onGeometry){
   }
   ctx.restore();return 1;
  }
- function draw(ctx,project,w,h,selected,nearby=[],labelBoxes=[],deposit=null){
+ function draw(ctx,project,w,h,selected,nearby=[],labelBoxes=[],deposit=null,labelCtx=ctx){
   const {grade,mode,lang}=getState(),names=[];
   const record=get(selected);
   if(!visible(grade,mode)||!active()||!record||deposit)return [];
   const data=[[selected,record]];
   const rects=[[0,0,Math.min(w*.49,205),91],[w-51,0,51,200],...nearby,...labelBoxes];
-  ctx.save();ctx.font='700 11px system-ui, sans-serif';ctx.textBaseline='middle';
+  ctx.save();labelCtx.save();labelCtx.font='700 11px system-ui, sans-serif';labelCtx.textBaseline='middle';
   for(const [name,rec] of data){
    const p=marker(rec,project,w,h);if(!p)continue;
    const color=palette[rec.kind];
    ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);
    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#162440';ctx.lineWidth=1.8;ctx.stroke();
    ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.strokeStyle='#fff6d8';ctx.stroke();
-   const caption=localized(rec.names,lang),width=Math.min(w-20,ctx.measureText(caption).width+14);
+   const caption=localized(rec.names,lang),width=Math.min(w-20,labelCtx.measureText(caption).width+14);
    const offsets=[[0,-30],[0,11],[-28,-30],[28,11],[-45,11],[45,-31]];
    for(const [dx,dy] of offsets){
     const x=Math.min(w-width-6,Math.max(6,p.x-width/2+dx)),y=p.y+dy;
     if(y<4||y+20>h-4||rects.some(([a,b,c,d])=>x<a+c+2&&x+width>a-2&&y<b+d+2&&y+20>b-2))continue;
-    ctx.beginPath();ctx.roundRect(x,y,width,20,4);ctx.fillStyle='#132742ed';ctx.fill();
-    ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(caption,x+7,y+10,width-14);
+    labelCtx.beginPath();labelCtx.roundRect(x,y,width,20,4);labelCtx.fillStyle='#132742ed';labelCtx.fill();
+    labelCtx.strokeStyle=color;labelCtx.lineWidth=1;labelCtx.stroke();labelCtx.fillStyle='#fff';labelCtx.fillText(caption,x+7,y+10,width-14);
     rects.push([x,y,width,20]);labelBoxes.push([x,y,width,20]);names.push(name);break;
    }
   }
-  ctx.restore();return names;
+  labelCtx.restore();ctx.restore();return names;
  }
  function hit(x,y,w,h,project,camera){
   const record=getState().selected,name=record?.names?.ru;
