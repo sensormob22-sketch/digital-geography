@@ -11,7 +11,12 @@ export async function auditNaturalZones(browser,base,out){
  for(const [lang,width,offline] of globeBrowserMatrix()){
   const [heading,rainforest,basemap]=localeCopy[lang],mobile=width===390;
   const context=await browser.newContext({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+  let releaseZones;
   try{
+   if(lang==='ru'&&!mobile&&!offline){
+    const gate=new Promise(resolve=>{releaseZones=resolve});
+    await context.route('**/natural-zones.json',async route=>{await gate;await route.continue();});
+   }
    const page=await context.newPage(),error=[];
    page.on('pageerror',e=>error.push(e.message));
    await context.addInitScript(locale=>localStorage.setItem('geo_site_lang',locale),lang);
@@ -23,6 +28,14 @@ export async function auditNaturalZones(browser,base,out){
    }
    await page.goto(base+'/#nomenclature/7');
    const frame=page.frameLocator('#geographyGlobe'),stage=frame.locator('#stage'),gesture=frame.locator('#gesture');
+   if(releaseZones){
+    const search=frame.locator('#search');await search.fill(rainforest);
+    assert.equal(await frame.locator('#groups button[data-obj]').count(),0,'The zone has not arrived yet');
+    releaseZones();releaseZones=null;
+    await frame.locator('#groups button[data-obj="natural-zone-1"]').waitFor();
+    assert.equal(await frame.locator('#groups button[data-obj]').count(),1,'Late data must replace the empty search result');
+    await search.fill('');
+   }
    await frame.locator('#stage[data-natural-zones-status="ready"]').waitFor();
    const idle=()=>frame.locator('#stage[data-natural-zone-visible="false"][data-selected-natural-zone=""][data-tectonic-features="0"]').waitFor();
    await idle();
@@ -114,6 +127,6 @@ export async function auditNaturalZones(browser,base,out){
    }
    assert.deepEqual(error,[]);
    console.log('GRADE7_NATURAL_ZONES_OK',lang,width,offline?'offline':'online');
-  }finally{await context.close();}
+  }finally{releaseZones?.();await context.close();}
  }
 }
