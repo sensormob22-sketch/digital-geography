@@ -10,7 +10,7 @@ export async function auditTerritorialProfiles(browser,base){
    window.territorialCanvasText=[];
    const fillText=CanvasRenderingContext2D.prototype.fillText;
    CanvasRenderingContext2D.prototype.fillText=function(text,...args){
-    if(this.canvas.id==='points'){
+    if(this.canvas.id==='labelLayer'){
      window.territorialCanvasText.push(String(text));
      if(window.territorialCanvasText.length>100)window.territorialCanvasText.shift();
     }

@@ -30,11 +30,11 @@ export async function auditPowerPlantMarkers(browser, base, filter = null) {
     const {clearRect,fillText}=CanvasRenderingContext2D.prototype;
     window.pointLabels=[];
     CanvasRenderingContext2D.prototype.clearRect=function(...args){
-     if(this.canvas.id==='points')window.pointLabels=[];
+     if(this.canvas.id==='labelLayer')window.pointLabels=[];
      return clearRect.apply(this,args);
     };
     CanvasRenderingContext2D.prototype.fillText=function(text,x,y,maxWidth){
-     if(this.canvas.id==='points')window.pointLabels.push({text,x,y,w:Math.min(this.measureText(text).width,maxWidth??Infinity)});
+     if(this.canvas.id==='labelLayer')window.pointLabels.push({text,x,y,w:Math.min(this.measureText(text).width,maxWidth??Infinity)});
      return fillText.apply(this,arguments);
     };
    },lang);

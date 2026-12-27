@@ -22,11 +22,11 @@ export async function auditArchipelagoLabels(browser,base,{language=null,pacific
     const {clearRect,fillText}=CanvasRenderingContext2D.prototype;
     window.pointLabelPaint=[];
     CanvasRenderingContext2D.prototype.clearRect=function(...args){
-     if(this.canvas.id==='points')window.pointLabelPaint=[];
+     if(this.canvas.id==='labelLayer')window.pointLabelPaint=[];
      return clearRect.apply(this,args);
     };
     CanvasRenderingContext2D.prototype.fillText=function(text,x,y,maxWidth){
-     if(this.canvas.id==='points')window.pointLabelPaint.push({text,x,y,w:Math.min(this.measureText(text).width,maxWidth??Infinity)});
+     if(this.canvas.id==='labelLayer')window.pointLabelPaint.push({text,x,y,w:Math.min(this.measureText(text).width,maxWidth??Infinity)});
      return fillText.apply(this,arguments);
     };
    },lang);

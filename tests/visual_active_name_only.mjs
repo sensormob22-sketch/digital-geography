@@ -25,11 +25,11 @@ try{
    window.paintedLabels=[];
    window.paintedLabelRecords=[];
    proto.clearRect=function(...args){
-    if(this.canvas.id==='points'){window.paintedLabels=[];window.paintedLabelRecords=[];}
+    if(this.canvas.id==='labelLayer'){window.paintedLabels=[];window.paintedLabelRecords=[];}
     return clear.apply(this,args);
    };
    proto.fillText=function(text,...args){
-    if(this.canvas.id==='points'){
+    if(this.canvas.id==='labelLayer'){
      window.paintedLabels.push(String(text));
      window.paintedLabelRecords.push({text:String(text),centered:this.textAlign==='center'});
     }
@@ -97,11 +97,11 @@ try{
   await page.locator('#factClose').click();
   await page.locator('#stage[data-marker-label=""]').waitFor({state:'attached'});
   // Reset clears canvases by resetting their width, so it needn't call the clearRect spy.
-  const overlays=await page.locator('#stage').evaluate(stage=>[...stage.querySelectorAll('#points,#focusLayer')].map(canvas=>{
+  const overlays=await page.locator('#stage').evaluate(stage=>[...stage.querySelectorAll('#points,#focusLayer,#labelLayer')].map(canvas=>{
    const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
    return [canvas.id,getComputedStyle(canvas).visibility,pixels.some((value,index)=>index%4===3&&value!==0)];
   }));
-  assert.deepEqual(overlays,[['focusLayer','hidden',false],['points','hidden',false]],'Reset hides and actually clears both thematic canvases');
+  assert.deepEqual(overlays,[['focusLayer','hidden',false],['points','hidden',false],['labelLayer','hidden',false]],'Reset hides and actually clears all thematic canvases');
   assert.deepEqual(error,[]);
  }finally{await ctx.close();}
 }finally{await browser?.close();await a.close();}
