@@ -16,7 +16,12 @@ export async function auditArchipelagoLabels(browser,base,{language=null,pacific
   const context=await browser.newContext({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  let releaseZones;
   try{
+   if(lang==='ru'){
+    const gate=new Promise(resolve=>{releaseZones=resolve});
+    await context.route('**/natural-zones.json',async route=>{await gate;await route.continue();});
+   }
    await page.addInitScript(locale=>{
     localStorage.setItem('geo_site_lang',locale);
     const {clearRect,fillText}=CanvasRenderingContext2D.prototype;
@@ -50,7 +55,16 @@ export async function auditArchipelagoLabels(browser,base,{language=null,pacific
     if(type==='country')list=list.filter({has:globe.getByText(({ru:'Государство',be:'Дзяржава',en:'Country'})[lang],{exact:true})});
     const row=list.first(),group=row.locator('xpath=ancestor::details').first();
     if(await group.getAttribute('open')===null)await group.locator('summary').click();
-    await row.click();
+    if(releaseZones){
+     await row.scrollIntoViewIfNeeded();
+     const box=await row.boundingBox();assert(box);
+     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+     releaseZones();releaseZones=null;
+     await globe.locator('#stage[data-natural-zones-status="ready"]').waitFor();
+     await page.mouse.up();
+     assert.equal(await globe.locator('#factName').textContent(),text,'Late natural-zone data must not lose the actual pointer click');
+     assert.equal(await globe.locator('#groups button[data-obj^="natural-zone-"]').count(),11,'The full natural-zone group must still appear after selection clears the filter');
+    }else await row.click();
     await globe.locator('#stage[data-flight="done"]').waitFor({timeout:30000});
     assert.equal(await globe.locator('#factName').textContent(),text);
     await stage.evaluate(el=>new Promise(resolve=>el.ownerDocument.defaultView.requestAnimationFrame(resolve)));
@@ -114,7 +128,7 @@ export async function auditArchipelagoLabels(browser,base,{language=null,pacific
    }
    assert.deepEqual(errors,[]);
    console.log('ARCHIPELAGO_LABELS_OK',lang,width,offline?'offline':'online',total);
-  }finally{await context.close();}
+  }finally{releaseZones?.();await context.close();}
  }
 }
 

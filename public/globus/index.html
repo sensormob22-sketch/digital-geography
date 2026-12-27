@@ -818,7 +818,16 @@ function loadNaturalZones(){
  zoneDataState='loading';$('stage').dataset.naturalZonesStatus=zoneDataState;
  naturalZones.load().then(()=>{
   zoneDataState='ready';$('stage').dataset.naturalZonesStatus=zoneDataState;
-  if(grade===7){compileGroups();renderList();redraw();}
+  if(grade===7){
+   // The new zone group is the only catalogue change. Do not replace existing
+   // rows while an unrelated object is being clicked or a search is in progress.
+   const group=naturalZones.group(groups.length,lang);
+   if(group.objects.length&&!groups.some(g=>g.objects.some(o=>o.naturalZone))){
+    groups.splice(1,0,group);
+    if(sidebarPointers.size)pendingZoneList=true;else renderList({zoneOnly:true});
+   }
+   redraw();
+  }
  }).catch(error=>{
   zoneDataState='unavailable';$('stage').dataset.naturalZonesStatus=zoneDataState;console.warn(error);
  });
@@ -948,19 +957,33 @@ function selectedLabel(){
  const province=regionalProvince(chosen)||chosen.climateBelt||chosen.naturalZone;$('selectedCoords').hidden=Boolean(province);
  $('selectedCoords').textContent=chosen.graticule?grid.coordinates(chosen.graticule,lang):province?'':Math.abs(chosen.lat).toFixed(2)+'° '+(chosen.lat>=0?'N':'S')+' · '+Math.abs(chosen.lon).toFixed(2)+'° '+(chosen.lon>=0?'E':'W');
 }
-function renderList(){
+const sidebarPointers=new Set();
+let pendingZoneList=false;
+$('globeSidebar').addEventListener('pointerdown',e=>sidebarPointers.add(e.pointerId),true);
+function settleSidebarPointer(e){
+ if(e.type==='blur')sidebarPointers.clear();else sidebarPointers.delete(e.pointerId);
+ // Let the browser dispatch the actual click before a new group can shift a row.
+ if(!sidebarPointers.size&&pendingZoneList)setTimeout(()=>{
+  if(!sidebarPointers.size&&pendingZoneList){pendingZoneList=false;if(grade===7)renderList({zoneOnly:true});}
+ },0);
+}
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,settleSidebarPointer,true);
+window.addEventListener('blur',settleSidebarPointer);
+function renderList({zoneOnly=false}={}){
  const climatePanel=$('climateBeltsPanel'),gridPanel=$('graticulePanel');
  const list=$('groups');
- if(climatePanel.parentNode===list)list.after(climatePanel);
- if(gridPanel.parentNode===list)list.after(gridPanel);
+ if(!zoneOnly){
+  if(climatePanel.parentNode===list)list.after(climatePanel);
+  if(gridPanel.parentNode===list)list.after(gridPanel);
+ }
  const hits=visible();
  const visibleGroups=groups.map(g=>({...g,objects:g.objects.filter(o=>hits.includes(o))})).filter(g=>g.objects.length);
  const shown=grade===8&&grade8Filter==='all'?window.GLOBE_GRADE8_REGIONS.display(visibleGroups,lang):visibleGroups;
- if(!shown.length){list.innerHTML='<p class="empty">'+t(9)+'</p>';if(grade===6)list.append(gridPanel);return;}
+ if(!shown.length){if(zoneOnly)return;list.innerHTML='<p class="empty">'+t(9)+'</p>';if(grade===6)list.append(gridPanel);return;}
  const outlineKind=o=>WATER_FOCUS.lakeGroup?.(o)?'natural':AREAS.get?.(o.rawName,o)?.kind;
  const place=o=>'<li><button class="place '+(chosen?.id===o.id?'active':'')+(outlineKind(o)?' has-contour '+outlineKind(o)+'-contour':'')+'"'+(grade===8&&G8.type?.(o.rawType)?' data-grade8-kind="'+G8.type(o.rawType)+'" style="--g8-marker:'+G8.colors(G8.type(o.rawType))+'"':'')+' data-obj="'+o.id+'"><span class="dot"></span><span><strong>'+escape(o.name)+'</strong><small>'+escape(o.type)+'</small></span></button></li>';
  const itemList=objects=>'<ul>'+objects.map(place).join('')+'</ul>';
- $('groups').innerHTML=shown.map(g=>{
+ const groupMarkup=g=>{
   const content=g.regionalSections?g.regionalSections.map((name,i)=>{
    const kind=o=>g.grade8Regional?window.GLOBE_GRADE8_REGIONS.section(o):grade7Section(o.rawType);
    const items=g.objects.filter(o=>kind(o)===i);
@@ -970,7 +993,18 @@ function renderList(){
    return (items.length||(!g.grade8Regional&&!filter))?'<details class="regional-section" data-region-section="'+i+'"'+((filter||active===i)?' open':'')+'><summary>'+escape(name)+'</summary>'+itemList(items)+'</details>':'';
   }).join(''):itemList(g.objects);
   return '<details class="group geo-disclosure" data-id="'+g.id+'" '+(g.id===openGroup||!!filter?'open':'')+'><summary>'+escape(g.name)+'</summary>'+content+'</details>';
- }).join('');
+ };
+ if(zoneOnly){
+  const zone=shown.find(g=>g.objects.some(o=>o.naturalZone));
+  if(!zone||list.querySelector('details.group[data-id="'+zone.id+'"]'))return;
+  // Place the new group immediately before the existing climate panel.
+  // Keep the existing catalogue elements and their listeners/focus intact.
+  const template=document.createElement('template');template.innerHTML=groupMarkup(zone);
+  if(climatePanel.parentNode===list)list.insertBefore(template.content,climatePanel);
+  else{list.querySelector('.empty')?.remove();list.append(template.content,climatePanel);}
+  return;
+ }
+ list.innerHTML=shown.map(groupMarkup).join('');
  if(grade===6)list.append(gridPanel);
  if(grade===7){
   const zoneId=groups.find(g=>g.objects.some(o=>o.naturalZone))?.id;
