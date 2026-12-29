@@ -1,5 +1,5 @@
 /* Платформа «Цифровая география». Service Worker: core shell + opt-in works. */
-const VERSION='geo-core-2026-12-remarks29-v3-grid';
+const VERSION='geo-core-2026-12-remarks29-v4-grid';
 const CITY_ARMS='geo-belarus-city-heraldry-v1';
 const CORE=`${VERSION}-shell`;
 const WORKS='geo-offline-works-v6';

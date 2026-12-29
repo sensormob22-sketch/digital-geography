@@ -13,7 +13,8 @@
 .stage{height:var(--globe-h);min-height:0;align-self:start;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#1d4b6c,#0f2038 67%,#0a1427);border-radius:23px;box-shadow:0 14px 35px #1a153d33}
 .stage:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#ffffffe0 .8px,transparent 1.4px);background-size:69px 77px;opacity:.18}
 #canvas,#baseGrid,#gridEdgeLabels,#points,#focusLayer,#labelLayer{position:absolute;inset:0;width:100%;height:100%;display:block}
-#canvas{z-index:0}#baseGrid{z-index:1;pointer-events:none}#gridEdgeLabels{z-index:4;pointer-events:none}#points{z-index:1}#focusLayer{z-index:2;mix-blend-mode:normal}
+#canvas{z-index:0}#baseGrid{z-index:1;pointer-events:none}#gridEdgeLabels{z-index:4;pointer-events:none}
+.stage[data-base-grid-visible="false"] :is(#baseGrid,#gridEdgeLabels){visibility:hidden}#points{z-index:1}#focusLayer{z-index:2;mix-blend-mode:normal}
 /* Text is isolated from every geographic raster, vector, pin and animated shoreline. */
 #labelLayer{z-index:5;pointer-events:none}
 .stage:not([data-selection-active="true"]) :is(#points,#focusLayer,#labelLayer){visibility:hidden}
@@ -1510,7 +1511,12 @@ function drawBaseGrid(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
   ctx.setTransform(dpr,0,0,dpr,0,0);
  }};
- if(!enabled){if(gridSignature!=='political')clear();gridSignature='political';stage.dataset.baseGridLines='0';stage.dataset.baseGridLabels='[]';stage.dataset.baseGridStep='';return;}
+ if(!enabled){
+  // Reset the backing stores on transition just like the selection canvases;
+  // never rely on a transformed clearRect or a cache key to hide old pixels.
+  if(gridSignature!=='political'){line.width=line.width;label.width=label.width;}
+  clear();gridSignature='political';stage.dataset.baseGridLines='0';stage.dataset.baseGridLabels='[]';stage.dataset.baseGridStep='';return;
+ }
  const origin=stage.getBoundingClientRect();
  const obstacles=[...stage.querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{
   const r=e.getBoundingClientRect();return r.width&&r.height?{x:r.x-origin.x-4,y:r.y-origin.y-4,w:r.width+8,h:r.height+8}:null;

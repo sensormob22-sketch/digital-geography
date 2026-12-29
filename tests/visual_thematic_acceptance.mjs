@@ -128,7 +128,7 @@ async function auditGlobeCaption(browser,base){
       const probes=visibleHud.map(node=>{
        const b=node.getBoundingClientRect(),stack=doc.elementsFromPoint(b.x+b.width/2,b.y+b.height/2);
        const i=stack.indexOf(node);
-       return i>=0&&canvas.every(layer=>stack.indexOf(layer)>i);
+       return i>=0&&canvas.filter(layer=>win.getComputedStyle(layer).visibility!=='hidden').every(layer=>stack.indexOf(layer)>i);
       });
       const z=e=>Number(win.getComputedStyle(e).zIndex);
       const captionBox=hud[0].getBoundingClientRect();
