@@ -4,8 +4,9 @@ import {runUpgrade} from './pwa_upgrade_support.mjs';
 const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
 assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
-const remarks25=newCore.includes('remarks25-part1');
-const latest=/curriculum135-v1|remarks25-part1/.test(newCore);
+const remarks29=newCore.includes('remarks29-v1');
+const remarks25=remarks29||newCore.includes('remarks25-part1');
+const latest=remarks29||/curriculum135-v1|remarks25-part1/.test(newCore);
 const remarks19=latest||/remarks19-(part1|parts12)/.test(newCore);
 const part2=latest||newCore.includes('remarks19-parts12');
 const currentsV4=latest||/remarks19-parts12-v(?:[4-9]|[1-9]\d)/.test(newCore);
@@ -15,7 +16,7 @@ const coalUpgrade=issue29||newCore.includes('coal-basins-v2');
 const schoolUpgrade=coalUpgrade||newCore.includes('school-platforms');
 const gridUpgrade=schoolUpgrade||newCore.includes('grade6-graticule');
 const selectedOnly=schoolUpgrade||newCore.includes('graticule-v3');
-const names=[...(newCore.includes('part1-lakes')?['belarus-lake-groups.js']:[]),...(remarks25?['grade8-regional-lists.js','lake-facts.js','river-facts.js','global-river-routes.js']:[]),...(currentsV4?['ocean-current-data.js','ocean-currents.js']:[]),...(reliefV3?['belarus-highland-outlines.js','belarus-rivers-osm.json']:[]),...(part2?['grade6-ocean-areas.js','grade6-lake-records.js','peak-elevations.js','grade11-geoeco.js','grade11-geoeco-areas.js','grade11-geoeco-quarry.js']:[]),'climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js','natural-zones.js']:[]),...(schoolUpgrade?['tectonic-platforms.json']:[]),...(coalUpgrade?['grade8-coal-areas.js','grade8-coal-supplement.js']:[])];
+const names=[...(remarks29?['intermittent-water.js']:[]),...(remarks29||newCore.includes('part1-lakes')?['belarus-lake-groups.js']:[]),...(remarks25?['grade8-regional-lists.js','lake-facts.js','river-facts.js','global-river-routes.js']:[]),...(currentsV4?['ocean-current-data.js','ocean-currents.js']:[]),...(reliefV3?['belarus-highland-outlines.js','belarus-rivers-osm.json']:[]),...(part2?['grade6-ocean-areas.js','grade6-lake-records.js','peak-elevations.js','grade11-geoeco.js','grade11-geoeco-areas.js','grade11-geoeco-quarry.js']:[]),'climate-belts.json','natural-zones.json','belarus-provinces.json',...(gridUpgrade?['graticule.js']:[]),...(selectedOnly?['grade8-petroleum-areas.js','natural-zones.js']:[]),...(schoolUpgrade?['tectonic-platforms.json']:[]),...(coalUpgrade?['grade8-coal-areas.js','grade8-coal-supplement.js']:[])];
 try{
  await runUpgrade(browser,{
   oldDir,newDir,oldCore,newCore,
@@ -83,6 +84,10 @@ try{
    await globe.locator('#search').fill('Озеро Эйр-Норт');
    await globe.getByRole('button',{name:/Озеро Эйр-Норт/}).click();
    assert.match(await globe.locator('#factMeta').innerText(),/Максимальная глубина/);
+   if(remarks29){
+    await globe.locator('#stage[data-flight="done"][data-active-water="Eyre North"]').waitFor();
+    assert(await globe.locator('#stage').evaluate(e=>e.ownerDocument.defaultView.GLOBE_INTERMITTENT_WATER.lakes.find(f=>f.rawName==='Озеро Эйр-Норт').intermittent));
+   }
   }
   await page.goto(base+'/#nomenclature/9');
   await globe.locator('#belarusProvincesControls[data-province-status="ready"]').waitFor({state:'attached'});
@@ -109,6 +114,12 @@ try{
    await globe.locator('[data-graticule-id="north-tropic"]').click();
    await globe.locator('#stage[data-flight="done"][data-selected-graticule="north-tropic"]').waitFor();
    assert.equal(await globe.locator('#graticuleMapLabel').textContent(),'Северный тропик · 23°26′ с. ш.');
+   if(remarks29){
+    assert.equal(await globe.locator('#stage').getAttribute('data-base-grid-visible'),'true');
+    assert(+await globe.locator('#stage').getAttribute('data-base-grid-lines')>=2);
+    assert.equal(await globe.locator('#selectedKind,#selectedCoords').count(),0);
+    assert(await globe.locator('#factMeta').getByText('23°26′ с. ш.',{exact:true}).isVisible());
+   }
    if(remarks19){
     assert(await globe.locator('#groups #graticulePanel').count()===1);
     await globe.locator('#search').fill('Марианский желоб');

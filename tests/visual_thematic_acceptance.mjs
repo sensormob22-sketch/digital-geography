@@ -56,6 +56,33 @@ async function auditGlobeCaption(browser,base){
       'No thematic layer, symbols, or contours before selection or after reset: '+lang+'/'+width+'/'+grade);
     };
     await expectCleanMap();
+    const baseGrid=async()=>{
+     return stageLocator.evaluate(stage=>{
+      const layer=stage.querySelector('#baseGrid'),labels=stage.querySelector('#gridEdgeLabels');
+      const pixels=canvas=>canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0);
+      return {enabled:stage.dataset.baseGridVisible==='true',lines:+stage.dataset.baseGridLines,labels:JSON.parse(stage.dataset.baseGridLabels||'[]'),
+       interval:JSON.parse(stage.dataset.baseGridStep||'null'),linePixels:pixels(layer),labelPixels:pixels(labels),
+       width:layer.clientWidth,height:layer.clientHeight};
+     });
+    };
+    await globe.locator('#stage[data-base-grid-visible="'+(grade<=9?'true':'false')+'"]').waitFor({state:'attached'});
+    const initialGrid=await baseGrid();
+    assert.equal(initialGrid.enabled,grade<=9);
+    assert.equal(initialGrid.linePixels,grade<=9);assert.equal(initialGrid.labelPixels,grade<=9);
+    if(grade<=9){
+     assert(initialGrid.lines>=2&&initialGrid.labels.length>=2);
+     assert(initialGrid.labels.every(a=>a.text.includes('°')&&a.x>=0&&a.x<initialGrid.width&&a.y>=0&&a.y<=initialGrid.height));
+     for(let i=0;i<3;i++)await (mobile?globe.locator('#plus').tap():globe.locator('#plus').click());
+     await stageLocator.evaluate(e=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     const zoomed=await baseGrid();
+     assert(zoomed.linePixels&&zoomed.labelPixels&&zoomed.interval[0]<initialGrid.interval[0],JSON.stringify({initialGrid,zoomed}));
+     await globe.locator('#gesture').press('ArrowRight');
+     await stageLocator.evaluate(e=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     const rotated=await baseGrid();
+     assert(rotated.linePixels&&rotated.labelPixels&&JSON.stringify(rotated.labels)!==JSON.stringify(zoomed.labels),'Grid updates with rotation');
+     await (mobile?globe.locator('#reset').tap():globe.locator('#reset').click());
+     await expectCleanMap();
+    }else assert(!initialGrid.labels.length&&!initialGrid.lines);
     const sub=globe.locator('#captionSub');
     assert.equal(await globe.locator('#caption').count(),0);
     await sub.waitFor();
@@ -76,7 +103,7 @@ async function auditGlobeCaption(browser,base){
     const state=await stageLocator.evaluate(stage=>{
      const doc=stage.ownerDocument,win=doc.defaultView;
      const hud=['#captionSub','#mapMode','#hint','#selected'].map(s=>stage.querySelector(s));
-     const canvas=['#canvas','#points','#focusLayer','#labelLayer','#gesture'].map(s=>stage.querySelector(s));
+     const canvas=['#canvas','#baseGrid','#points','#focusLayer','#gridEdgeLabels','#labelLayer','#gesture'].map(s=>stage.querySelector(s));
      const mobileLayout=win.matchMedia('(max-width:970px)').matches;
      const visibleHud=hud.filter(node=>win.getComputedStyle(node).display!=='none');
      const windows=[...new Set(visibleHud.map(e=>e.closest('.caption')||e)),...canvas];
@@ -103,8 +130,8 @@ async function auditGlobeCaption(browser,base){
        upper:captionBox.top-rect.top<20&&mode.top-rect.top<75&&(mobileLayout||hint.top-rect.top<110),
        aboveDOM:hud.every(e=>z(e.closest('.caption')||e)>Math.max(...['#grade8MapFlag','#graticuleMapLabel','#labelLayer'].map(sel=>z(stage.querySelector(sel))))),
        selectedAbove:z(hud[3])>z(hud[1]),
-       geographicOrder:z(stage.querySelector('#labelLayer'))>Math.max(...['#canvas','#points','#focusLayer','#grade8MapFlag'].map(sel=>z(stage.querySelector(sel)))),
-       noCreditsOnMap:!stage.querySelector('#canalCredit,#highlandCredit,#transsibCredit')};
+       geographicOrder:z(stage.querySelector('#labelLayer'))>Math.max(...['#canvas','#baseGrid','#points','#focusLayer','#gridEdgeLabels','#grade8MapFlag'].map(sel=>z(stage.querySelector(sel)))),
+       noCreditsOnMap:!stage.querySelector('#mapCredits,#canalCredit,#highlandCredit,#indoLandformCredit,#pacificCredit,#transsibCredit')};
      }finally{windows.forEach((e,i)=>e.style.pointerEvents=natural[i]);}
     });
     assert.deepEqual(state,{passThrough:true,probes:mobile?[true,true,true]:[true,true,true,true],transparent:true,hintVisible:!mobile,separate:true,placement:true,upper:true,aboveDOM:true,selectedAbove:true,geographicOrder:true,noCreditsOnMap:true},lang+'/'+width+'/'+grade);
@@ -112,12 +139,11 @@ async function auditGlobeCaption(browser,base){
     await (mobile?reset.tap():reset.click());
     await globe.locator('#selected[hidden]').waitFor({state:'attached'});
     await expectCleanMap();
-    // Actual area/line and actual point in each grade; the mobile bottom card
-    // must not show arbitrary anchor coordinates, but point coordinates remain.
+    // Actual area/line and actual point in each grade; no selection card type or anchor on either layout.
     const coordinateExamples={6:['Африка','Килиманджаро'],7:['Остров Мадагаскар','Килиманджаро'],
      8:['Бразилия','Дуйсбург'],9:['Днепр','Минск'],10:['Китай','Порт Сингапур'],
      11:['Канада','Штаб-квартира ООН']};
-    for(const [index,rawName] of coordinateExamples[grade].entries()){
+    for(const rawName of coordinateExamples[grade]){
      const localizedName=await stageLocator.evaluate((stage,{rawName,lang})=>stage.ownerDocument.defaultView.GLOBE_TRANSLATIONS.name(rawName,lang),{rawName,lang});
      const candidate=globe.locator('#groups button.place').filter({has:globe.locator('strong').filter({hasText:new RegExp('^'+localizedName.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&')+'$')})}).first();
      for(const group of await candidate.locator('xpath=ancestor::details').all()){
@@ -129,9 +155,13 @@ async function auditGlobeCaption(browser,base){
      const paint=await stageLocator.evaluate(e=>e.ownerDocument.defaultView.mapTextByLayer);
      assert(!(paint.points||[]).some(t=>/\p{L}{2}/u.test(t)),'Geographic names must not be painted on the geometry canvas: '+JSON.stringify(paint));
      assert((paint.labelLayer||[]).some(t=>/\p{L}{2}/u.test(t)),lang+'/'+width+'/'+grade+'/'+rawName+' actual foreground label');
-     const coords=globe.locator('#selectedCoords');
-     assert.equal(await coords.isVisible(),!mobile||index===1,lang+'/'+width+'/'+grade+'/'+rawName+' anchor coordinates');
-     if(!mobile||index===1)assert.match(await coords.textContent(),/°/);
+     assert.equal(await globe.locator('#selectedCoords,#selectedKind').count(),0,lang+'/'+width+'/'+grade+'/'+rawName+' no HUD anchor/type');
+     assert((await globe.locator('#factKind').textContent()).trim());
+     const isPhysical=(await globe.locator('#mapMode').textContent())===({ru:'Физический глобус',be:'Фізічны глобус',en:'Physical globe'}[lang]);
+     const selectedGrid=await baseGrid();
+     assert.equal(selectedGrid.enabled,isPhysical);
+     assert.equal(selectedGrid.linePixels,isPhysical);
+     if(!isPhysical)assert(!selectedGrid.labelPixels&&!selectedGrid.lines&&!selectedGrid.labels.length);
      await (mobile?reset.tap():reset.click());
      await expectCleanMap();
     }

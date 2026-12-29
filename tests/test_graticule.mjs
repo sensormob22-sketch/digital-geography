@@ -55,3 +55,13 @@ assert.equal(g.coordinates(g.get('south-polar-circle'),'be'),'66°34′ пд. ш
 assert.equal(g.coordinates(g.get('date-line'),'en'),'≈ 180°');
 assert.equal(g.coordinates(g.get('meridian-180'),'en'),'180°');
 console.log('10 curriculum features, spherical sampling, horizon, antimeridian and fit verified');
+for(const [w,h] of [[320,300],[900,650]]) for(const lat of [-90,-83,-45,0,53,83,90]) for(const lon of [-179,0,179]) for(const zoom of [.16,1,5,20,100,650]){
+ const geometry=g.adaptiveGeometry(w,h,zoom,lon*R,lat*R,project(lon*R,lat*R,Math.min(w,h)*.445*zoom,w/2,h/2));
+ assert(geometry.lines.length>0&&geometry.lines.length<120,JSON.stringify({w,h,lat,lon,zoom,count:geometry.lines.length}));
+ assert(geometry.lines.every(line=>line.paths.every(path=>path.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.001&&p.x<=w+.001&&p.y>=-.001&&p.y<=h+.001))));
+ assert.equal(new Set(geometry.lines.map(line=>line.axis+'-'+Math.round(line.angle*3600))).size,geometry.lines.length);
+}
+assert(g.adaptiveInterval(200)<g.adaptiveInterval(5));
+assert.equal(g.gridAngle(-.25,'lat','en'),'0°15′ S');
+assert.equal(g.gridAngle(180,'lon','ru'),'180°');
+console.log('Adaptive grid: 252 camera cases, stage clipping, no duplicate dateline, fine intervals');

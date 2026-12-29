@@ -129,6 +129,124 @@
   const maxRadius=Math.min((w/2-insetX)/spanX,(h/2-insetY)/spanY);
   return {lat,lon,zoom:Math.max(.16,Math.min(5,maxRadius/Math.max(1,base)))};
  }
+ // Base graticule is independent of the ten selectable curriculum features.
+ // Intervals are standard angular increments, selected in CSS pixels rather
+ // than device pixels. Limit the sampled geographic cap to the view, even
+ // when the camera is zoomed to an individual city.
+ const intervals=[1/60,1/30,1/12,1/6,.25,.5,1,2,5,10,15,20,30,45,60,90];
+ function adaptiveInterval(pixelPerDegree,target=65){
+  return intervals.find(n=>n*pixelPerDegree>=target)||90;
+ }
+ const clip=(n,a,b)=>Math.max(a,Math.min(b,n));
+ function gridAngle(n,axis,lang){
+  const sec=Math.round(Math.abs(n)*3600),deg=Math.floor(sec/3600),min=Math.floor(sec%3600/60),s=sec%60;
+  const dir=sec===0||deg===180?'':' '+locale(lang).directions[axis==='lat'?(n>0?0:1):(n>0?2:3)];
+  return deg+'°'+(min||s?min+'′':'')+(s?s+'″':'')+dir;
+ }
+ // Geographic bounds of the visible screen's enclosing spherical cap.
+ function adaptiveGeometry(w,h,zoom,lon,lat,project){
+  const radius=Math.min(w,h)*.445*zoom;
+  if(!Number.isFinite(radius)||radius<=0)return {lines:[],latStep:90,lonStep:90};
+  const cap=Math.asin(Math.min(1,Math.hypot(w/2,h/2)/radius))+1e-8;
+  const phiMin=Math.max(-90,(lat-cap)/RAD),phiMax=Math.min(90,(lat+cap)/RAD);
+  const allLongitudes=cap>=Math.PI/2-Math.abs(lat);
+  const lambdaHalf=allLongitudes?180:Math.asin(clip(Math.sin(cap)/Math.cos(lat),0,1))/RAD;
+  const lambda0=lon/RAD,lambdaMin=lambda0-lambdaHalf,lambdaMax=lambda0+lambdaHalf;
+  const pixels=radius*RAD;
+  const latStep=adaptiveInterval(pixels),lonStep=adaptiveInterval(pixels*Math.max(.000001,Math.cos(lat),Math.sin(cap*.65)));
+  const lines=[];
+  function makeLine(axis,angle,from,to){
+   const fixed=angle*RAD;
+   const samplePixels=radius*(axis==='lat'?Math.max(.0001,Math.cos(fixed)):1);
+   const maxStep=Math.min(2,Math.max(.002,5/Math.max(1,samplePixels)/RAD));
+   const count=Math.max(1,Math.ceil((to-from)/maxStep)),paths=[];
+   const at=t=>axis==='lat'?project(fixed,t*RAD):project(t*RAD,fixed);
+   let segment=null;
+   // Clip the line against the stage, after separately clipping the horizon.
+   function clipScreen(a,b){
+    const dx=b.x-a.x,dy=b.y-a.y;let lo=0,hi=1;
+    for(const [p,q] of [[-dx,a.x],[dx,w-a.x],[-dy,a.y],[dy,h-a.y]]){
+     if(!p){if(q<0)return null;continue;}
+     const t=q/p;
+     if(p<0)lo=Math.max(lo,t);else hi=Math.min(hi,t);
+     if(lo>hi)return null;
+    }
+    return [{x:a.x+dx*lo,y:a.y+dy*lo},{x:a.x+dx*hi,y:a.y+dy*hi}];
+   }
+   let prev=at(from);
+   for(let i=1;i<=count;i++){
+    const a=from+(to-from)*(i-1)/count,b=from+(to-from)*i/count;
+    const next=at(b),pv=prev.vis>=0,nv=next.vis>=0;
+    let left=prev,right=next;
+    if(pv!==nv){
+     let lo=a,hi=b;
+     for(let j=0;j<14;j++){const m=(lo+hi)/2;if((at(m).vis>=0)===pv)lo=m;else hi=m;}
+     const cross=at((lo+hi)/2);
+     if(pv)right=cross;else left=cross;
+    }
+    const pair=(pv||nv)&&clipScreen(left,right);
+    if(pair){
+     if(!segment||Math.hypot(segment.at(-1).x-pair[0].x,segment.at(-1).y-pair[0].y)>.03){
+      segment=[pair[0]];paths.push(segment);
+     }
+     segment.push(pair[1]);
+    }else segment=null;
+    prev=next;
+   }
+   const visibleLength=paths.reduce((sum,path)=>sum+path.slice(1).reduce((d,v,i)=>d+Math.hypot(v.x-path[i].x,v.y-path[i].y),0),0);
+   if(visibleLength>=10)lines.push({axis,angle:axis==='lat'?angle:((angle+180)%360+360)%360-180,paths,visibleLength});
+  }
+  for(let i=Math.ceil(phiMin/latStep);i<=Math.floor(phiMax/latStep);i++){
+   const angle=i*latStep;if(Math.abs(angle)<90-1e-8)makeLine('lat',angle,lambdaMin,lambdaMax);
+  }
+  const seen=new Set();
+  for(let i=Math.ceil(lambdaMin/lonStep);i<=Math.floor(lambdaMax/lonStep);i++){
+   const a=i*lonStep,k=Math.round((((a+180)%360+360)%360-180)*3600);
+   if(seen.has(k))continue;seen.add(k);makeLine('lon',a,phiMin,phiMax);
+  }
+  return {lines,latStep,lonStep};
+ }
+ function drawAdaptiveGrid(lineCtx,textCtx,project,w,h,zoom,lon,lat,lang,obstacles=[],selected){
+  const frame=adaptiveGeometry(w,h,zoom,lon,lat,project);
+  lineCtx.save();textCtx.save();
+  lineCtx.lineCap='round';lineCtx.lineJoin='round';
+  lineCtx.strokeStyle='rgba(8,25,42,.49)';lineCtx.lineWidth=1.5;
+  function paint(){
+   lineCtx.beginPath();
+   for(const line of frame.lines){
+    // Leave the selected line to its existing high-contrast curriculum overlay.
+    if(selected&&((selected.kind===0&&line.axis==='lat'&&Math.abs(selected.lat-line.angle)<1e-7)||(selected.kind===1&&selected.id!=='date-line'&&line.axis==='lon'&&Math.abs(Math.sin((selected.lon-line.angle)*RAD/2))<1e-7)))continue;
+    for(const path of line.paths){lineCtx.moveTo(path[0].x,path[0].y);for(const p of path.slice(1))lineCtx.lineTo(p.x,p.y);}
+   }
+   lineCtx.stroke();
+  }
+  paint();lineCtx.strokeStyle='rgba(232,246,255,.49)';lineCtx.lineWidth=.65;paint();
+  textCtx.font='600 10px system-ui,sans-serif';textCtx.textBaseline='middle';textCtx.textAlign='left';textCtx.lineWidth=2.8;textCtx.strokeStyle='rgba(5,20,33,.93)';textCtx.fillStyle='#e7f5ff';
+  const occupied=obstacles.slice(),labels=[];
+  const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  // Prefer window-edge crossings. At overview scale the globe is wholly
+  // inside the window, so use the corresponding ends of its visible arcs.
+  for(const line of frame.lines.slice().sort((a,b)=>b.visibleLength-a.visibleLength)){
+   if(selected&&((selected.kind===0&&line.axis==='lat'&&Math.abs(selected.lat-line.angle)<1e-7)||(selected.kind===1&&selected.id!=='date-line'&&line.axis==='lon'&&Math.abs(Math.sin((selected.lon-line.angle)*RAD/2))<1e-7)))continue;
+   const text=gridAngle(line.angle,line.axis,lang),tw=textCtx.measureText(text).width;
+   const pts=line.paths.flat(), candidates=pts.filter((_,i)=>i%Math.max(1,Math.floor(pts.length/40))===0);
+   for(const p of line.paths){candidates.push(p[0],p.at(-1));}
+   const rank=p=>line.axis==='lat'?Math.min(p.x,w-p.x):Math.min(p.y,h-p.y);
+   candidates.sort((a,b)=>rank(a)-rank(b));
+   const nearest=rank(candidates[0]);
+   for(const p of candidates){
+    if(rank(p)-nearest>Math.max(22,Math.min(w,h)*.065))break;
+    const left=clip(p.x+(p.x<w/2?5:-tw-5),4,Math.max(4,w-tw-4));
+    const top=clip(p.y+(line.axis==='lon'?(p.y<h/2?7:-7):0),8,h-8);
+    const box={x:left-5,y:top-9,w:tw+10,h:18};
+    if(occupied.some(b=>overlaps(box,b)))continue;
+    textCtx.strokeText(text,left,top);textCtx.fillText(text,left,top);occupied.push(box);
+    labels.push({axis:line.axis,angle:line.angle,text,x:left,y:top});break;
+   }
+  }
+  lineCtx.restore();textCtx.restore();
+  return {latStep:frame.latStep,lonStep:frame.lonStep,lines:frame.lines.length,labels};
+ }
  function controls(panel,getState,choose){
   const title=panel.querySelector('summary'),list=panel.querySelector('#graticuleGroups');
   let language='',available=false;
@@ -211,5 +329,5 @@
   }
   return {sync,draw,hit};
  }
- return {entries,get:id=>byId.get(id),label,mapLabel,coordinates,type,meta,language:locale,sample,segments,focus,controls};
+ return {entries,get:id=>byId.get(id),label,mapLabel,coordinates,type,meta,language:locale,sample,segments,focus,controls,adaptiveInterval,adaptiveGeometry,drawAdaptiveGrid,gridAngle};
 });

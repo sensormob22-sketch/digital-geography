@@ -44,7 +44,11 @@ export async function auditGraticule(browser,base,out){
     await hit(select(entry.id));await active(entry.id);
     assert.equal(await select(entry.id).getAttribute('aria-pressed'),'true');
     assert.equal(await panel.locator('button[aria-pressed=true]').count(),1);
-    assert.equal(await frame.locator('#selectedCoords').textContent(),g.coordinates(entry,lang));
+    assert.equal(await frame.locator('#selectedCoords,#selectedKind').count(),0,'Type and anchor coordinates belong to fact card');
+    assert.equal(await frame.locator('#factMeta dd').textContent(),g.coordinates(entry,lang));
+    assert.equal(await frame.locator('#factKind').textContent(),g.type(entry,lang));
+    assert.equal(await stage.getAttribute('data-base-grid-visible'),'true');
+    assert(+await stage.getAttribute('data-base-grid-lines')>=2);
     assert.equal(await mapLabel.textContent(),g.mapLabel(entry,lang));
     const drawn=await stage.evaluate((el,check)=>{
      const doc=el.ownerDocument, w=doc.defaultView;
