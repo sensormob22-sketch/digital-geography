@@ -1504,7 +1504,12 @@ function drawBaseGrid(){
  const lineCtx=line.getContext('2d'),textCtx=label.getContext('2d');
  const enabled=mapMode==='physical';
  stage.dataset.baseGridVisible=String(enabled);
- const clear=()=>{for(const ctx of [lineCtx,textCtx]){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);}};
+ const clear=()=>{for(const ctx of [lineCtx,textCtx]){
+  // CSS size times DPR can be a fractional pixel. Clear the complete backing
+  // store, including the rounded edge column/row, before restoring CSS units.
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ }};
  if(!enabled){if(gridSignature!=='political')clear();gridSignature='political';stage.dataset.baseGridLines='0';stage.dataset.baseGridLabels='[]';stage.dataset.baseGridStep='';return;}
  const origin=stage.getBoundingClientRect();
  const obstacles=[...stage.querySelectorAll('.zoom,.caption,#mapMode,#hint,#selected:not([hidden])')].map(e=>{

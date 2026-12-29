@@ -44,14 +44,15 @@ async function auditGlobeCaption(browser,base){
      // The public navigation helper renders synchronously. Then the browser
      // may deliver both history events while the iframe's request is pending.
      const retained=await page.evaluate(()=>{
+      const previous=document.querySelector('#geographyGlobe');
       window.GeographySite.navigate('nomenclature',9);
       const frame=document.querySelector('#geographyGlobe');
       window.dispatchEvent(new PopStateEvent('popstate'));
       const during=document.querySelector('#geographyGlobe');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
-      return frame===during&&frame===document.querySelector('#geographyGlobe')&&frame?.isConnected;
+      return previous===frame&&frame===during&&frame===document.querySelector('#geographyGlobe')&&frame?.isConnected;
      });
-     assert(retained,'Repeated history events must not destroy a pending grade iframe');
+     assert(retained,'Grade changes and repeated history events must retain one iframe browsing context');
     }
     await page.goto(base+'/#nomenclature/'+grade);
     const globe=await localizedGlobe(page,grade,lang);
@@ -173,7 +174,7 @@ async function auditGlobeCaption(browser,base){
      const isPhysical=(await globe.locator('#mapMode').textContent())===({ru:'Физический глобус',be:'Фізічны глобус',en:'Physical globe'}[lang]);
      const selectedGrid=await baseGrid();
      assert.equal(selectedGrid.enabled,isPhysical);
-     assert.equal(selectedGrid.linePixels,isPhysical);
+     assert.equal(selectedGrid.linePixels,isPhysical,lang+'/'+width+'/'+grade+'/'+rawName+' grid backing store must fully clear on political mode');
      if(!isPhysical)assert(!selectedGrid.labelPixels&&!selectedGrid.lines&&!selectedGrid.labels.length);
      await (mobile?reset.tap():reset.click());
      await expectCleanMap();
