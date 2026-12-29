@@ -14,7 +14,7 @@ export function globeBrowserMatrix(){
 /** Wait for the loaded, localized globe, not the iframe's src or static markup. */
 export async function localizedGlobe(page, grade, lang){
  const selector='iframe#geographyGlobe';
- await page.waitForFunction(({selector,grade,lang})=>{
+ try{await page.waitForFunction(({selector,grade,lang})=>{
   const frame=document.querySelector(selector);
   const doc=frame?.contentDocument;
   // An iframe navigation can expose a Document before its root exists.
@@ -23,6 +23,9 @@ export async function localizedGlobe(page, grade, lang){
   return doc.querySelector('#gradeButtons button[data-grade="'+grade+'"][aria-pressed="true"]')
    &&doc.querySelector('#groups button[data-obj]')
    &&typeof frame.contentWindow?.GLOBE_TRANSLATIONS?.name==='function';
- },{selector,grade,lang});
+ },{selector,grade,lang});}catch(error){
+  const state=await page.evaluate(selector=>{const frame=document.querySelector(selector),doc=frame?.contentDocument;return {url:location.href,frameSrc:frame?.getAttribute('src'),frameUrl:doc?.URL,frameReady:doc?.readyState,lang:doc?.documentElement?.lang,selectedGrade:doc?.querySelector('#gradeButtons button[aria-pressed="true"]')?.dataset.grade,rows:doc?.querySelectorAll('#groups button[data-obj]').length,translations:typeof frame?.contentWindow?.GLOBE_TRANSLATIONS?.name,status:doc?.querySelector('#status')?.textContent};},selector).catch(e=>({diagnosticError:String(e)}));
+  console.error('Localized globe readiness failed',JSON.stringify({grade,lang,state}));throw error;
+ }
  return page.frameLocator(selector);
 }

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','public','globus'),window={};
 const sandbox=vm.createContext({window});
-for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','grade10-urban-outlines.js','area-renderer.js','belarus-lake-groups.js','water-focus.js','vector-map.js','vendor/globe-geodesy.js','belarus-province-facts.js','belarus-provinces-layer.js','archipelago-islands.js','archipelago-labels.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+for(const file of ['objects.js','areas.js','grade7-areas.js','belarus-grade9-areas.js','belarus-yelnia-ramsar.js','grade10-urban-outlines.js','area-renderer.js','belarus-lake-groups.js','intermittent-water.js','water-focus.js','vector-map.js','vendor/globe-geodesy.js','belarus-province-facts.js','belarus-provinces-layer.js','archipelago-islands.js','archipelago-labels.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
 const data=window.GLOBE_AREAS,render=window.GLOBE_AREA_RENDERER,vector=window.GLOBE_VECTOR_MAP,cat=window.GLOBE_CATALOG;
 assert(vector&&vector.draw&&vector.hashHue,'Vector map module required');
 assert(data?.get&&render?.draw&&render?.nearContour,'Area catalogue and renderer must load');
@@ -38,9 +38,26 @@ const grade7Areas=window.GLOBE_GRADE7_AREAS;
 assert.deepEqual(Object.keys(grade7Areas).sort(),grade7.dedicatedGrade7Outlines,'Grade 7 contour fixture mismatch');
 for(const [name,shape] of Object.entries(grade7Areas)){
  assert(Object.hasOwn(grade7.required,name)&&!data.get(name),'New outline must supplement, not replace existing contours: '+name);
- assert.equal(shape.quality,'schematic','Classroom simplifications are not survey boundaries');
+ assert.equal(shape.quality,name==='Индо-Гангская низменность'?'named-landforms':'schematic','Classroom simplifications are not survey boundaries');
  assert(shape.rings.length&&shape.rings.every(r=>r.length>=3&&r.every(([lat,lon])=>Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)),'Invalid Grade 7 outline: '+name);
 }
+
+const indo=grade7Areas['Индо-Гангская низменность'];
+assert.equal(indo.sourceID,'NLWv2/1/35');assert.equal(indo.license,'CC BY 4.0');
+assert.equal(indo.rings.length,22,'Every polygon component and hole must be kept');
+assert.equal(indo.rings.reduce((n,r)=>n+r.length,0),2507);
+function insideIndo(lat,lon){
+ let hits=0;
+ for(const ring of indo.rings)for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const [a,x]=ring[i],[b,y]=ring[j];
+  if((a>lat)!==(b>lat)&&lon<(y-x)*(lat-a)/(b-a)+x)hits++;
+ }
+ return hits%2===1;
+}
+for(const [lat,lon] of [[26.022,84.341],[31.55,74.34],[28.61,77.21],[25.61,85.14],[23.8,90.4],[24.2,67.5]])
+ assert(insideIndo(lat,lon),'Named plains must encompass the Punjab, Ganges and Indus delta');
+for(const [lat,lon] of [[27.71,85.32],[29.65,91.1],[21.14,79.08],[18,80]])
+ assert(!insideIndo(lat,lon),'Named plains must not include the mountains or southern plateau');
 
 for(const name of referenceOnly7)assert(Object.hasOwn(grade7.required,name)&&!data.get(name),
  'Grade 7 reference-only feature must be approved and must not hide a real outline: '+name);
@@ -61,6 +78,11 @@ for(const grade of [6,7,8,9,10,11])for(const [,rows] of cat[grade])for(const ent
  if(grade===9&&type==='Группа озёр'&&Object.hasOwn(lakeCounts,name)){
   const match=window.GLOBE_WATER_FOCUS.matching({rawName:name,rawType:type,lat:+lat,lon:+lon},null,null);
   assert(match?.lakeGroup&&match.f.lakes.length===lakeCounts[name]&&match.f.paths.length>=lakeCounts[name]&&!data.get(name),'Separate sourced water surfaces expected, never a schematic oval: '+name);
+  continue;
+ }
+ if(['Озеро Титикака','Озеро Эйр-Норт'].includes(name)){
+  const match=window.GLOBE_WATER_FOCUS.matching({rawName:name,rawType:type,lat:+lat,lon:+lon},null,null);
+  assert(match?.f.paths[0].length>=250&&!data.get(name),'Exact source shoreline expected: '+name);
   continue;
  }
  if(areaType.test(type)&&!orientationOnly.has(name)&&!(grade===7&&referenceOnly7.has(name))&&!(grade===9&&referenceOnly9.has(name)))assert(data.get(name)||(grade===7&&grade7Areas[name])||(grade===9&&grade9Areas[name]),'Missing areal outline for '+name+' ('+type+')');

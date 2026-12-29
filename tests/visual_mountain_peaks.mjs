@@ -43,7 +43,7 @@ try{
     await press(row);
     await page.locator('#stage[data-flight="done"]').waitFor({timeout:20000});
     assert.equal(await page.locator('#factKind').textContent(),names[lang][2]);
-    assert.equal(await page.locator('#selectedKind').textContent(),names[lang][2]);
+    assert.equal(await page.locator('#selectedKind,#selectedCoords').count(),0);
     const height=await page.locator('#factMeta dd').last().textContent();
     assert.equal(height.replace(/[^0-9]/g,''),grade===7?'5895':'345');
     assert.equal(await page.locator('#selectedName').textContent(),name+' ('+height+')');

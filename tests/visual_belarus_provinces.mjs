@@ -75,7 +75,7 @@ export async function auditBelarusProvinces(browser,base,only=null){
     else assert.match(fields[1],/кантыненталь|континенталь|continental/i);
     assert(fields[2].length>55);
     assert.equal(await globe.locator('#selectedName').textContent(),provinceName);
-    assert(await globe.locator('#selectedCoords').evaluate(node=>node.hidden),'A polygon is not presented as a fixed coordinate');
+    assert.equal(await globe.locator('#selectedCoords,#selectedKind').count(),0,'A polygon is not presented as a fixed coordinate');
     const stack=await globe.locator('#selected').evaluate(node=>{
      const stage=node.closest('#stage');
      return [node,stage.querySelector('.caption'),stage.querySelector('#mapMode')]

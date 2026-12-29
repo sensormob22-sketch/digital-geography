@@ -52,7 +52,7 @@ export async function auditNaturalZones(browser,base,out){
     await active.waitFor();
     assert.equal(await frame.locator('#mapMode').textContent(),basemap);
     assert.deepEqual(await frame.locator('#factMeta dd').allTextContents(),Object.entries(source.cards[id].text[lang]).filter(([k])=>k!=='name').map(([,v])=>v));
-    assert(await frame.locator('#selectedCoords').evaluate(node=>node.hidden));
+    assert.equal(await frame.locator('#selectedCoords,#selectedKind').count(),0);
     const name=source.cards[id].text[lang].name;
     assert.equal(await frame.locator('#factName').textContent(),name);
     assert.equal(await stage.getAttribute('data-marker-label'),name);

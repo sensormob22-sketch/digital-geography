@@ -65,6 +65,9 @@ jobs:
           GLOBE_QA_CASE=en-390-offline node tests/visual_belarus_lake_groups.mjs
           node tests/visual_active_name_only.mjs
           node tests/visual_ocean_currents.mjs
+          node tests/visual_indo_gangetic.mjs
+          node tests/visual_ocean_floor.mjs
+          GLOBE_QA_CASE=ru-1365-online node tests/visual_intermittent_water.mjs
       - name: Сохранить изображения визуального теста
         if: always()
         uses: actions/upload-artifact@v4

@@ -4,7 +4,7 @@ import {globeBrowserMatrix} from './globe_browser_matrix.mjs';
 import {twoBuildServer} from './pwa_upgrade_support.mjs';
 const a=await twoBuildServer('dist','dist');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
-const cases=[[6,'Конго'],[6,'Янцзы'],[6,'Муррей'],[7,'Янцзы'],[7,'Река Муррей'],[8,'Янцзы'],[8,'Река Муррей']];
+const cases=[[6,'Конго'],[6,'Янцзы'],[6,'Муррей'],[6,'Амазонка'],[7,'Река Ориноко'],[7,'Янцзы'],[7,'Река Муррей'],[8,'Янцзы'],[8,'Река Муррей']];
 try{
  for(const [lang,width,offline] of globeBrowserMatrix()){
   const mobile=width<600,c=await browser.newContext({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});c.setDefaultTimeout(60000);

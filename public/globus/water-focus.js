@@ -59,8 +59,12 @@ function lakeContains(feature,lon,lat){
 }
 function documentedRiver(o){
  if(!o||! /^(Река|Приток)/.test(o.rawType||''))return null;
- const routes=window.GLOBE_GLOBAL_RIVER_ROUTES?.rivers||[];
+ const routes=[...(window.GLOBE_GLOBAL_RIVER_ROUTES?.rivers||[]),...(window.GLOBE_INTERMITTENT_WATER?.rivers||[])];
  return routes.find(f=>(f.rawName===o.rawName||f.aliases?.includes(o.rawName))&&f.paths?.[0]?.length>1)||null;
+}
+function documentedLake(o){
+ if(!o||! /Озеро|Группа озёр|Море-озеро|Водохранилище/.test(o.rawType||''))return null;
+ return window.GLOBE_INTERMITTENT_WATER?.lakes?.find(f=>f.rawName===o.rawName)||null;
 }
 function lakeGroup(o){
  return o?.rawType==="Группа озёр"?window.GLOBE_BELARUS_LAKE_GROUPS?.groups?.[o.rawName]||null:null;
@@ -87,6 +91,12 @@ function matching(o,global,regional){
   if(f)return {f,kind,source:'OpenStreetMap',distance:0};
   const documented=documentedRiver(o);
   if(documented)return {f:documented,kind,source:documented.sourceName||documented.sourceLabel||'documented',distance:0,documented:true};
+ }
+ // These offline 1:10m shorelines are structurally matched by exact school key.
+ // They supersede the 1:50m sources and old schematic teaching ovals.
+ if(kind==='lakes'){
+  const detailed=documentedLake(o);
+  if(detailed)return {f:detailed,kind,source:detailed.sourceLabel,distance:0};
  }
  const ref={lat:o.lat,lon:o.lon};
  const names=[o.rawName,...String(aliases[o.rawName]||'').split('|')].map(fold).filter(Boolean);
@@ -171,8 +181,11 @@ function draw(ctx,match,project,seconds,reducedMotion=false){
  if(!match?.f?.paths?.length)return;
  const isLake=match.kind==='lakes',phase=reducedMotion?0:Math.sin(seconds*4.2);
  const outer=match.lakeGroup?3.6+phase*.6:isLake?7.2+phase*1.25:8.5+phase*1.8;
- ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);
- const parts=match.lakeGroup?match.f.lakes.flatMap(l=>l.polygons):match.f.paths.map(r=>[r]);
+ // Intermittent waters have true gaps in all three outline strokes. Butt
+ // caps keep the dash spaces open even at the widest animated stroke.
+ const intermittent=match.f.intermittent===true;
+ ctx.save();ctx.lineCap=intermittent?'butt':'round';ctx.lineJoin='round';ctx.setLineDash(intermittent?[14,11]:[]);
+ const parts=match.lakeGroup?match.f.lakes.flatMap(l=>l.polygons):(match.f.polygons||match.f.paths.map(r=>[r]));
  for(const rings of parts){
   ctx.beginPath();let visible=false;
   for(const line of rings){
@@ -190,7 +203,8 @@ function draw(ctx,match,project,seconds,reducedMotion=false){
   }
   }
   if(!visible)continue;
-  if(isLake){ctx.globalAlpha=.10+.035*(phase+1);ctx.fillStyle='#10ecff';ctx.fill('evenodd');}
+  // A normally dry lake's boundary is shown without a permanent-water fill.
+  if(isLake&&!intermittent){ctx.globalAlpha=.10+.035*(phase+1);ctx.fillStyle='#10ecff';ctx.fill('evenodd');}
   ctx.globalAlpha=.65;ctx.lineWidth=outer;ctx.strokeStyle='#071d43';ctx.stroke();
   ctx.globalAlpha=.94;ctx.lineWidth=match.lakeGroup?2.1+phase*.35:isLake?4+phase*.9:4.7+phase*1.2;
   ctx.strokeStyle=phase>=0?'#4ffff4':'#ffec69';ctx.stroke();
@@ -198,5 +212,5 @@ function draw(ctx,match,project,seconds,reducedMotion=false){
  }
  ctx.restore();
 }
-window.GLOBE_WATER_FOCUS={aliases,fold,matching,lakeGroup,documentedRiver,focusFor,draw,boundsFromPaths};
+window.GLOBE_WATER_FOCUS={aliases,fold,matching,lakeGroup,documentedRiver,documentedLake,focusFor,draw,boundsFromPaths};
 })();

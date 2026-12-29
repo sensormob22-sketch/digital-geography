@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build local school outlines with GDAL/GEOS; write output to pacific-areas.js."""
-import csv, io, json, math, subprocess, urllib.parse
+import csv, io, json, math, subprocess, sys, urllib.parse
+from pathlib import Path
 from osgeo import ogr, osr
 ogr.UseExceptions()
 osr.UseExceptions()
@@ -37,7 +38,6 @@ def feature(name,grade,quality,rings,source,source_ids):
     return dict(name=name,grade=grade,kind='natural',quality=quality,rings=rings,source=source,sourceIds=source_ids)
 # Clip the bathymetric source at the documented feature envelope.
 defs={
-    'Чилийский жёлоб': (7,[3],(-76.5,-56.8333,-70,-51.75),592),
     'Марианский желоб': (6,[41,44],(140,11,149.5,24.5),1870),
     'Зондский жёлоб': (7,[13,14,15,21],(100,-12.5,119,-4.5),3017),
 }
@@ -110,5 +110,7 @@ result[RING]=feature(RING,6,'schematic-volcanic-belt',ring,
     dict(citation='Hayes et al. (2018), USGS Slab2 (CC0), generalized display corridor',
          url='https://pubs.usgs.gov/gip/dynamic/fire.html',axis='https://doi.org/10.5066/F7PV6JNV',licenseUrl='https://creativecommons.org/publicdomain/zero/1.0/'),arcs)
 result[RING]['focus']=dict(lon=-171,lat=21,zoom=1.02)
-print('/* '+ATTR+'; data reduced and clipped. USGS Slab2 CC0, doi:10.5066/F7PV6JNV. See docs/PACIFIC_AREAS.md. */')
+# Refresh the corrected Chile trench and both catalogued ocean basins.
+result.update(json.loads(subprocess.check_output([sys.executable,str(Path(__file__).with_name('prepare-ocean-floor-details.py'))])))
+print('/* '+ATTR+'; data reduced and clipped. USGS Slab2 CC0, doi:10.5066/F7PV6JNV. IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net. See docs/PACIFIC_AREAS.md. */')
 print('window.GLOBE_PACIFIC_AREAS='+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';')
