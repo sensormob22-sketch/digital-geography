@@ -40,6 +40,19 @@ async function auditGlobeCaption(browser,base){
     await context.setOffline(true);
    }
    for(const grade of [6,7,8,9,10,11]){
+    if(grade===9){
+     // The public navigation helper renders synchronously. Then the browser
+     // may deliver both history events while the iframe's request is pending.
+     const retained=await page.evaluate(()=>{
+      window.GeographySite.navigate('nomenclature',9);
+      const frame=document.querySelector('#geographyGlobe');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      const during=document.querySelector('#geographyGlobe');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return frame===during&&frame===document.querySelector('#geographyGlobe')&&frame?.isConnected;
+     });
+     assert(retained,'Repeated history events must not destroy a pending grade iframe');
+    }
     await page.goto(base+'/#nomenclature/'+grade);
     const globe=await localizedGlobe(page,grade,lang);
     const stageLocator=globe.locator('#stage');

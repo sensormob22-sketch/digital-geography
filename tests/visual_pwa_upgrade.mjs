@@ -4,7 +4,7 @@ import {runUpgrade} from './pwa_upgrade_support.mjs';
 const [oldDir,newDir,oldCore,newCore]=process.argv.slice(2);
 assert(oldDir&&newDir&&oldCore&&newCore,'Pass OLD_DIST NEW_DIST OLD_CACHE NEW_CACHE');
 const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
-const remarks29=newCore.includes('remarks29-v1');
+const remarks29=/remarks29-v[12]-grid/.test(newCore);
 const remarks25=remarks29||newCore.includes('remarks25-part1');
 const latest=remarks29||/curriculum135-v1|remarks25-part1/.test(newCore);
 const remarks19=latest||/remarks19-(part1|parts12)/.test(newCore);

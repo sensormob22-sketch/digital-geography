@@ -64,7 +64,7 @@ function nomenPage(grade){
  const n=grade||6;
  const label={ru:'Учебный глобус',be:'Вучэбны глобус',en:'Learning globe'}[lang];
  const url='globus/index.html?grade='+n+'&theme='+theme;
- return '<section class="globe-area"><iframe id="geographyGlobe" src="'+url+'" class="globe-frame" loading="eager" title="'+label+'" allowfullscreen></iframe></section>';
+ return '<section class="globe-area"><iframe id="geographyGlobe" data-grade="'+n+'" data-lang="'+lang+'" src="'+url+'" class="globe-frame" loading="eager" title="'+label+'" allowfullscreen></iframe></section>';
 }
 function aboutPage(){return hero(t('aboutCrumb').toUpperCase(),t('aboutTitle'),t('aboutSub'))+`<div class="info-layout"><section class="info-panel"><span class="placeholder-note">${t('aboutEditable')}</span><h2>${t('aboutGreeting')}</h2><p>${t('aboutPlaceholder')}</p><h2>${t('aboutMissionTitle')}</h2><p>${t('aboutMission')}</p></section><div class="about-emblem"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="95"/><ellipse cx="130" cy="130" rx="45" ry="95"/><path d="M35 130h190M52 87h156M52 173h156M130 35v190"/><path d="m108 116 22-32 22 32-22 58z"/></svg></div></div>`;}
 function closeDrawer(){const nav=$('sidebar');nav.classList.remove('is-open');$('menuOverlay').hidden=true;$('menuButton').setAttribute('aria-expanded','false');document.body.style.overflow='';}
@@ -74,7 +74,13 @@ renderSubmenus();applyLanguage();const title=r.section==='home'?homeText[lang].h
 $('breadcrumb').innerHTML=`<span>${t('brand')}</span><span class="crumb-sep">/</span><strong>${title}${r.grade?` · ${r.grade} ${t('grade')}`:''}</strong>`;
 $('globalLanguageSwitch').hidden=r.section!=='home';$('navHome').classList.toggle('current',r.section==='home');$('navAbout').classList.toggle('current',r.section==='about');$('navPractice').classList.toggle('current',r.section==='practice');$('navNomenclature').classList.toggle('current',r.section==='nomenclature');
 for(const link of document.querySelectorAll('[data-class-link]')){const current=link.dataset.classLink===`${r.section}/${r.grade}`;link.classList.toggle('selected',current);if(current)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-$('pageContent').innerHTML=r.section==='home'?homepage():r.section==='about'?aboutPage():r.section==='practice'?practicePage(r.grade):nomenPage(r.grade);homeMotion(r.section==='home');
+// Hash navigation may deliver both popstate and hashchange, and our
+// navigation helpers also render immediately. Never detach an iframe that
+// is already navigating to the requested grade and language.
+const existingGlobe=$('geographyGlobe');
+const sameGlobe=r.section==='nomenclature'&&existingGlobe?.dataset.grade===String(r.grade||6)&&existingGlobe.dataset.lang===lang;
+if(!sameGlobe)$('pageContent').innerHTML=r.section==='home'?homepage():r.section==='about'?aboutPage():r.section==='practice'?practicePage(r.grade):nomenPage(r.grade);
+homeMotion(r.section==='home');
 document.title=`${title}${r.grade?` · ${r.grade} ${t('grade')}`:''} — ${t('brand')}`;
 closeDrawer();window.dispatchEvent(new CustomEvent('geography:render'));}
 $('navHome').addEventListener('click',()=>{location.hash='home';render()});$('navAbout').addEventListener('click',()=>{location.hash='about';render();});
